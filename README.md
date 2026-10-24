@@ -1,68 +1,53 @@
 # DRABLO
 
-Godot 4.7.1 ile geliştirilen, Windows PC hedefli karanlık fantastik ARPG.
-Külkapı geliştirme sürümü: birbirine bağlı savaş, RPG, survival, hava, yoldaş,
-ganimet ve editör sistemleri. Ana şartnamenin tamamı henüz bitmiş değildir.
+Godot 4.7.1 / Windows PC için karanlık fantastik ARPG geliştirme sürümü.
+20 sınıf, 60 yetenek ağacı, 480 yetenek; on bağlı bölge, survival, hava,
+parti, ganimet ve oyun içeriğini düzenleyen DRABLO Toolkit.
+Ana şartnamenin bütün kabul kriterleri henüz karşılanmış değildir.
 
 ## Çalıştırma
 
-Godot 4.7.1 ile project.godot açıp F5 kullanın veya play.bat çalıştırın.
-Başlatıcı GODOT_EXE değişkenini, masaüstündeki Godot_v4.7.1-stable_win64.exe
-ve PATH üzerindeki godot komutunu sırayla dener. Motor projeye dahil değildir.
-
-Yeni Oyun ile Savaşçı, Necromancer veya Avcı seçin. Her sınıfta üç ağaçta
-24 yetenek bulunur; K ile ilk yeteneğinizi öğrenip 1–9 tuşlarına atayın.
-Mezarlığı temizleyin, barınakta dinlenin, kripta muhafızını yenip sandığı açın.
-Tüccar, kasa ve Mara köydedir. Avcı batıdaki kurdu üç çiğ etle evcilleştirir;
-Necromancer uygun cesetlerden ekip kurar. Ekip kapasitesi üçtür.
+Godot 4.7.1 ile project.godot açıp F5 veya play.bat kullanın. Motor projeye
+ dahil değildir. Yeni oyunda sınıf, görünüm, hardcore ve boş kayıt yuvası
+seçilir. K ile yetenek öğrenip 1–9 yuvalarına atayın. E ile hizmetleri,
+ganimeti ve geçitleri kullanın. Bölge adları ve geçitler M haritasındadır.
 
 | Tuş | İşlem |
 |---|---|
-| WASD | Hareket |
-| Sol fare / Boşluk | Sınıfın temel saldırısı |
-| Q | Geniş yakın dövüş saldırısı |
-| 1–9 | Atanmış öğrenilen yetenek |
-| E | Ganimet, hizmet, geçit, yemleme |
-| R | Necromancer için yakındaki uygun cesedi dirilt |
-| TAB / U | Envanter / karakter özellikleri |
-| K / B / P | Yetenek / kamp / ekip |
-| M / F4 | Dünya haritası / görevler |
-| H | Güvenli barınak veya ateşte dinlen |
-| O / Fare tekerleği | Can göstergeleri / yakınlaştırma |
+| WASD / Shift / Ctrl | Hareket / koşma / gizlice ilerleme |
+| Sol fare veya Boşluk / Q | Temel saldırı / güçlü saldırı |
+| 1–9 | Öğrenilmiş atanmış yetenek |
+| E / Shift+E | Etkileşim / uygun NPC-kapta hırsızlık veya tuzak |
+| R | Necromancer için uygun yakındaki ceset |
+| TAB / U / K | Çanta / özellikler / yetenekler |
+| B / H / P | Kamp ve ışık / güvenli dinlenme / ekip |
+| M / F4 | Bölge haritası ve hızlı seyahat / görevler |
+| F3 / O | HUD yerleşimi / düşman bilgileri |
+| Alt / Fare tekerleği | Filtreli ganimeti göster / yakınlaştır |
 | F5 / ESC | Kaydet / menü |
 
-Menüler simülasyonu duraklatır. Eşyalar çantada sürüklenebilir; sağ tıkla
-kullanılır/kuşanılır. Kilitleme, ayırma, birleştirme, kasa ve 14 ekipman yuvası
-vardır. Ganimet tabloları beş nadirlikte eşya üretir; kuşanılan affixler
-istatistiklere etki eder. Açlık, susuzluk, yorgunluk, ıslaklık ve soğuk takip
-edilir; ateş odun tüketir, yemek ve tedavi malzemeleri gerçekten harcanır.
+Çantadaki kitapları sağ tıkla okuyun; bilgi tarifleri veya define ipuçlarını
+açar. Yoldaş menüsünden eşya aktarın ve kuşandırın. Meşale/feneri B içindeki
+ışık menüsünden doldurun; yağmur açık meşaleyi söndürür. Menüler oyunu duraklatır.
 
-## Kayıt
+## Kayıt ve araçlar
 
-Normal kayıt: %APPDATA%\Godot\app_userdata\DRABLO\character_01.json.
-Tek kayıt slotu vardır. F5 kayıt yapar; yeni oyun mevcut kaydı otomatik silmez.
-Sürüm 2; grid/ekipman/kasa, stat/yetenek/cooldown, survival/hava, yoldaş,
-ceset kullanımı, görev, kamp, harita keşfi ve yerdeki item instance verilerini
-saklar. Eski v1 kayıtları dönüştürür. Geçersiz veri canlı karakteri değiştirmez.
-Bozuk birincil dosyada yedeği dener; bozuk birincil sağlam yedeği ezmez.
-Canlı düşmanların kısmi HP/konumu ve geçici savaş efektleri kaydedilmez.
+Sekiz kayıt yuvası %APPDATA%\Godot\app_userdata\DRABLO altında tutulur.
+Dolu yuvanın üzerine yeni karakter kurulmaz. Hardcore ölüm kilidi kalıcıdır.
+V2 kayıtlar V1 geçişini, ekipman/UUID, sınıf/efekt, bölge/düşman/ganimet,
+yoldaş, görev ve iklim durumunu saklar; bozuk primary için sağlam yedek denenir.
 
-## DRABLO Toolkit
+Godot editöründeki DRABLO dock'unda Item, Skill, Enemy, Class, Loot,
+Survival, Weather ve Map araçları bulunur. Değişiklikler doğrudan oyunun
+okuduğu Resource/JSON dosyalarına yazılır; doğrulama ve yedekleme uygulanır.
 
-Godot editöründeki DRABLO dock'unda eşya, düşman, harita, hava ve yetenek
-inceleme araçları bulunur. Harita editörü seçme, yerleştirme, sürükleme,
-silme, undo/redo ve doğrulamalı yedekli kayıt sağlar. Aynı map JSON ve düşman
-Resource dosyalarını oyun doğrudan kullanır. Bütün ana şartname editörleri
-henüz mevcut değildir; yetenek inceleyicisi tam yetenek oluşturucu değildir.
-
-## Doğrulama
+## Otomatik kontroller
 
 PowerShell: .\tests\run.ps1
 
-Varsayılan tüm paketler headless çalışır ve izole .test-output klasörünü
-kullanır. Oyuncu kayıtlarına dokunmaz. Son geliştirme turunda kullanıcı
-isteğiyle görünür/manuel oynanış testi yapılmadı. Otomatik kontroller,
-oyuncu kabulü, görsel kalite, Windows 10 export veya 60 FPS kanıtı sayılmaz.
+Varsayılan headless çalışır ve .test-output altında izole kayıtlar kullanır.
+Görsel/oyuncu kabulü, uzun oturum veya 60 FPS bu testlerle kanıtlanmış sayılmaz.
+Windows export preset kaynakta bulunur; test çıktıları Git'e eklenmez.
 
 Tam hedef: [ana şartname](docs/MASTER_REQUIREMENTS.md).
-Uygulanan kapsam ve açık işler: [geliştirme durumu](DEVELOPMENT_STATUS.md).
+Uygulananlar ve açık kriterler: [geliştirme durumu](DEVELOPMENT_STATUS.md).

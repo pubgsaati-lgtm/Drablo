@@ -1,71 +1,83 @@
 # DRABLO — Geliştirme durumu
 
-24 Ekim 2026 · main · 0.2.0-dev
+24 Ekim 2026 · main · 0.3.0-dev
 
-Bu sürüm ana şartnamedeki tüm oyunun tamamlandığı anlamına gelmez.
-20 sınıf / 480 özgün yetenek ve nihai görsel dünya hedefi korunmaktadır.
+Ana şartnamenin tamamı için kabul verilmiş değildir. Aşağıdaki uygulanan
+mekanikler, nihai görsel kalite veya kapsamlı oyuncu testiyle aynı şey değildir.
 
-## Uygulanan ve oyuna bağlanan kapsam
+## Oyuna bağlı kapsam
 
-- Savaşçı, Necromancer, Avcı: sınıf başına üç ağaç / 24 yetenek; öğrenme,
-  ön koşul, puan, hotbar, cooldown, pasifler ve gerçek efekt yürütücüsü.
-- Sekiz özellik ve ortak ekipman/pasif/buff formülleri; seviye ve XP; gerçek kritik, kaçınma, blok, zırh ve element direnci hesaplaması.
-- Zamanlamalı saldırılar, fizik mermileri, alan etkileri, DOT, kalkan,
-  zayıflatma, korku, tuzak, dash, stun, nekromansi ve yoldaş buffları.
-- Çok hücreli grid, drag/drop, stack, kasa, 14 slot, kilit/sort,
-  UUID/affix/dayanıklılık koruyan yerde ganimet ve kayıt.
-- Veri tabanlı ganimet tabloları; beş nadirlik ve 12 ölçeklenen affix.
-  Legendary/Mythic için benzersiz özel mekanikler henüz yoktur.
-- Açlık, susuzluk, yorgunluk, ıslaklık, vücut ısısı, hastalık, yaralanma;
-  kamp ateşi/yakıt, güvenli dinlenme, yemek, su, bandaj ve ilaç.
-- Yedi hava durumu, zaman/mevsim modeli, yağış/fog/storm efektleri,
-  iç mekân maruziyeti, gündüz/gece ışığı ve yıldırım.
-- Üç yoldaş kapasitesi, yedi emir, gerçek AI savaş/heal, XP, ölüm/diriltme;
-  tek kullanımlık cesetler ve kurt evcilleştirme güveninin kaydı.
-- Engelleri dolaşan rota sistemi, ayrı barınak/kripta, iki aşamalı boss;
-  authored map JSON ve EnemyDefinition doğrudan runtime tarafından okunur.
-- Tüccar, onarım, crafting, görev ilerlemesi/ödülü, ipucu ve kripta sandığı.
-- Minimap, keşif sisi/dünya haritası, ayarlar, keybind ve ses kanalları.
-- Özgün prosedürel PCM sesleri ve ortam sesi. Nihai müzik/varlık paketi değildir.
-- Toolkit eşya/düşman oluşturma-düzenleme, harita canvas/undo-redo,
-  hava JSON doğrulaması ve yetenek/rank incelemesi; yedekli dosya yazımı.
-- V2 atomik kayıt, V1 geçişi, nested doğrulama ve sağlam yedekten kurtarma.
+- 20 seçilebilir sınıf, 60 ağaç, 480 yetenek tanımı: 366 aktif ve 114 pasif.
+  Öğrenme/ön koşul, kaynak/sağlık maliyeti, gizlilik ve biçim gereksinimi,
+  cooldown, pasif, aura, tuzak, alan, zincir, dönüşüm, summon ve dünya eylemleri.
+- Sekiz özellik, kritik/blok/kaçınma, zırh/delme, element direnci, can/mana
+  çalma; menzilli ve yakın dövüş; veriyle düzenlenen düşman evreleri ve taktikler.
+- 10 bağlı bölge: Külkapı, Ashwood, Mirefen, Old Ruins, Crypt Depths,
+  Cemetery, Monastery, Ruined Castle, Frost Peak, Deep Mine. Her bölgede
+  gerçek geçit/çarpışma/düşman; keşif, görev, hava ve ganimet bağlantıları.
+- Gündelik NPC hizmetleri, hırsızlık/uyarı, kilit ve tuzaklar; eski harita,
+  tablet ve mühür kitabıyla iki aşamalı kazı/hazine zinciri; ziyaret edilmiş
+  güvenli yol taşları arasında maliyetli hızlı seyahat.
+- Çok hücreli çanta, kasa ve 14 ekipman yuvası; gereksinimler, affix,
+  dayanıklılık, sürükleme/stack, ganimet filtresi, eşsiz instance kimlikleri.
+- Üç aktif yoldaş, emir/rol, beslenme/bağ/eğitim, ekipman ve envanter,
+  yaralanma/tedavi, tank desteği, healer ve menzil; dört evcil hayvan türü.
+- Ceset türüne göre iskelet savaşçı/büyücü/hayvan; kalıcı ceset kullanımı
+  ve yaşlanma/bozulma. Eski kayıtların cesetleri uyumlulukla korunur.
+- Açlık/su/yorgunluk/ısı/ıslaklık, veriyle tanımlı hastalık aşamaları;
+  ateş, yemek/çay/su arıtma, bilgi kitapları, yaralanma ve ilaç.
+- Yedi hava olayı, gün/gece/mevsim; bölge iklimi, yerel hava bölgeleri,
+  iç mekân etkisi, yakıtlı meşale/fener ve yağmurda sönme.
+- Sekiz kayıt yuvası, hardcore ölüm kilidi, görünüm seçimi, F3 HUD düzenleme;
+  canlı düşman/ganimet/bölge ve aktif efekt kaydı; V1 uyumluluğu, atomik
+  doğrulama, yedek kurtarma ve ortak 8 MiB UTF-8 sınırı.
+- Toolkit: Item, Skill, Enemy/Boss, Class, Loot, Survival, Weather, Map.
+  Skill koşulları/DAG, asset seçimi/zamanlı önizleme; sınıf başlangıç
+  özellikleri/pasifleri/eşyaları; loot simülasyonu; harita duvar/ışık/zemin/
+  geçit/hizmet/hava alanları, undo/redo ve doğrulamalı yedekli yazma.
+- Sekiz yönlü eklemli karakter çizimi, 12 hareket durumu, ekipmana göre
+  silah; özgün üretilmiş ağaç/ev/zemin PNG'leri, rüzgâr shaderı; dört özgün
+  sentezlenmiş müzik teması, çevre ve zemin adımı sesleri.
+- Düşman hedef paneli, yumuşak HP değişimi, gerçek direnç/evre bilgisi,
+  bölgesel dünya haritası ve keşif sisi, görev/kitap/üretim/yoldaş menüleri.
 
-## Doğrulama sınırları
+## Doğrulama politikası
 
-Motor: Godot 4.7.1.stable.official.a13da4feb. Windows üzerinde headless
-otomatik paketler kullanıldı. tests/run.ps1 paketleri tek tek çalıştırır,
-60 saniye timeout ve stderr/çıkış kodu denetimi uygular. Render gerektiren
-kontroller açıkça NOT TESTED olarak atlanır. Son turda görünür/manuel PC
-denemesi kullanıcının talebi doğrultusunda yapılmadı.
+Godot 4.7.1.stable.official.a13da4feb kullanılır. tests/run.ps1 tüm test_*.gd
+paketlerini keşfeder; izole kullanıcı verisi, 60 saniye paket sınırı, çıkış
+kodu ve stderr denetimi uygular. Görünür/manuel oyun denemesi yapılmaz.
+Render gerektiren kontroller NOT TESTED olarak kalır. Güncel toplamlar
+son kararlı tam koşudan sonra bu dosyaya eklenir.
 
-Son tam headless koşu: **32 paket, 708 PASS, 0 hata**. Render gerektiren 8 kontrol NOT TESTED olarak atlandı.
+## Hâlâ açık kabul kriterleri
 
-Test kapsamı: model ve bozuk kayıt matrisleri; gerçek world savaş/loot,
-barınma, corpse/taming ve boss; menü bağlantıları; actual grid input;
-mermi çarpışması; sınıf efektleri; cooldown persistence; map/editor;
-settings/audio ve affixli item drop/pickup/save/load.
+- Nihai D2R düzeyinde özgün görsel kalite, tüm karakter/düşmanlar için
+  elle incelenmiş 8 yön sprite animasyonları, normal map/ışık/gölge/VFX.
+  Eklemli çizimler ve birkaç yeni PNG bu kalite hedefinin tamamı değildir.
+- 480 yeteneğin her birine özgü son animasyon/ses/görsel kimlik ve uzun
+  oynanışla sınıflar arası denge. Runtime matrisinin geçmesi bunları kanıtlamaz.
+- Derin hikâye/diyalog, olay çeşitliliği, özel Legendary/Mythic mekanikleri,
+  zombi/ruh ve süreli minion çeşitleri, düşman respawn/gündelik AI derinliği.
+- Toolkit'te bütün şartname alanlarının ve görsel iş akışlarının son hali;
+  örneğin düşman sprite/animasyon içe aktarımı, serbest çokgen çarpışma,
+  gelişmiş sezon/olay kuralları ve iç mekân/spawn alanı araçları.
+- Windows 10 gerçek oyuncu kabulü, tüm çözünürlüklerde görüntü düzeni,
+  uzun oturum/performans ölçümü ve 1080p/60 FPS doğrulaması.
 
-İncelemede düzeltilenler: bozuk primary'nin sağlam yedeği ezmesi,
-resource artıran ekipman çıkarılınca aşırı HP/mana/stamina kalması,
-corpse_kind none düşmanlarının öğrenilmiş nekromansi ile diriltilmesi,
-süresi dolan tuzağın tetiklenmesi ve oyuncu status süresinin bitmemesi.
+Bu maddeler şartnameden çıkarılmamış ve tamamlanmış olarak işaretlenmemiştir.
 
-## Tamamlanmayan ana şartname kapsamı
+## Son doğrulama kaydı
 
-- Diğer 17 sınıf ve kalan 408 özgün yetenek; mevcut sınıfların nihai denge/
-  animasyon/oyuncu kabulü. Veri tablosu eklemek tamamlanma sayılmaz.
-- Çok bölgeli yaşayan açık dünya, tam hikâye/görev zincirleri, çoklu zindan,
-  geniş düşman/boss çeşitliliği ve kalıcı NPC gündelik yaşamı.
-- Geniş taming/necromancy çeşitliliği, sadakat/eğitim/rol derinliği.
-- Kilit açma, hırsızlık, gizlilik, tuzak etkisizleştirme ve geniş define sistemi.
-- Çoklu karakter kayıt slotları, hardcore, görünüm özelleştirmesi.
-- Nihai 8 yön sprite animasyonları, normal map/gölge/VFX/orkestral müzik;
-  mevcut özgün çizimler hedeflenen D2R görsel kalite düzeyi değildir.
-- Kapsamlı item/skill/NPC/quest/UI/weather/loot authoring araçlarının tamamı.
-- 1080p/60 FPS ölçümü, uzun oturum, tüm çözünürlüklerde kabul, Windows 10
-  bağımsız EXE/export doğrulaması. İndirme paketi hazırlanmadı.
-
-Canlı düşmanın anlık HP/konumu ve geçici aktif efektler kaydedilmez.
-Mevcut tek slot, v1/v2 uyumluluğu ile korunur. Tamamlanmayan kriterler
-ana şartnameden çıkarılmamış, PASS olarak işaretlenmemiştir.
+- Kararlı tam headless koşu: 76 paket, 2.917 PASS, 0 test/script hatası;
+  render gerektiren 8 kontrol NOT TESTED.
+- Son ses kapanışı değişikliğinden sonra audio/audio_score/world_audio
+  regresyonları ve ayrı shutdown kontrolü yeniden çalıştı; hata yok.
+  Hızlı headless kapanışta motor iki WAV ve iki playback için ObjectDB
+  çıkış uyarısı veriyor; bu uyarı gizlenmedi ve temiz kapanış kabulü verilmedi.
+- Windows Desktop release export: kurulu 4.7.1 şablonlarıyla çıkış kodu 0,
+  stderr boş. Üretilen EXE'nin headless başlangıcı çalıştı; görsel oyun ve
+  gerçek Windows 10 oyuncu testi yapılmadı. EXE yalnızca izole, Git dışı
+  test klasöründedir; kullanıcıya indirme paketi verilmedi.
+- Ganimet taşması UUID/affix/nadirliği koruyan bekleme kuyruğuna gider;
+  kasa menüsünden geri alınır. Kuyruk kapasitesinde ödül üretimi durdurulur;
+  nadir eşya otomatik altına çevrilmez. Bölgeler arası çift UUID reddedilir.

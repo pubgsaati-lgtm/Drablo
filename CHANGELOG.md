@@ -1,5 +1,15 @@
 # Değişiklikler
 
+## 0.3.0-dev — 2026-10-24
+
+- 20 sınıf, 60 ağaç, 480 yetenek; özel sınıf ve yetenek authoring, kaynak/biçim/gizlilik koşulları.
+- On bağlı ve içerik yerleştirilmiş bölge, iklim, yerel hava, NPC hizmetleri, define ve hızlı seyahat.
+- Yoldaş çanta/ekipman/yaralanma, hayvan bağ/eğitim, ceset bozulması ve yakıtlı kişisel ışık.
+- Sekiz kayıt yuvası, hardcore, karakter görünümü, canlı dünya ve aktif efekt kalıcılığı.
+- Item/Skill/Enemy/Class/Loot/Survival/Weather/Map Toolkit genişletmesi, önizleme ve doğrulamalar.
+- Özgün çevre PNG'leri, sekiz yön hareket çizimi, müzik temaları ve hedef paneli.
+- Hasar/direnç/delme/çalma, dayanıklılık kırılması, kayıt kapasitesi ve nadir ganimet taşma koruması.
+- Otomatik testler varsayılan headless; görünür oyun, nihai sanat ve performans kabulü yapılmadı.
 ## 0.2.0-dev — 2026-10-24
 
 - Üç sınıf / 72 yetenek, sekiz stat, gerçek skill efektleri ve mermi sistemi.
