@@ -1,0 +1,297 @@
+{
+  "id": "kulkapi",
+  "landmarks": [
+    {
+      "id": "trader",
+      "service": "trade",
+      "position": [
+        -100,
+        140
+      ],
+      "title": "TÜCCAR"
+    },
+    {
+      "id": "stash",
+      "service": "stash",
+      "position": [
+        70,
+        -80
+      ],
+      "title": "KASA"
+    },
+    {
+      "id": "mara",
+      "service": "recruit",
+      "position": [
+        -210,
+        170
+      ],
+      "title": "MARA"
+    },
+    {
+      "id": "crypt_chest",
+      "service": "treasure",
+      "position": [
+        -1200,
+        830
+      ],
+      "title": "ANTİK SANDIK"
+    }
+  ],
+  "props": [
+    {
+      "id": "house_0",
+      "position": [
+        -210,
+        -150
+      ],
+      "kind": "house"
+    },
+    {
+      "id": "house_1",
+      "position": [
+        140,
+        -170
+      ],
+      "kind": "house"
+    },
+    {
+      "id": "house_2",
+      "position": [
+        -340,
+        40
+      ],
+      "kind": "house"
+    },
+    {
+      "id": "grave_0_0",
+      "position": [
+        420,
+        100
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_0_1",
+      "position": [
+        420,
+        164
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_0_2",
+      "position": [
+        420,
+        228
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_1_0",
+      "position": [
+        498,
+        100
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_1_1",
+      "position": [
+        498,
+        164
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_1_2",
+      "position": [
+        498,
+        228
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_2_0",
+      "position": [
+        576,
+        100
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_2_1",
+      "position": [
+        576,
+        164
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_2_2",
+      "position": [
+        576,
+        228
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_3_0",
+      "position": [
+        654,
+        100
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_3_1",
+      "position": [
+        654,
+        164
+      ],
+      "kind": "grave"
+    },
+    {
+      "id": "grave_3_2",
+      "position": [
+        654,
+        228
+      ],
+      "kind": "grave"
+    }
+  ],
+  "version": 1,
+  "spawns": [
+    {
+      "id": "grave_guard_00",
+      "position": [
+        330,
+        130.0
+      ],
+      "definition": "res://data/enemies/grave_guard.tres"
+    },
+    {
+      "id": "grave_guard_01",
+      "position": [
+        495,
+        130.0
+      ],
+      "definition": "res://data/enemies/grave_guard.tres"
+    },
+    {
+      "id": "grave_guard_02",
+      "position": [
+        660,
+        130.0
+      ],
+      "definition": "res://data/enemies/grave_guard.tres"
+    },
+    {
+      "id": "grave_guard_03",
+      "position": [
+        330,
+        285.0
+      ],
+      "definition": "res://data/enemies/grave_guard.tres"
+    },
+    {
+      "id": "grave_guard_04",
+      "position": [
+        495,
+        285.0
+      ],
+      "definition": "res://data/enemies/grave_guard.tres"
+    },
+    {
+      "id": "grave_guard_05",
+      "position": [
+        660,
+        285.0
+      ],
+      "definition": "res://data/enemies/grave_guard.tres"
+    },
+    {
+      "id": "grave_guard_06",
+      "position": [
+        330,
+        440.0
+      ],
+      "definition": "res://data/enemies/grave_guard.tres"
+    },
+    {
+      "id": "grave_guard_07",
+      "position": [
+        495,
+        440.0
+      ],
+      "definition": "res://data/enemies/grave_guard.tres"
+    },
+    {
+      "id": "grave_guard_08",
+      "position": [
+        660,
+        440.0
+      ],
+      "definition": "res://data/enemies/grave_guard.tres"
+    },
+    {
+      "id": "crypt_warden",
+      "position": [
+        -1190,
+        740
+      ],
+      "definition": "res://data/enemies/crypt_warden.tres"
+    }
+  ],
+  "title": "Külkapı",
+  "portals": [
+    {
+      "source": [
+        -180,
+        -80
+      ],
+      "id": "shelter_entry",
+      "target": [
+        -1200,
+        -760
+      ],
+      "radius": 70
+    },
+    {
+      "source": [
+        -1200,
+        -760
+      ],
+      "id": "shelter_exit",
+      "target": [
+        -180,
+        -60
+      ],
+      "radius": 70
+    },
+    {
+      "source": [
+        900,
+        450
+      ],
+      "id": "crypt_entry",
+      "target": [
+        -1200,
+        500
+      ],
+      "radius": 75
+    },
+    {
+      "source": [
+        -1200,
+        500
+      ],
+      "id": "crypt_exit",
+      "target": [
+        930,
+        450
+      ],
+      "radius": 65
+    }
+  ]
+}

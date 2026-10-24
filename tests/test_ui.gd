@@ -35,21 +35,24 @@ func run() -> void:
 	main.resume_game()
 	await process_frame
 	check(not paused, "inventory closes and resumes")
-	# Real viewport mouse routing plus held attack action reproduces GUI click leakage.
-	var skill_button = main.ui.find_children("*", "Button", true, false)[0]
-	var motion := InputEventMouseMotion.new()
-	motion.position = skill_button.get_global_rect().get_center()
-	root.push_input(motion)
-	await process_frame
-	check(root.gui_get_hovered_control() == skill_button, "pointer reaches skill HUD button")
-	main.world.player.cooldown = 0
-	Input.action_press("attack")
-	await create_timer(0.08).timeout
-	Input.action_release("attack")
-	check(main.world.player.cooldown == 0, "HUD mouse hold does not start melee")
-	var mana_before: float = main.state.mana
-	skill_button.pressed.emit()
-	check(main.state.mana < mana_before, "HUD power button can spend mana")
+	if DisplayServer.get_name() != "headless":
+		# Real viewport mouse routing plus held attack action reproduces GUI click leakage.
+		var skill_button = main.ui.find_children("*", "Button", true, false)[0]
+		var motion := InputEventMouseMotion.new()
+		motion.position = skill_button.get_global_rect().get_center()
+		root.push_input(motion)
+		await process_frame
+		check(root.gui_get_hovered_control() == skill_button, "pointer reaches skill HUD button")
+		main.world.player.cooldown = 0
+		Input.action_press("attack")
+		await create_timer(0.08).timeout
+		Input.action_release("attack")
+		check(main.world.player.cooldown == 0, "HUD mouse hold does not start melee")
+		var mana_before: float = main.state.mana
+		skill_button.pressed.emit()
+		check(main.state.mana < mana_before, "HUD power button can spend mana")
+	else:
+		print("NOT TESTED: physical mouse hover tests require rendered viewport")
 	main.store.path = "user://drablo_ui_test.json"
 	main.state.add_item("iron_sword")
 	main.save_game()
@@ -74,7 +77,12 @@ func run() -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("user://drablo_render.png")
+	for voice in main.audio_director.voices: voice.stop()
+	main.audio_director.rain_player.stop()
+	main.audio_director.music_player.stop()
+	await create_timer(0.2).timeout
 	main.queue_free()
 	await process_frame
+	await create_timer(0.2).timeout
 	print("UI failures: ", failures)
 	quit(1 if failures else 0)

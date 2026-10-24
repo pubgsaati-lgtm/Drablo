@@ -1,0 +1,82 @@
+extends RefCounted
+signal changed
+const DEFAULTS = {"resolution": Vector2i(1280, 720), "fullscreen": false, "vsync": true, "effects": 1.0, "ui_scale": 1.0, "master": 0.8, "music": 0.7, "sfx": 0.8, "ambience": 0.7}
+const DEFAULT_BINDINGS = {"move_left": KEY_A, "move_right": KEY_D, "move_up": KEY_W, "move_down": KEY_S, "attack": KEY_SPACE, "power": KEY_Q, "interact": KEY_E}
+const RESOLUTIONS = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+var values: Dictionary = DEFAULTS.duplicate()
+var bindings: Dictionary = DEFAULT_BINDINGS.duplicate()
+var path: String = "user://settings.cfg"
+func reset_defaults() -> void:
+	values = DEFAULTS.duplicate()
+	bindings = DEFAULT_BINDINGS.duplicate()
+	changed.emit()
+func valid_value(key: String, value: Variant) -> bool:
+	if not DEFAULTS.has(key): return false
+	if key == "resolution": return value is Vector2i and value in RESOLUTIONS
+	if key in ["fullscreen", "vsync"]: return value is bool
+	if not (value is float or value is int) or not is_finite(float(value)): return false
+	return value >= (0.75 if key == "ui_scale" else 0.0) and value <= (1.5 if key == "ui_scale" else 1.0)
+func set_value(key: String, value: Variant) -> bool:
+	if not valid_value(key, value): return false
+	values[key] = value
+	changed.emit()
+	return true
+func remap(action: String, keycode: int) -> bool:
+	if not DEFAULT_BINDINGS.has(action) or keycode <= 0 or keycode > KEY_UNKNOWN - 1 or keycode in [KEY_ESCAPE, KEY_TAB]: return false
+	for other in bindings:
+		if other != action and bindings[other] == keycode: return false
+	bindings[action] = keycode
+	changed.emit()
+	return true
+func key_event(keycode: int) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.physical_keycode = keycode
+	return event
+func apply(window: Window = null) -> void:
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if values.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+		if not values.fullscreen: DisplayServer.window_set_size(values.resolution)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if values.vsync else DisplayServer.VSYNC_DISABLED)
+	if window != null: window.content_scale_factor = float(values.ui_scale)
+	for bus in ["Music", "SFX", "Ambience"]:
+		if AudioServer.get_bus_index(bus) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	for bus in ["Master", "Music", "SFX", "Ambience"]:
+		var index := AudioServer.get_bus_index(bus)
+		AudioServer.set_bus_volume_linear(index, float(values[bus.to_lower()]))
+		AudioServer.set_bus_mute(index, float(values[bus.to_lower()]) <= 0)
+	for action in bindings:
+		if not InputMap.has_action(action): InputMap.add_action(action)
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey: InputMap.action_erase_event(action, event)
+		InputMap.action_add_event(action, key_event(bindings[action]))
+func save_settings() -> Error:
+	var config := ConfigFile.new()
+	config.set_value("meta", "version", 1)
+	for key in values: config.set_value("settings", key, values[key])
+	for key in bindings: config.set_value("bindings", key, bindings[key])
+	var error := config.save(path + ".tmp")
+	if error != OK: return error
+	# Rename within the same filesystem atomically replaces the previous file.
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(path + ".tmp"), ProjectSettings.globalize_path(path))
+func load_settings() -> Error:
+	var config := ConfigFile.new()
+	var error := config.load(path)
+	if error != OK: return error
+	if config.get_value("meta", "version", 0) != 1: return ERR_INVALID_DATA
+	var candidate: Dictionary = {}
+	var candidate_bindings: Dictionary = {}
+	for key in DEFAULTS:
+		var value = config.get_value("settings", key, null)
+		if not valid_value(key, value): return ERR_INVALID_DATA
+		candidate[key] = value
+	for action in DEFAULT_BINDINGS:
+		var value = config.get_value("bindings", action, null)
+		if not value is int or value <= 0 or value > KEY_UNKNOWN - 1 or value in [KEY_ESCAPE, KEY_TAB] or value in candidate_bindings.values(): return ERR_INVALID_DATA
+		candidate_bindings[action] = value
+	values = candidate
+	bindings = candidate_bindings
+	changed.emit()
+	return OK

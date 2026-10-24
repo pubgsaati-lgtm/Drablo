@@ -33,6 +33,7 @@ func run() -> void:
 	enemy.take_damage(1000.0, Vector2.RIGHT)
 	check(state.defeated.has(enemy.spawn_id), "death persists world progress")
 	check(world.drops.size() == 1, "death creates physical loot")
+	check(not world.drops[0].instance_data.is_empty(), "enemy table generates persistent loot instance")
 	enemy.take_damage(1000.0, Vector2.RIGHT)
 	check(world.drops.size() == 1, "dead enemy cannot duplicate loot")
 	world.player.position = world.drops[0].position

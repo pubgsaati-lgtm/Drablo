@@ -1,8 +1,10 @@
 extends Node2D
 
 var item_id := "potion"
+var instance_data: Dictionary = {}
 var definition: Resource
 var phase := 0.0
+const ItemText = preload("res://scenes/ui/item_text.gd")
 
 func _process(delta: float) -> void:
 	phase += delta
@@ -10,6 +12,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var color: Color = definition.tint
+	if instance_data.has("rarity"): color = ItemText.COLORS[ItemText.rarity(instance_data)]
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.5))
 	draw_circle(Vector2.ZERO, 14, Color(color, 0.2))
 	draw_arc(Vector2.ZERO, 12, 0, TAU, 24, color, 1)

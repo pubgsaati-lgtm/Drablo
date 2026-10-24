@@ -1,0 +1,10 @@
+{
+  "quests": {
+    "grave_watch": {"title":"Mezarlığın Nöbeti", "kind":"kill", "prefix":"grave_guard_", "target":9, "reward":{"gold":75}},
+    "crypt_path": {"title":"Kriptanın Eşiği", "kind":"explore", "match":"crypt", "target":1, "reward":{"gold":25}},
+    "lost_cache": {"title":"Kayıp Nöbetçinin Sandığı", "kind":"treasure", "match":"crypt_cache", "target":1, "reward":{"gold":50}}
+  },
+  "treasures": {
+    "crypt_cache": {"title":"Kripta Sandığı", "region":"crypt", "clue":"Kırık mezarın ardında, kriptanın doğu duvarında.", "reward":{"gold":80,"items":{"bandage":1}}}
+  }
+}
