@@ -1,80 +1,71 @@
 # DRABLO — Geliştirme durumu
 
-Tarih: 24 Ekim 2026. Dal: `main`. Aşama: **Phase 1 kısmen uygulanmış ilk çekirdek**.
+24 Ekim 2026 · main · 0.2.0-dev
 
-## Bu teslimde çalışan parçalar
+Bu sürüm ana şartnamedeki tüm oyunun tamamlandığı anlamına gelmez.
+20 sınıf / 480 özgün yetenek ve nihai görsel dünya hedefi korunmaktadır.
 
-- Ana menü, isim girişi ve bir Savaşçı sınıfı; çalışan kayıt yükleme.
-- Külkapı köyü/mezarlık karşılaşması, WASD, fizik çarpışması, takip kamerası/zoom.
-- Dokuz düşman; yaklaşma, yerel ayrışma, ön uyarılı/zamanlamalı saldırı,
-  HP, ölüm, ceset çizimi. Oyuncu kılıç ve mana harcayan geniş saldırı.
-- Gerçek yere düşen ve E ile alınan loot; dolu çantada reddetme.
-- 40 tek hücreli eşya kapasitesi; silah takası, görünür kılıç rengi, iksir kullanımı.
-- HP/mana küreleri, XP, seviye, güç puanı dağıtma ve hasara etkisi.
-- Tek slot kayıt, doğrulama, geçici dosya yazımı, yedek, yedekten kurtarma.
-- Ölüm ve altın cezalı dirilme; menülerde simülasyon durur.
+## Uygulanan ve oyuna bağlanan kapsam
 
-## Doğrulama — gerçek sonuçlar
+- Savaşçı, Necromancer, Avcı: sınıf başına üç ağaç / 24 yetenek; öğrenme,
+  ön koşul, puan, hotbar, cooldown, pasifler ve gerçek efekt yürütücüsü.
+- Sekiz özellik ve ortak ekipman/pasif/buff formülleri; seviye ve XP; gerçek kritik, kaçınma, blok, zırh ve element direnci hesaplaması.
+- Zamanlamalı saldırılar, fizik mermileri, alan etkileri, DOT, kalkan,
+  zayıflatma, korku, tuzak, dash, stun, nekromansi ve yoldaş buffları.
+- Çok hücreli grid, drag/drop, stack, kasa, 14 slot, kilit/sort,
+  UUID/affix/dayanıklılık koruyan yerde ganimet ve kayıt.
+- Veri tabanlı ganimet tabloları; beş nadirlik ve 12 ölçeklenen affix.
+  Legendary/Mythic için benzersiz özel mekanikler henüz yoktur.
+- Açlık, susuzluk, yorgunluk, ıslaklık, vücut ısısı, hastalık, yaralanma;
+  kamp ateşi/yakıt, güvenli dinlenme, yemek, su, bandaj ve ilaç.
+- Yedi hava durumu, zaman/mevsim modeli, yağış/fog/storm efektleri,
+  iç mekân maruziyeti, gündüz/gece ışığı ve yıldırım.
+- Üç yoldaş kapasitesi, yedi emir, gerçek AI savaş/heal, XP, ölüm/diriltme;
+  tek kullanımlık cesetler ve kurt evcilleştirme güveninin kaydı.
+- Engelleri dolaşan rota sistemi, ayrı barınak/kripta, iki aşamalı boss;
+  authored map JSON ve EnemyDefinition doğrudan runtime tarafından okunur.
+- Tüccar, onarım, crafting, görev ilerlemesi/ödülü, ipucu ve kripta sandığı.
+- Minimap, keşif sisi/dünya haritası, ayarlar, keybind ve ses kanalları.
+- Özgün prosedürel PCM sesleri ve ortam sesi. Nihai müzik/varlık paketi değildir.
+- Toolkit eşya/düşman oluşturma-düzenleme, harita canvas/undo-redo,
+  hava JSON doğrulaması ve yetenek/rank incelemesi; yedekli dosya yazımı.
+- V2 atomik kayıt, V1 geçişi, nested doğrulama ve sağlam yedekten kurtarma.
 
-Motor: `4.7.1.stable.official.a13da4feb`. Host: Windows; GPU render:
-AMD Radeon RX 9070 XT, OpenGL 3.3 Compatibility. Windows 10 sürümüne özel
-uyumluluk testi yapılmadı; host üzerindeki başarı Windows 10 sertifikasyonu değildir.
+## Doğrulama sınırları
 
-| Test | Sonuç | Kanıt/kapsam |
-|---|---|---|
-| GitHub erişimi ve main incelemesi | PASS | Repo klonlandı; başlangıç 2299652; mevcut üç dosya korundu |
-| test_core.gd | PASS | 20 kontrol: envanter/ekipman, iksir, XP/stat, doğrulama, disk ve yedek |
-| test_gameplay.gd | PASS | 10 kontrol: sahne, zamanlamalı isabet, ölüm, loot, XP/altın, mana |
-| test_ui.gd | PASS | 10 kontrol: menü/HUD, fizik hareketi, pause, HUD fare etkileşimi, save/load, ölüm regresyonu |
-| Windows GPU açılış/render | PASS | Aynı UI testi headless olmadan çalıştı; ekran görüntüsü incelendi |
-| Manuel tüm karşılaşmayı oynama | NOT TESTED | Otomatik test manuel oyuncu testi sayılmaz |
-| Düşman saldırısının oyuncuya isabeti/dodge dengesi | NOT TESTED | Kod mevcut; ayrı kabul testi gerekli |
-| Bütün engellerde yol bulma / dar kapılar | NOT TESTED | Basit takip var; NavigationAgent pathfinding yok |
-| 1080p/60 FPS ve uzun oturum | NOT TESTED | Profil ölçümü yapılmadı |
-| Windows 10'a export edilmiş bağımsız EXE | NOT TESTED | Motorla proje çalıştırıldı; export dağıtımı üretilmedi |
-| Phase 2–10 tam kabul testleri | NOT TESTED | Bu sistemlerin tamamı mevcut değil |
+Motor: Godot 4.7.1.stable.official.a13da4feb. Windows üzerinde headless
+otomatik paketler kullanıldı. tests/run.ps1 paketleri tek tek çalıştırır,
+60 saniye timeout ve stderr/çıkış kodu denetimi uygular. Render gerektiren
+kontroller açıkça NOT TESTED olarak atlanır. Son turda görünür/manuel PC
+denemesi kullanıcının talebi doğrultusunda yapılmadı.
 
-Güncel toplam: **40 otomatik kontrol, 0 başarısız**. `tests/run.ps1 -Render`
-üç paketi çalıştırır, hata çıktısı ve sıfır olmayan exit code durumunda başarısız olur.
+Son tam headless koşu: **32 paket, 708 PASS, 0 hata**. Render gerektiren 8 kontrol NOT TESTED olarak atlandı.
 
-İlk ortam denemesinde sandbox içindeki standart APPDATA erişimi Godot log yazımını
-engelledi; test APPDATA'sı proje içine alındı. İlk editör importunda güvenli dosya
-yazma uyarısı görüldü; bu editör testi PASS olarak raporlanmıyor. Son oyun/test
-çalıştırmaları temiz tamamlandı. İlk eksik implementasyon testleri RED idi.
+Test kapsamı: model ve bozuk kayıt matrisleri; gerçek world savaş/loot,
+barınma, corpse/taming ve boss; menü bağlantıları; actual grid input;
+mermi çarpışması; sınıf efektleri; cooldown persistence; map/editor;
+settings/audio ve affixli item drop/pickup/save/load.
 
-## İnceleme ve düzeltmeler
+İncelemede düzeltilenler: bozuk primary'nin sağlam yedeği ezmesi,
+resource artıran ekipman çıkarılınca aşırı HP/mana/stamina kalması,
+corpse_kind none düşmanlarının öğrenilmiş nekromansi ile diriltilmesi,
+süresi dolan tuzağın tetiklenmesi ve oyuncu status süresinin bitmemesi.
 
-Bağımsız kod incelemesinde iki bulgu: ölüm → ana menü → devam kilitlenmesi ve
-HUD tıklamasının normal saldırı başlatması. İkisi düzeltildi; regresyon
-kontrolleri test_ui.gd içinde. Bozuk JSON yükleme motor hata logu oluşturmadan
-doğrulanıp yedeğe geçer.
+## Tamamlanmayan ana şartname kapsamı
 
-## Asset durumu
+- Diğer 17 sınıf ve kalan 408 özgün yetenek; mevcut sınıfların nihai denge/
+  animasyon/oyuncu kabulü. Veri tablosu eklemek tamamlanma sayılmaz.
+- Çok bölgeli yaşayan açık dünya, tam hikâye/görev zincirleri, çoklu zindan,
+  geniş düşman/boss çeşitliliği ve kalıcı NPC gündelik yaşamı.
+- Geniş taming/necromancy çeşitliliği, sadakat/eğitim/rol derinliği.
+- Kilit açma, hırsızlık, gizlilik, tuzak etkisizleştirme ve geniş define sistemi.
+- Çoklu karakter kayıt slotları, hardcore, görünüm özelleştirmesi.
+- Nihai 8 yön sprite animasyonları, normal map/gölge/VFX/orkestral müzik;
+  mevcut özgün çizimler hedeflenen D2R görsel kalite düzeyi değildir.
+- Kapsamlı item/skill/NPC/quest/UI/weather/loot authoring araçlarının tamamı.
+- 1080p/60 FPS ölçümü, uzun oturum, tüm çözünürlüklerde kabul, Windows 10
+  bağımsız EXE/export doğrulaması. İndirme paketi hazırlanmadı.
 
-Raster/ses paketi eklenmedi. Ağaç, bina, mezar, aktör, kılıç, loot ve küreler
-özgün Godot draw çağrılarıdır. Meşalelerde gerçek PointLight2D bulunur.
-Nihai sprite animasyonu, normal map, gölge, yağmur, orkestral müzik ve SFX yoktur.
-Bu çizimler hedeflenen Diablo II: Resurrected seviyesindeki kalite değildir.
-
-## Açık işler — tamamlandı sayılmayanlar
-
-- Phase 1: kapsamlı oyuncu testi, gezinme AI, daha iyi ilk bölge/görseller/sesler,
-  gerçek sınıf önizlemesi, giriş/çıkış ve kayıt kenar durumlarının geniş testleri.
-- Envanter: değişken boyutlu grid, drag-drop, stack, kasa, 14 ekipman slotu,
-  gereksinimler, tooltip karşılaştırması, rarity filtreleri henüz yok.
-- Phase 2: tam stat motoru, skill engine/ağaçları, affix, boss, status effect.
-- Phase 3–5: survival, hava/mevsim, party, necromancy, taming uygulanmadı.
-- Phase 6: 19 sınıf ve 480 özgün yetenek hedefi bekliyor; veri satırıyla tamamlanmış sayılmayacak.
-- Phase 7–8: dünya/define/NPC/crafting ve Toolkit editörleri uygulanmadı.
-- Phase 9–10: nihai görsel/ses/performans ve kapsamlı oyuncu kabul testleri bekliyor.
-- Ayarlar, keybind, HUD composer, minimap, çoklu kayıt slotu ve hardcore henüz yok.
-
-Sonraki geliştirme: Phase 1 kabul boşluklarını kapat, sanat/animasyon temeli
-oluştur, sonra ortak stat/skill motorunu kur. Veri kaynakları Toolkit'in ileride
-aynı kaynakları düzenlemesine uygun ayrıldı; Toolkit kendisi yapılmış değildir.
-
-## Değişiklik ve commit kaydı
-
-`6a2bbd1`: Resource veri/durum/kayıt temeli, core test ve teknik plan.
-Sonraki oynanış commit'i: scenes/, combat/, loot/, UI testleri, başlatıcı,
-test runner, ana şartname ve durum dokümanları. Kesin SHA için `git log --oneline`.
+Canlı düşmanın anlık HP/konumu ve geçici aktif efektler kaydedilmez.
+Mevcut tek slot, v1/v2 uyumluluğu ile korunur. Tamamlanmayan kriterler
+ana şartnameden çıkarılmamış, PASS olarak işaretlenmemiştir.

@@ -1,68 +1,68 @@
 # DRABLO
 
-Godot 4.7.1 ile geliştirilen, Windows PC hedefli özgün karanlık fantastik ARPG.
-**Erken Phase 1 çekirdeği; nihai oyun veya tamamlanmış Phase 1 değildir.**
+Godot 4.7.1 ile geliştirilen, Windows PC hedefli karanlık fantastik ARPG.
+Külkapı geliştirme sürümü: birbirine bağlı savaş, RPG, survival, hava, yoldaş,
+ganimet ve editör sistemleri. Ana şartnamenin tamamı henüz bitmiş değildir.
 
 ## Çalıştırma
 
-Godot 4.7.1 ile `project.godot` dosyasını açıp F6 değil **F5** kullanın veya
-Windows'ta `play.bat` çalıştırın. Başlatıcı önce `GODOT_EXE` değişkenini,
-sonra masaüstündeki `Godot_v4.7.1-stable_win64.exe` dosyasını, ardından PATH'teki
-`godot` komutunu dener. Motor projeye dahil değildir.
+Godot 4.7.1 ile project.godot açıp F5 kullanın veya play.bat çalıştırın.
+Başlatıcı GODOT_EXE değişkenini, masaüstündeki Godot_v4.7.1-stable_win64.exe
+ve PATH üzerindeki godot komutunu sırayla dener. Motor projeye dahil değildir.
 
-Ana menü → Yeni Oyun → karakter adı → Külkapı'ya Gir. İlk sınıf Savaşçı.
-Doğudaki mezarlıkta dokuz muhafız bulunur. E ile loot toplayın; üçüncü ve
-altıncı muhafızdan Rare, dokuzuncudan Epic silah düşer. Bu ilk karşılaşmanın
-drop düzeni deterministiktir; nihai olasılıklı loot motoru değildir.
+Yeni Oyun ile Savaşçı, Necromancer veya Avcı seçin. Her sınıfta üç ağaçta
+24 yetenek bulunur; K ile ilk yeteneğinizi öğrenip 1–9 tuşlarına atayın.
+Mezarlığı temizleyin, barınakta dinlenin, kripta muhafızını yenip sandığı açın.
+Tüccar, kasa ve Mara köydedir. Avcı batıdaki kurdu üç çiğ etle evcilleştirir;
+Necromancer uygun cesetlerden ekip kurar. Ekip kapasitesi üçtür.
 
 | Tuş | İşlem |
 |---|---|
 | WASD | Hareket |
-| Sol fare | Fare yönüne kılıç saldırısı; basılı tutulabilir |
-| 1 | 18 mana harcayan geniş saldırı |
-| E | Yakındaki loot'u al; başlangıç sunağında iyileş |
-| TAB | 40 hücreli envanter; eşyaya tıkla ve kuşan/kullan |
-| U | Karakter ve güç puanı dağıtımı |
-| O | Düşman can göstergelerini aç/kapat |
-| Fare tekerleği | Kamera yakınlığı |
-| F5 | Karakteri kaydet |
-| ESC | Menü / devam |
+| Sol fare / Boşluk | Sınıfın temel saldırısı |
+| Q | Geniş yakın dövüş saldırısı |
+| 1–9 | Atanmış öğrenilen yetenek |
+| E | Ganimet, hizmet, geçit, yemleme |
+| R | Necromancer için yakındaki uygun cesedi dirilt |
+| TAB / U | Envanter / karakter özellikleri |
+| K / B / P | Yetenek / kamp / ekip |
+| M / F4 | Dünya haritası / görevler |
+| H | Güvenli barınak veya ateşte dinlen |
+| O / Fare tekerleği | Can göstergeleri / yakınlaştırma |
+| F5 / ESC | Kaydet / menü |
 
-Envanter ve menü oyunu duraklatır. Ölümde sunakta dirilme altının %10'unu
-götürür. Otomatik kayıt yoktur. Yeni oyun eski kaydı kendiliğinden silmez;
-F5 aynı tek kayıt slotunu günceller ve önceki sürümü `.bak` olarak korur.
+Menüler simülasyonu duraklatır. Eşyalar çantada sürüklenebilir; sağ tıkla
+kullanılır/kuşanılır. Kilitleme, ayırma, birleştirme, kasa ve 14 ekipman yuvası
+vardır. Ganimet tabloları beş nadirlikte eşya üretir; kuşanılan affixler
+istatistiklere etki eder. Açlık, susuzluk, yorgunluk, ıslaklık ve soğuk takip
+edilir; ateş odun tüketir, yemek ve tedavi malzemeleri gerçekten harcanır.
 
 ## Kayıt
 
-Normal çalıştırmada `%APPDATA%\Godot\app_userdata\DRABLO\character_01.json`.
-Sürüm 1 JSON: isim/sınıf, seviye/XP/stat, HP/mana, altın, envanter/ekipman,
-konum, yenilen düşmanlar ve yerdeki loot. Bozuk birincil dosyada yedek denenir.
-Gelecek sürüm reddedilir. Eski sürüm migrasyonu henüz gerekli değildir/uygulanmadı.
-Canlı düşmanların kısmi HP/konumu kaydedilmez; yüklemede doğuş durumuna dönerler.
+Normal kayıt: %APPDATA%\Godot\app_userdata\DRABLO\character_01.json.
+Tek kayıt slotu vardır. F5 kayıt yapar; yeni oyun mevcut kaydı otomatik silmez.
+Sürüm 2; grid/ekipman/kasa, stat/yetenek/cooldown, survival/hava, yoldaş,
+ceset kullanımı, görev, kamp, harita keşfi ve yerdeki item instance verilerini
+saklar. Eski v1 kayıtları dönüştürür. Geçersiz veri canlı karakteri değiştirmez.
+Bozuk birincil dosyada yedeği dener; bozuk birincil sağlam yedeği ezmez.
+Canlı düşmanların kısmi HP/konumu ve geçici savaş efektleri kaydedilmez.
 
-## Test
+## DRABLO Toolkit
 
-```powershell
-.\tests\run.ps1
-.\tests\run.ps1 -Render
-.\tests\run.ps1 -Godot 'D:\Tools\Godot_v4.7.1-stable_win64.exe'
-```
+Godot editöründeki DRABLO dock'unda eşya, düşman, harita, hava ve yetenek
+inceleme araçları bulunur. Harita editörü seçme, yerleştirme, sürükleme,
+silme, undo/redo ve doğrulamalı yedekli kayıt sağlar. Aynı map JSON ve düşman
+Resource dosyalarını oyun doğrudan kullanır. Bütün ana şartname editörleri
+henüz mevcut değildir; yetenek inceleyicisi tam yetenek oluşturucu değildir.
 
-Testler kendi `.test-output/` klasöründe kayıt/log üretir, oyuncunun kayıtlarına
-dokunmaz. `-Render`, UI testini gerçek GPU ile çalıştırır ve ekran görüntüsü
-oluşturur. Otomatik test, manuel oynanış onayı veya 60 FPS ölçümü değildir.
+## Doğrulama
 
-## Mimari ve kapsam
+PowerShell: .\tests\run.ps1
 
-- `data/`: Godot Resource sınıf/eşya verileri.
-- `systems/character/`: bağımsız karakter ve envanter durumu.
-- `systems/saving/`: doğrulamalı, yedekli kayıt.
-- `systems/combat/`: fiziksel aktör, AI, saldırı zamanlaması.
-- `systems/loot/`: dünyadaki etkileşimli eşya.
-- `scenes/`: ana arayüz, Külkapı haritası ve özgün prosedürel çizimler.
-- `tests/`: durum, oynanış, UI regresyon testleri.
+Varsayılan tüm paketler headless çalışır ve izole .test-output klasörünü
+kullanır. Oyuncu kayıtlarına dokunmaz. Son geliştirme turunda kullanıcı
+isteğiyle görünür/manuel oynanış testi yapılmadı. Otomatik kontroller,
+oyuncu kabulü, görsel kalite, Windows 10 export veya 60 FPS kanıtı sayılmaz.
 
-Tam hedefler [ana şartnamede](docs/MASTER_REQUIREMENTS.md), ilk uygulama planı
-[Phase 1 planında](docs/PHASE_1_PLAN.md), açık işler ve kanıtlar
-[geliştirme durumunda](DEVELOPMENT_STATUS.md) tutulur.
-
+Tam hedef: [ana şartname](docs/MASTER_REQUIREMENTS.md).
+Uygulanan kapsam ve açık işler: [geliştirme durumu](DEVELOPMENT_STATUS.md).

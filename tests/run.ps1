@@ -8,9 +8,9 @@ $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $testRoot 'appdata'
     New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
-    foreach ($suite in @('core', 'gameplay', 'ui')) {
+    foreach ($suite in @('core', 'inventory', 'grid_ui', 'rpg', 'skill_runtime', 'class_runtime', 'combat_delivery', 'combat_rules', 'skill_persistence', 'projectile', 'necro_catalog', 'hunter_catalog', 'enemy_data', 'world_data', 'survival', 'weather_visual', 'party', 'save_v2', 'quests', 'toolkit', 'toolkit_map', 'map', 'settings', 'audio', 'gameplay', 'world_systems', 'loot_instances', 'loot_generator', 'unequip', 'regressions', 'ui', 'expansion_ui')) {
         $arguments = @('--path', '.', '--script', "tests/test_$suite.gd")
-        if (-not $Render -or $suite -ne 'ui') { $arguments = @('--headless') + $arguments }
+        if (-not $Render -or $suite -notin @('ui', 'expansion_ui')) { $arguments = @('--headless') + $arguments }
         $stdout = Join-Path $testRoot "$suite.log"
         $stderr = Join-Path $testRoot "$suite-errors.log"
         $process = Start-Process -FilePath $Godot -ArgumentList $arguments -WorkingDirectory $project -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
