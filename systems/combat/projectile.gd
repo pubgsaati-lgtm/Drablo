@@ -14,6 +14,7 @@ var struck: Dictionary = {}
 var remaining_hits := 1
 var active := false
 var artwork: Texture2D
+const Impact=preload("res://systems/combat/impact_effect.gd")
 
 func initialize(arena: Node2D, caster: Node2D, heading: Vector2, amount: float, velocity: float, distance: float, settings: Dictionary = {}) -> bool:
 	if not is_instance_valid(arena) or not is_instance_valid(caster) or not heading.is_finite() or heading.is_zero_approx(): return false
@@ -49,6 +50,7 @@ func hit_target(target: Node2D) -> void:
 	var id := target.get_instance_id()
 	if struck.has(id): return
 	struck[id] = true
+	spawn_impact(target.global_position)
 	var before = target.get("hp")
 	var element: String = str(options.get("element","physical"))
 	var model_for_attack = source.get("state")
@@ -81,6 +83,13 @@ func hit_target(target: Node2D) -> void:
 		elif source.get("hp") != null and source.get("max_health") != null:
 			source.hp = minf(source.max_health,source.hp+healing)
 
+func spawn_impact(at: Vector2) -> void:
+	if not is_instance_valid(world): return
+	var vfx:=Impact.new()
+	vfx.position=at
+	vfx.element=str(options.get("element","physical"))
+	world.add_child(vfx)
+
 func splash(at: Vector2) -> void:
 	var radius := maxf(0,float(options.get("aoe",0)))
 	if radius <= 0: return
@@ -106,6 +115,7 @@ func _physics_process(delta: float) -> void:
 	var distance := minf(speed*delta,remaining_range)
 	var end := global_position+direction*distance
 	var start := global_position
+	var sweep_start:=start
 	# Excluding previously hit/friendly bodies guarantees progress through the sweep.
 	for iteration in range(128):
 		var query := PhysicsRayQueryParameters2D.create(start,end,1 | 2 | 4 | 8,exclusions)
@@ -125,11 +135,34 @@ func _physics_process(delta: float) -> void:
 				return
 		elif body is CollisionObject2D and body.collision_layer & 1:
 			splash(collision.position-direction*0.1)
+			spawn_impact(collision.position)
 			impacted.emit(collision.position,body)
 			finish()
 			return
 		exclusions.append(collision.rid)
 		start = collision.position
+	# Hit tolerance includes the visible enemy body, not only the foot collider.
+	# World obstacles still block these near-miss corrections.
+	if source.get("is_player")==true and remaining_hits>0 and sweep_start.distance_squared_to(end)>0.01:
+		var candidate:Node2D=null
+		var best_t:=2.0
+		var segment:Vector2=end-sweep_start
+		for enemy in world.enemies:
+			if not is_target(enemy) or struck.has(enemy.get_instance_id()):continue
+			var t:=clampf((enemy.global_position-sweep_start).dot(segment)/segment.length_squared(),0.0,1.0)
+			if enemy.global_position.distance_to(sweep_start+segment*t)>28.0 or t>=best_t:continue
+			var wall_query:=PhysicsRayQueryParameters2D.create(sweep_start,enemy.global_position,1,exclusions)
+			if not get_world_2d().direct_space_state.intersect_ray(wall_query).is_empty():continue
+			candidate=enemy
+			best_t=t
+		if candidate!=null:
+			hit_target(candidate)
+			splash(candidate.global_position)
+			impacted.emit(candidate.global_position,candidate)
+			remaining_hits-=1
+			if remaining_hits<=0:
+				finish()
+				return
 	remaining_range -= distance
 	if remaining_range <= 0: finish()
 
@@ -141,7 +174,17 @@ func _draw() -> void:
 	if artwork != null:
 		draw_texture_rect(artwork, Rect2(-16,-16,32,32), false)
 		return
-	var color: Color = {"fire":Color(1,0.35,0.1),"poison":Color(0.45,0.9,0.2),"cold":Color(0.3,0.7,1),"ice":Color(0.3,0.7,1),"shadow":Color(0.65,0.25,0.9)}.get(str(options.get("element","physical")),Color(0.95,0.85,0.6))
-	draw_line(Vector2(-18,0),Vector2.ZERO,Color(color,0.4),6)
-	draw_line(Vector2(-10,0),Vector2(5,0),color,3)
-	draw_circle(Vector2.ZERO,3,Color.WHITE)
+	var element:=str(options.get("element","physical"))
+	var color:Color={"fire":Color("#fc6530"),"poison":Color("#91d756"),"cold":Color("#71bff7"),"ice":Color("#71bff7"),"shadow":Color("#9c55e8"),"bone":Color("#cad9b8"),"lightning":Color("#b2b3ff")}.get(element,Color("#f0d99b"))
+	draw_circle(Vector2(-12,0),13,Color(color,0.06))
+	draw_circle(Vector2(-5,0),9,Color(color,0.16))
+	draw_line(Vector2(-31,0),Vector2(-2,0),Color(color,0.15),12,true)
+	draw_line(Vector2(-22,0),Vector2(6,0),Color(color,0.47),5,true)
+	draw_circle(Vector2(1,0),6,Color(color,0.8))
+	draw_circle(Vector2(3,-1),3,Color(1,1,0.91))
+	if element=="bone":
+		draw_colored_polygon(PackedVector2Array([Vector2(-9,-3),Vector2(6,-5),Vector2(18,0),Vector2(6,5),Vector2(-9,3)]),Color("#e2e2cb"))
+		draw_line(Vector2(-7,0),Vector2(13,0),Color("#8f968a"),2)
+	else:
+		for i in range(3):
+			draw_circle(Vector2(-15-i*7,sin(float(i)*1.9)*6),2.0,Color(color,0.75))

@@ -284,14 +284,20 @@ func _draw() -> void:
 			"cross":
 				draw_line(Vector2(-radius*.5,0),Vector2(radius*.5,0),color,4)
 				draw_line(Vector2(0,-radius*.5),Vector2(0,radius*.5),color,4)
-			"polygon","spokes":
-				var points=PackedVector2Array()
-				var count: int=visual.get("points",5)
-				for i in range(count+1):
-					var point=Vector2.RIGHT.rotated(TAU*i/count)*radius;points.append(point)
-					if visual.glyph=="spokes":draw_line(Vector2.ZERO,point,color,2)
-				draw_polyline(points,color,2)
-			_:draw_arc(Vector2.ZERO,radius,0,TAU,48,color,3)
+			"burst":
+				draw_circle(Vector2.ZERO,radius*0.38,Color(color,color.a*0.09))
+				for i in range(9):
+					var ray:=Vector2.from_angle(TAU*i/9+visual.remaining*2)
+					var end:=ray*(radius*.36+float(posmod(i*7,5))*3)
+					draw_line(end-ray*7,end+ray*8,Color(color,color.a*0.72),2,true)
+					draw_circle(end,1.7,Color(color,color.a))
+			"aura":
+				draw_circle(Vector2.ZERO,radius*.42,Color(color,color.a*.14))
+				draw_arc(Vector2.ZERO,radius*.7,0,TAU,48,Color(color,color.a*.6),2,true)
+				for i in range(7):
+					var dot:=Vector2.from_angle(TAU*i/7)*radius*.68
+					draw_circle(dot,2.2,Color(color,color.a))
+			_:draw_arc(Vector2.ZERO,radius*.7,0,TAU,48,Color(color,color.a*.45),2,true)
 
 
 

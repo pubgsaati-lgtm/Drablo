@@ -10,9 +10,9 @@ static func profile(class_id: String, skill_id: String, effect: Dictionary = {})
 	var colors={"physical":Color(.85,.65,.35),"fire":Color(1,.25,.08),"cold":Color(.4,.8,1),"lightning":Color(.8,.75,1),"poison":Color(.45,.8,.15),"shadow":Color(.65,.25,.85),"bone":Color(.8,.85,.65),"holy":Color(1,.9,.5),"nature":Color(.25,.8,.5)}
 	var glyph="rune"
 	if kind in ["attack","execute","bleed","dash"]:glyph="slash"
-	elif kind in ["projectile","chain","drain"]:glyph="spokes"
+	elif kind in ["projectile","chain","drain"]:glyph="burst"
 	elif kind in ["heal","heal_party","revive_party"]:glyph="cross"
-	elif kind in ["trap","zone","mark"]:glyph="polygon"
+	elif kind in ["trap","zone","mark"]:glyph="aura"
 	var base={"physical":130,"fire":190,"cold":620,"lightning":880,"poison":240,"shadow":95,"bone":160,"holy":520,"nature":330}.get(element,220)
 	return {"seed":seed_value,"element":element,"color":colors.get(element,Color(.6,.7,1)),"glyph":glyph,"points":3+seed_value%6,"frequency":float(base)*(1.0+float(seed_value%37)/60.0),"duration":.24+float(seed_value%17)/100.0,"harmonic":2+seed_value%4,"noise":.35 if glyph=="slash" else .08,"bend":-.4 if glyph=="slash" else .2}
 static func synthesize(p: Dictionary) -> AudioStreamWAV:
