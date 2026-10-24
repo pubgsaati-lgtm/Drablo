@@ -12,10 +12,14 @@ var target: Node2D
 var path: PackedVector2Array
 var route_timer := 0.0
 var phase := 0.0
+var sprite_animator=preload('res://systems/animation/enemy_sprite.gd').new()
+var sprite_facing:=Vector2.DOWN
 var dead: bool:
 	get: return member.hp <= 0
 
 func _ready() -> void:
+	if member.kind=='wolf': sprite_animator.configure(load('res://data/enemies/frost_wolf.tres'))
+	elif member.kind in ['skeleton','dead_warrior']: sprite_animator.configure(load('res://data/enemies/grave_guard.tres'))
 	collision_layer = 8
 	collision_mask = 1
 	var collider := CollisionShape2D.new()
@@ -32,6 +36,9 @@ func take_damage(amount: float, _direction: Vector2) -> void:
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
+	if velocity.length()>1: sprite_facing=velocity.normalized()
+	if is_instance_valid(target) and windup>0: sprite_facing=position.direction_to(target.position)
+	sprite_animator.tick(delta,'death' if dead else ('attack' if windup>0 else ('walk' if velocity.length()>1 else 'idle')),sprite_facing)
 	if dead:
 		queue_redraw()
 		return
@@ -44,7 +51,7 @@ func _physics_process(delta: float) -> void:
 			if profile.role == "ranged":
 				var shot = load("res://systems/combat/projectile.gd").new()
 				world.add_child(shot)
-				shot.initialize(world,self,position.direction_to(target.position),profile.damage,420.0,400.0,{"element":"bone" if member.kind == "skeleton_mage" else "physical"})
+				shot.initialize(world,self,position.direction_to(target.position),profile.damage,420.0,400.0,{"element":"shadow" if member.kind=='spirit' else ('bone' if member.kind=='skeleton_mage' else 'physical')})
 			else: target.take_damage(profile.damage,(target.position-position).normalized())
 	var order: String = world.state.party.order if member.loyalty >= 15 else "passive"
 	if order == "wait":
@@ -90,10 +97,14 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, 20, 0, TAU, 24, Color(0.25, 0.8, 0.65), 1)
 	draw_set_transform(Vector2.ZERO)
 	var color := Color(0.7, 0.72, 0.6) if member.kind == "skeleton" else Color(0.4, 0.48, 0.5)
+	if member.kind=='zombie': color=Color(0.36,0.5,0.22)
+	if member.kind=='dead_warrior': color=Color(0.3,0.25,0.42)
+	if member.kind=='spirit': color=Color(0.4,0.9,0.85,0.6)
 	if dead:
 		draw_line(Vector2(-14, 0), Vector2(14, -3), color.darkened(0.5), 9)
 		return
-	if member.kind in ["wolf","bear","boar"]:
+	if sprite_animator.draw_on(self): pass
+	elif member.kind in ["wolf","bear","boar"]:
 		draw_line(Vector2(-14, -13), Vector2(13, -13), color, 22 if member.kind == "bear" else 13)
 		draw_circle(Vector2(17, -20), 8, color.lightened(0.1))
 		draw_line(Vector2(-12, -12), Vector2(-14, 0), color, 4)

@@ -11,6 +11,7 @@ var wetness: float = 0.0
 var settings: RefCounted
 var _cache: Dictionary = {}
 var _voice_cursor: int = 0
+var skill_streams: Dictionary = {}
 var region_theme: String = "village"
 var current_theme: String = ""
 var boss_combat: bool = false
@@ -24,6 +25,7 @@ func stop_all() -> void:
 			player.stop()
 			player.stream = null
 	_cache.clear()
+	skill_streams.clear()
 	pending_thunder.clear()
 func configure(service: RefCounted = null) -> void:
 	settings = service
@@ -55,6 +57,7 @@ func start_ambience() -> void:
 	if not rain_player.playing: rain_player.play()
 	if not music_player.playing: music_player.play()
 func set_weather(state: String, indoors: bool = false) -> void:
+	state={"light_rain":"rain","heavy_rain":"storm","electrical_storm":"storm","dense_fog":"fog","light_snow":"snow","snowstorm":"blizzard","coldwave":"wind","hail":"storm","ice":"wind","mud":"rain"}.get(state,state)
 	wetness = 1.0 if state == "storm" else (0.65 if state == "rain" else 0.0)
 	if rain_player == null: return
 	var sound = state if state in ["rain","storm","wind","snow","blizzard","fog"] else "rain"
@@ -166,3 +169,24 @@ func synthesize(name: String, loop: bool = false) -> AudioStreamWAV:
 		wave.loop_end = count
 	_cache[cache_key] = wave
 	return wave
+
+func play_skill(definition: Resource, class_id: String) -> bool:
+	if voices.is_empty():return false
+	var stream: AudioStream
+	if not definition.sound_path.is_empty():
+		if not preload("res://systems/skills/skill_definition.gd").valid_sound_path(definition.sound_path):return false
+		stream=load(definition.sound_path)
+	else:
+		var key=class_id+":"+definition.id
+		if not skill_streams.has(key):
+			if skill_streams.size()>=64:skill_streams.erase(skill_streams.keys()[0])
+			var effect: Dictionary=definition.effects[0] if not definition.effects.is_empty() else {}
+			var profile=preload("res://systems/skills/skill_presentation.gd").profile(class_id,definition.id,effect)
+			skill_streams[key]=preload("res://systems/skills/skill_presentation.gd").synthesize(profile)
+		stream=skill_streams[key]
+	var voice: AudioStreamPlayer=voices[_voice_cursor]
+	for candidate in voices:
+		if not candidate.playing:voice=candidate;break
+	_voice_cursor=(_voice_cursor+1)%MAX_VOICES
+	voice.stop();voice.stream=stream;voice.bus="SFX";voice.volume_db=-15;voice.play()
+	return true

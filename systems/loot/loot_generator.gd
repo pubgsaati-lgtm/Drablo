@@ -69,6 +69,7 @@ func roll_item(definition_id: String,level: int = 1,rarity: int = -1) -> Diction
 	if not definitions.has(definition_id) or rarity < -1 or rarity > 4: return {}
 	var bounded_level = clampi(level,1,100)
 	if rarity < 0: rarity = _weighted(DEFAULT_RARITY_WEIGHTS)
+	if not str(definitions[definition_id].get('unique_effect','')).is_empty(): rarity=maxi(rarity,int(definitions[definition_id].get('rarity',0)))
 	var slots: Variant = definitions[definition_id].get("slots",[])
 	if not slots is Array or slots.is_empty(): rarity = 0
 	var affixes: Array = []
@@ -84,4 +85,7 @@ func roll_item(definition_id: String,level: int = 1,rarity: int = -1) -> Diction
 		affix[rule.mode] = {rule.stat:value}
 		affixes.append(affix)
 	var instance_id = "loot_%08x%08x%08x%08x" % [rng.randi(),rng.randi(),rng.randi(),rng.randi()]
-	return {"id":instance_id,"definition_id":definition_id,"quantity":1,"affixes":affixes,"durability":100.0,"locked":false,"rotated":false,"location":"bag","x":0,"y":0,"rarity":rarity,"item_level":bounded_level}
+	if rarity >= 3 and not affixes.is_empty():
+		affixes[0].proc = "storm_echo" if rarity == 4 else "emberwake"
+		affixes[0].title += " · Fırtına Yankısı" if rarity == 4 else " · Köz İzi"
+	return {"id":instance_id,"definition_id":definition_id,"quantity":1,"affixes":affixes,"durability":0.0 if definition_id=='antique_blade' else 100.0,"locked":false,"rotated":false,"location":"bag","x":0,"y":0,"rarity":rarity,"item_level":bounded_level}

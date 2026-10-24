@@ -12,3 +12,4 @@ height = 2
 max_stack = 1
 slots = Array[String](["cloak"])
 modifiers = {"flat": {"armor": 4.0, "cold_resistance": 0.15}}
+set_id = "pilgrim"

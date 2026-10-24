@@ -4,6 +4,7 @@ var state: RefCounted
 var recipes: Dictionary = {}
 var prices: Dictionary = {}
 var books: Dictionary = {}
+var fire_available: Callable
 
 func configure(model: RefCounted, recipe_catalog: Dictionary = {}, price_catalog: Dictionary = {}) -> void:
 	state = model
@@ -94,6 +95,7 @@ func grant(reward: Dictionary) -> bool:
 func craft(id: String) -> bool:
 	if not recipes.has(id): return false
 	var recipe: Dictionary = recipes[id]
+	if recipe.get('requires_fire',false) and (not fire_available.is_valid() or not fire_available.call()): return false
 	if not recipe.get("knowledge", "").is_empty() and not state.quest_flags.get("knowledge", {}).get(recipe.knowledge, false): return false
 	if not recipe.get("inputs") is Dictionary or not recipe.get("outputs") is Dictionary or recipe.outputs.is_empty(): return false
 	var bag = staged_bag()

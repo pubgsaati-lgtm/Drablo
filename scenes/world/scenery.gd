@@ -12,6 +12,11 @@ func _ready() -> void:
 	shape.radius = 19 if kind == "tree" else (48 if kind == "house" else 15)
 	collider.shape = shape
 	add_child(collider)
+	var occluder := LightOccluder2D.new()
+	var polygon := OccluderPolygon2D.new()
+	var radius := shape.radius
+	polygon.polygon=PackedVector2Array([Vector2(-radius,-radius*0.5),Vector2(radius,-radius*0.5),Vector2(radius,radius*0.5),Vector2(-radius,radius*0.5)])
+	occluder.occluder=polygon; add_child(occluder)
 	var asset: String = {"tree":"ancient_fir.png", "house":"kulkapi_cottage.png"}.get(kind, "")
 	if not asset.is_empty(): art = preload("res://systems/animation/asset_cache.gd").texture("res://assets/environment/" + asset)
 	if kind == "tree":

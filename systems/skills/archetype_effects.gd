@@ -18,7 +18,7 @@ func preflight(skill) -> bool:
 		if effect.type == "world_action":
 			if not runtime.world.has_method("can_class_action") or not runtime.world.has_method("perform_class_action"): return false
 			if not runtime.world.can_class_action(effect.action,effect,runtime.actor): return false
-		if effect.type == "revive_party" and state.party.members.filter(func(member): return member.hp <= 0).is_empty(): return false
+		if effect.type == "revive_party" and state.party.members.filter(func(member): return member.hp <= 0 and not member.get('expired',false)).is_empty(): return false
 	return true
 func pay(skill) -> void:
 	runtime.state.hp -= skill.health_cost
@@ -80,7 +80,7 @@ func apply(effect: Dictionary) -> bool:
 			previous_hp = state.hp
 		"revive_party":
 			for member in state.party.members:
-				if member.hp <= 0:
+				if member.hp <= 0 and not member.get('expired',false):
 					state.party.revive(member.id)
 					break
 		_: return false

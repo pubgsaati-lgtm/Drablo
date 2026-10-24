@@ -18,7 +18,7 @@ func validate(candidate: Dictionary) -> bool:
 	if candidate.has("climate"):
 		var climate = candidate.climate
 		if not climate is Dictionary or not number(climate.get("temperature_offset",0),-40,40) or not climate.get("indoors",false) is bool: return false
-		if climate.has("preferred_weather") and not climate.preferred_weather in ["clear","rain","storm","fog","snow","blizzard","heatwave"]: return false
+		if climate.has("preferred_weather") and not climate.preferred_weather in JSON.parse_string(FileAccess.get_file_as_string("res://data/weather/states.json")).keys(): return false
 	var ids := {}
 	for group in ["props", "spawns", "portals", "landmarks"]:
 		if not candidate.get(group) is Array or candidate[group].size() > 1000: return false
@@ -66,7 +66,7 @@ func validate(candidate: Dictionary) -> bool:
 			if not entry is Dictionary or not valid_id(entry.get("id")) or ids.has(entry.id) or not valid_position(entry.get("position")): return false
 			ids[entry.id] = true
 			if group == "weather_zones":
-				if not entry.get("state") in ["clear","rain","storm","fog","snow","blizzard","heatwave"]: return false
+				if not entry.get("state") in JSON.parse_string(FileAccess.get_file_as_string("res://data/weather/states.json")).keys(): return false
 				if not number(entry.get("radius"),32,1000) or not number(entry.get("temperature_offset",0),-40,40) or not number(entry.get("priority",0),-20,20): return false
 				if float(entry.get("priority",0)) != floor(float(entry.get("priority",0))): return false
 			elif group == "walls":
@@ -81,6 +81,19 @@ func validate(candidate: Dictionary) -> bool:
 				for channel in entry.color:
 					if not number(channel,0,1): return false
 				if not number(entry.get("energy"),0,4) or not number(entry.get("radius"),32,800): return false
+	for group in ['collisions','interiors','spawn_areas']:
+		if not candidate.get(group,[]) is Array or candidate.get(group,[]).size()>64: return false
+		for entry in candidate.get(group,[]):
+			if not entry is Dictionary or not valid_id(entry.get('id')) or ids.has(entry.id) or not valid_position(entry.get('position')): return false
+			ids[entry.id]=true
+			if group=='spawn_areas':
+				if entry.id.length()>55 or not number(entry.get('count'),1,12) or entry.count!=int(entry.count) or not number(entry.get('radius'),32,400) or enemy_definition(entry.get('definition'))==null: return false
+				for i in range(int(entry.count)):
+					var generated=entry.id+'_'+str(i)
+					if ids.has(generated): return false
+					ids[generated]=true
+				if absf(entry.position[0])+entry.radius>1700 or absf(entry.position[1])+entry.radius>1100: return false
+			elif not preload('res://systems/world/map_geometry.gd').valid(entry): return false
 	return true
 func load_map(path: String = "res://data/maps/kulkapi.json") -> bool:
 	if not path.begins_with("res://data/maps/") or not path.ends_with(".json") or path.contains("..") or path.contains("\\"): return false

@@ -11,6 +11,18 @@ static func valid_id(id: Variant) -> bool:
 	return regex.search(id) != null
 
 static func validate_item(data: Dictionary) -> String:
+	if data.has('required_classes'):
+		if not data.required_classes is Array: return 'Required classes must be an array.'
+		for id in data.required_classes:
+			if not id is String or not preload('res://systems/character/class_registry.gd').has_class(id): return 'Unknown required class.'
+	if data.has('set_id') and (not data.set_id is String or (not data.set_id.is_empty() and not valid_id(data.set_id))): return 'Invalid set ID.'
+	if data.has('unique_effect') and not data.unique_effect in ['', 'emberwake','storm_echo']: return 'Unknown unique effect.'
+	if data.has('curse_modifiers') and not preload('res://systems/skills/skill_definition.gd').valid_modifiers(data.curse_modifiers): return 'Invalid curse modifiers.'
+	if data.has('skill_bonuses'):
+		if not data.skill_bonuses is Dictionary or data.skill_bonuses.size()>24: return 'Skill bonuses must be a dictionary with at most 24 entries.'
+		for id in data.skill_bonuses:
+			var rank=data.skill_bonuses[id]
+			if not valid_id(id) or not(rank is int or rank is float) or not is_finite(float(rank)) or rank<1 or rank>5 or rank!=int(rank): return 'Skill bonus ranks must be integers 1–5.'
 	if data.has("icon") and data.icon != null and not data.icon is Texture2D: return "Icon must be a texture resource."
 	for field in ["required_level", "price", "weight"]:
 		if data.has(field):
@@ -53,7 +65,7 @@ static func item_data(resource: Resource) -> Dictionary:
 	for key in result:
 		if has_property(resource,key): result[key] = resource.get(key)
 	result.icon = resource.get("icon") if has_property(resource,"icon") else null
-	for key in ["required_level", "required_attributes", "price", "weight", "visual_type"]:
+	for key in ["required_level", "required_attributes", "price", "weight", "visual_type",'required_classes','set_id','unique_effect','curse_modifiers','skill_bonuses']:
 		result[key] = resource.get(key)
 	return result
 
@@ -66,7 +78,7 @@ static func save_item(data: Dictionary, overwrite: bool = false, root_path: Stri
 	var unsupported: Array = []
 	for key in data:
 		if has_property(resource,key):
-			if key == "slots":
+			if key in ["slots",'required_classes']:
 				var typed_slots: Array[String] = []
 				typed_slots.assign(data[key])
 				resource.set(key,typed_slots)
@@ -97,6 +109,15 @@ static func validate_weather(data: Variant) -> String:
 			var value: Variant = state.get(key)
 			if not (value is int or value is float) or not is_finite(float(value)): return id + ": " + key + " must be numeric."
 			if key != "temperature" and (value < 0 or value > 1): return id + ": " + key + " must be 0–1."
+		for key in ["movement_multiplier","hail_damage","weight"]:
+			if not state.has(key): continue
+			var value = state[key]
+			if not (value is int or value is float) or not is_finite(float(value)): return id+": invalid "+key
+			if key=="movement_multiplier" and (value<0.1 or value>1): return id+": movement must be 0.1–1"
+			if key=="hail_damage" and (value<0 or value>5): return id+": hail damage must be 0–5"
+			if key=="weight" and (value<1 or value>20 or value!=floor(float(value))): return id+": weight must be integral 1–20"
+		if state.has("surface") and (not state.surface is String or not state.surface in ["dry","wet","mud","ice","snow"]): return id+": invalid surface"
+		if state.has("lightning") and not state.lightning is bool: return id+": invalid lightning"
 	return ""
 
 static func save_weather(text: String) -> String:

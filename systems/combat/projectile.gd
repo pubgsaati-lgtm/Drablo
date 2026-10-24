@@ -62,6 +62,7 @@ func hit_target(target: Node2D) -> void:
 	var numeric_hp := (before is float or before is int) and (after is float or after is int)
 	var delivered := not numeric_hp or float(after) < float(before)
 	if numeric_hp and source.has_method("on_damage_dealt"): source.on_damage_dealt(maxf(0, float(before) - float(after)))
+	if numeric_hp and source.has_method('on_item_hit'): source.on_item_hit(target,maxf(0,float(before)-float(after)))
 	var statuses = target.get("statuses")
 	var effect: String = {"fire":"burn","poison":"poison","cold":"freeze","ice":"freeze","lightning":"shock"}.get(element,"")
 	if delivered and effect != "" and statuses is Dictionary and target.get("dead") != true:

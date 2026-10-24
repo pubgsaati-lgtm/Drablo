@@ -192,6 +192,7 @@ func restore(data: Variant) -> bool:
 		if raw.quantity != int(raw.quantity) or raw.quantity < 1 or raw.quantity > definitions[raw.definition_id].get("max_stack", 1) or raw.durability < 0 or raw.x != int(raw.x) or raw.y != int(raw.y):
 			return false
 		var item: Dictionary = raw.duplicate(true)
+		if not preload('res://systems/survival/food_system.gd').valid_item(item): return false
 		item.quantity = int(item.quantity)
 		item.x = int(item.x)
 		item.y = int(item.y)

@@ -40,10 +40,12 @@ func take(member_id: String,item_id: String) -> bool:
 	if member==null: return false
 	var pack=inventory(member_id)
 	if pack==null or not pack.transfer_to(item_id,state.bag): return false
-	member.inventory=pack.serialize(); state.changed.emit(); return true
+	member.inventory=pack.serialize()
+	if member.get('expired',false) and pack.items.is_empty(): state.party.members.erase(member)
+	state.changed.emit(); return true
 func equip(member_id: String,item_id: String,slot: String) -> bool:
 	var member=state.party.find_member(member_id)
-	if member==null or member.hp<=0 or not member.kind in ['guard','priest','skeleton','skeleton_mage']: return false
+	if member==null or member.hp<=0 or not member.kind in ['guard','priest','skeleton','skeleton_mage','dead_warrior']: return false
 	var pack=inventory(member_id)
 	if pack==null or not pack.items.has(item_id): return false
 	var definition=item_resources[pack.items[item_id].definition_id]

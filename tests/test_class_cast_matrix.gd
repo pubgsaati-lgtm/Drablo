@@ -43,6 +43,7 @@ func run()->void:
 			actor.statuses={"poison":{"remaining":20.0,"power":1.0},"fear":{"remaining":20.0,"power":0.0}}
 			for i in range(5):
 				var enemy=Fighter.new(); enemy.position=Vector2(40+i*20,0); enemy.spawn_id="target_"+str(i); enemy.dead=i>=3
+				if i==4: enemy.definition.corpse_kind='mage'
 				arena.add_child(enemy); arena.enemies.append(enemy)
 			var runtime=Runtime.new(); actor.add_child(runtime); runtime.configure(actor,arena,state); runtime.set_physics_process(false)
 			if catalog[id].required_form!="": runtime.apply_effect({"type":"form","form":catalog[id].required_form,"duration":30.0,"modifiers":{}})

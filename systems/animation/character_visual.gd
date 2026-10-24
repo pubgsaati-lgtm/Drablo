@@ -17,12 +17,16 @@ static func draw_body(a: Node2D) -> void:
  var skin: Color = SKIN[clampi(int(appearance.get('skin',0)),0,4)] if a.is_player else Color('#96987d')
  var cloth: Color = CLOAK[clampi(int(appearance.get('cloak',0)),0,5)] if a.is_player else Color('#383e36')
  var steel := Color('#606c74') if a.is_player else Color('#4c5045')
+ if a.is_player:
+  var chest=gear(a,'chest')
+  if chest!=null: steel=chest.tint.darkened(0.2)
+  elif a.state.class_id in ['mage','witch','necromancer','priest','blood_mage','spirit_caller']: steel=cloth.darkened(0.15)
  var hidden: bool = a.is_hidden() if a.is_player else false
  a.modulate.a = 0.38 if hidden else 1.0
  a.draw_set_transform(Vector2.ZERO,0,Vector2(1,0.46))
  a.draw_circle(Vector2.ZERO,21,Color(0,0,0,0.45))
  a.draw_set_transform(Vector2.ZERO)
- if a.dead or pose == 'sleep':
+ if a.dead or pose in ['sleep','lie']:
   a.draw_line(Vector2(-18,-3),Vector2(14,-6),cloth.darkened(0.4),12)
   a.draw_circle(Vector2(17,-7),7,skin.darkened(0.3))
   a.draw_line(Vector2(-10,0),Vector2(-21,5),steel.darkened(0.4),6)
@@ -61,6 +65,18 @@ static func draw_body(a: Node2D) -> void:
  a.draw_circle(head,7.5,skin)
  var hair: Color = HAIR[clampi(int(appearance.get('hair',0)),0,4)]
  a.draw_arc(head,7,-PI,0,12,hair,5)
+ if a.is_player and gear(a,'head')!=null:
+  var helmet=gear(a,'head').tint.darkened(0.2)
+  a.draw_arc(head,9,-PI,0,12,helmet,7)
+  a.draw_line(head+Vector2(-8,-1),head+Vector2(-7,6),helmet,3)
+  a.draw_line(head+Vector2(8,-1),head+Vector2(7,6),helmet,3)
+ if a.is_player and gear(a,'shoulders')!=null:
+  var color=gear(a,'shoulders').tint
+  a.draw_circle(shoulder+Vector2(-11,2),6,color.darkened(0.2)); a.draw_circle(shoulder+Vector2(11,2),6,color)
+ if a.is_player and gear(a,'feet')!=null:
+  var color=gear(a,'feet').tint.darkened(0.35)
+  a.draw_line(Vector2(-9+stride,-2),Vector2(-2+stride,1),color,7)
+  a.draw_line(Vector2(5-stride,-2),Vector2(12-stride,1),color,7)
  if int(appearance.get('hair_style',0)) == 1: a.draw_line(head+Vector2(-6,0),head+Vector2(-7,10),hair,5)
  if int(appearance.get('hair_style',0)) == 2: a.draw_line(head+Vector2(0,-7),head+Vector2(0,-12),hair,5)
  var eye := head+aim*4+Vector2(0,-1)
@@ -104,3 +120,7 @@ static func draw_body(a: Node2D) -> void:
   var pulse := sin(Time.get_ticks_msec()*0.012)
   a.draw_arc(hand,11+pulse*2,0,TAU,20,Color(0.5,0.8,1,0.75),2)
   a.draw_circle(hand,3,Color(0.85,0.94,1))
+static func gear(actor: Node2D,slot: String):
+ var id: String=actor.state.bag.equipment.get(slot,'')
+ if id.is_empty() or not actor.state.bag.items.has(id): return null
+ return actor.state.ITEMS[actor.state.bag.items[id].definition_id]

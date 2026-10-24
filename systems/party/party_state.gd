@@ -1,6 +1,7 @@
 extends RefCounted
 
-const KINDS := {"skeleton":55.0,"skeleton_mage":45.0,"skeleton_beast":70.0,"wolf":85.0,"bear":185.0,"boar":140.0,"raven":60.0,"guard":130.0,"priest":75.0}
+const KINDS := {"skeleton":55.0,"skeleton_mage":45.0,"skeleton_beast":70.0,"zombie":110.0,"dead_warrior":160.0,"spirit":55.0,"wolf":85.0,"bear":185.0,"boar":140.0,"raven":60.0,"guard":130.0,"priest":75.0}
+static func undead(kind: String) -> bool: return kind.begins_with('skeleton') or kind in ['zombie','dead_warrior','spirit']
 var animals: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companions/animals.json"))
 const ORDERS := ["follow", "wait", "defend", "attack", "retreat", "passive", "search"]
 var members: Array = []
@@ -10,11 +11,26 @@ var order := "follow"
 func recruit(kind: String, id: String) -> bool:
 	if not KINDS.has(kind) or id.is_empty() or members.size() >= 3 or find_member(id) != null:
 		return false
-	if kind.begins_with("skeleton") and used_corpses.has(id):
+	if undead(kind) and used_corpses.has(id):
 		return false
 	members.append({"id": id, "kind": kind, "hp": KINDS[kind], "max_hp": KINDS[kind], "level": 1, "xp": 0, "loyalty": 100.0, "hunger": 100.0, "bond":0.0, "training":0})
-	if kind.begins_with("skeleton"): used_corpses.append(id)
+	if undead(kind): used_corpses.append(id)
 	return true
+func summon(kind: String,id: String,duration: float) -> bool:
+	if not undead(kind) or not is_finite(duration) or duration<=0 or duration>86400 or not recruit(kind,id): return false
+	find_member(id).remaining=duration
+	return true
+func tick_minions(delta: float) -> bool:
+	if not is_finite(delta) or delta<=0: return false
+	var changed=false
+	for member in members.duplicate():
+		if not member.has('remaining') or member.get('expired',false): continue
+		member.remaining=maxf(0,float(member.remaining)-delta)
+		if member.remaining>0: continue
+		member.hp=0.0; member.expired=true; changed=true
+		var pack=preload('res://systems/party/party_equipment.gd').member_inventory(member)
+		if pack!=null and pack.items.is_empty(): members.erase(member)
+	return changed
 
 func find_member(id: String) -> Variant:
 	for member in members:
@@ -40,7 +56,7 @@ func heal_member(id: String, amount: float) -> bool:
 
 func revive(id: String) -> bool:
 	var member: Variant = find_member(id)
-	if member == null or member.hp > 0: return false
+	if member == null or member.hp > 0 or member.get('expired',false): return false
 	member.hp = member.max_hp * 0.5
 	return true
 
@@ -66,6 +82,7 @@ func restore(data: Dictionary) -> bool:
 		member.level = int(member.level)
 		member.xp = int(member.xp)
 		if member.has('injury'): member.injury=float(member.injury)
+		if member.has('remaining'): member.remaining=float(member.remaining)
 		if member.has('inventory'): member.inventory=preload('res://systems/party/party_equipment.gd').member_inventory(member).serialize()
 		for key in ["hp", "max_hp", "loyalty", "hunger"]: member[key] = float(member[key])
 	used_corpses = data.used_corpses.duplicate()
@@ -86,6 +103,8 @@ static func valid(data: Dictionary) -> bool:
 		if member.hp > member.max_hp or member.max_hp <= 0 or member.level < 1 or member.level > 100 or member.hunger > 100 or member.loyalty > 100: return false
 		if not _number(member.get("bond",0),0,100) or not _number(member.get("training",0),0,20) or member.get("training",0) != int(member.get("training",0)): return false
 		if not _number(member.get('injury',0),0,100): return false
+		if member.has('remaining') and (not undead(member.kind) or not _number(member.remaining,0,86400)): return false
+		if member.has('expired') and (not member.expired is bool or (member.expired and (not member.has('remaining') or member.remaining!=0 or member.hp!=0))): return false
 		for key in ["damage_bonus", "buff_remaining"]:
 			if member.has(key) and (not (member[key] is int or member[key] is float) or not is_finite(member[key]) or member[key] < 0 or member[key] > 1000): return false
 		if member.level != floor(float(member.level)) or member.xp != floor(float(member.xp)): return false
@@ -98,14 +117,14 @@ static func _number(value: Variant,low: float,high: float) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value >= low and value <= high
 
 func diet(kind: String) -> Array:
-	if kind.begins_with("skeleton"): return []
+	if undead(kind): return []
 	return animals[kind].diet if animals.has(kind) else ["bread","cooked_meat"]
 
 func tick_needs(seconds: float) -> void:
 	if not is_finite(seconds) or seconds <= 0: return
 	var elapsed = minf(seconds,3600)
 	for member in members:
-		if member.hp <= 0 or member.kind.begins_with("skeleton"): continue
+		if member.hp <= 0 or undead(member.kind): continue
 		member.hunger = maxf(0,member.hunger - elapsed * 0.025)
 		member.loyalty = clampf(member.loyalty + elapsed * (-0.025 if member.hunger < 20 else 0.002),0,100)
 
@@ -126,9 +145,12 @@ func train_member(id: String) -> bool:
 	return true
 
 func combat_profile(member: Dictionary) -> Dictionary:
-	var role = {"guard":"tank","priest":"healer","skeleton_mage":"ranged","skeleton_beast":"striker"}.get(member.kind,"striker")
+	var role = {"guard":"tank","priest":"healer","skeleton_mage":"ranged","skeleton_beast":"striker","zombie":"tank","dead_warrior":"tank","spirit":"ranged"}.get(member.kind,"striker")
 	var base_damage := 12.0
 	var speed := 165.0
+	if member.kind=='zombie': base_damage=9; speed=95
+	if member.kind=='dead_warrior': base_damage=24; speed=145
+	if member.kind=='spirit': base_damage=17; speed=210
 	if animals.has(member.kind):
 		role = animals[member.kind].role; base_damage = animals[member.kind].damage; speed = animals[member.kind].speed
 	var loyalty_scale = 0.5 + clampf(member.loyalty,0,100) / 200.0

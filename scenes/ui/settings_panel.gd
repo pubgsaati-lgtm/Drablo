@@ -27,11 +27,21 @@ func build() -> void:
 		if size_value == service.values.resolution: resolution.select(index)
 	resolution.item_selected.connect(func(index): change("resolution", service.RESOLUTIONS[index]))
 	row("Çözünürlük", resolution)
-	for pair in [["fullscreen", "Tam ekran"], ["vsync", "Dikey eşitleme"], ["enemy_info", "Düşman bilgisi (O)"]]:
+	var quality := OptionButton.new()
+	for title_text in ['Düşük','Orta','Yüksek','Ultra','Özel']: quality.add_item(title_text)
+	quality.select(['low','medium','high','ultra','custom'].find(service.values.quality))
+	quality.item_selected.connect(func(index):
+		if index<4: service.set_preset(['low','medium','high','ultra'][index]); service.apply(get_window()); build())
+	row('Grafik kalitesi',quality)
+	var shadows := OptionButton.new()
+	for title_text in ['Kapalı','Keskin','Yumuşak','Yüksek örnekleme']: shadows.add_item(title_text)
+	shadows.select(service.values.shadows); shadows.item_selected.connect(func(index): change('shadows',index))
+	row('Dinamik gölgeler',shadows)
+	for pair in [["fullscreen", "Tam ekran"], ["vsync", "Dikey eşitleme"], ["enemy_info", "Düşman bilgisi (O)"],['post_processing','Renk ve atmosfer'],['camera_effects','Kamera yumuşatma']]:
 		var toggle := CheckButton.new(); toggle.button_pressed = service.values[pair[0]]
 		toggle.toggled.connect(func(value): change(pair[0], value))
 		row(pair[1], toggle)
-	for pair in [["effects", "Hava efektleri"], ["ui_scale", "Arayüz ölçeği"], ["master", "Ana ses"], ["music", "Müzik"], ["sfx", "Efekt sesi"], ["ambience", "Ortam sesi"]]:
+	for pair in [["effects", "Hava efektleri"],['particles','Parçacık yoğunluğu'], ["ui_scale", "Arayüz ölçeği"], ["master", "Ana ses"], ["music", "Müzik"], ["sfx", "Efekt sesi"], ["ambience", "Ortam sesi"]]:
 		var slider := HSlider.new(); slider.min_value = 0.75 if pair[0] == "ui_scale" else 0.0
 		slider.max_value = 1.5 if pair[0] == "ui_scale" else 1.0; slider.step = 0.05; slider.value = service.values[pair[0]]
 		slider.custom_minimum_size.x = 240

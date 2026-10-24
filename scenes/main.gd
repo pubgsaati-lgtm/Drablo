@@ -26,12 +26,15 @@ var hotbar_row: HBoxContainer
 var hud_composer: Control
 var target_panel: Control
 var region_label: Label
+var graphics_controller: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	menus.main = self
 	settings.load_settings()
 	settings.changed.connect(apply_settings)
+	graphics_controller=preload('res://systems/settings/graphics_controller.gd').new()
+	graphics_controller.main=self; add_child(graphics_controller)
 	audio_director = load("res://systems/audio/audio_director.gd").new()
 	add_child(audio_director)
 	audio_director.configure(settings)
@@ -91,15 +94,22 @@ func button_in(parent: Node, text: String, action: Callable) -> Button:
 	return button
 
 func centered_panel(width: float, height: float) -> VBoxContainer:
+	var available=get_viewport().get_visible_rect().size
+	width=minf(width,maxf(280,available.x-32)); height=minf(height,maxf(180,available.y-32))
 	var panel := PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.position -= Vector2(width, height) * 0.5
 	panel.size = Vector2(width, height)
 	ui.add_child(panel)
 	modal = panel
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
+	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
+	panel.add_child(scroll)
 	var box := VBoxContainer.new()
+	box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 12)
-	panel.add_child(box)
+	scroll.add_child(box)
 	return box
 
 func show_menu() -> void:
@@ -109,6 +119,11 @@ func show_menu() -> void:
 	background.color = Color(0.025, 0.035, 0.045, 0.95)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(background)
+	var artwork := TextureRect.new()
+	artwork.texture=preload('res://systems/animation/asset_cache.gd').texture('res://assets/menu/monastery_dusk.png')
+	artwork.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; artwork.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); artwork.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	ui.add_child(artwork)
 	var box := centered_panel(460, 530)
 	var logo := label_in(box, "D R A B L O", 52)
 	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -123,7 +138,7 @@ func show_menu() -> void:
 	button_in(box, "Jenerik", credits)
 	button_in(box, "Ayarlar", settings_menu)
 	button_in(box, "Çıkış", request_quit)
-	label_in(box, "Godot 4.7.1 · Özgün prosedürel çizimler", 13)
+	label_in(box, "Godot 4.7.1 · Özgün karanlık fantezi dünyası", 13)
 
 func credits() -> void:
 	clear_ui()
@@ -204,6 +219,7 @@ func start_world() -> void:
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	world.notice.connect(notify)
 	world.player_died.connect(death_menu)
+	if world.has_signal("dialogue_requested"): world.connect("dialogue_requested",menus.dialogue_menu)
 	world.service_requested.connect(func(kind):
 		if kind == "trade": menus.trade_menu()
 		elif kind == "stash": menus.stash_menu())
@@ -456,6 +472,7 @@ func apply_settings() -> void:
 	if is_instance_valid(hud_composer): hud_composer.apply_layout()
 	settings.apply(get_window())
 	if is_instance_valid(world): world.overlay.intensity = settings.values.effects
+	if is_instance_valid(graphics_controller): graphics_controller.refresh()
 
 func settings_menu() -> void:
 	get_tree().paused = true

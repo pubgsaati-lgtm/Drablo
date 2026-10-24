@@ -29,6 +29,11 @@ func configure(data: Dictionary, texture: Texture2D) -> void:
 		var art := Polygon2D.new(); var extent=shape.size*0.5
 		art.polygon=PackedVector2Array([-extent,Vector2(extent.x,-extent.y),extent,Vector2(-extent.x,extent.y)]); art.color=Color("555354"); wall.add_child(art)
 		add_child(wall)
+	for entry in data.get('collisions',[]):
+		var body := StaticBody2D.new(); body.name=entry.id; body.collision_layer=1; body.collision_mask=0
+		body.position=Vector2(entry.position[0],entry.position[1])
+		var shape := CollisionPolygon2D.new(); shape.polygon=preload('res://systems/world/map_geometry.gd').polygon(entry)
+		body.add_child(shape); add_child(body)
 static func navigation_obstacles(data: Dictionary) -> Array:
 	var result: Array=[]
 	for entry in data.get("walls",[]):

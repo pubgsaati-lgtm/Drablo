@@ -14,3 +14,7 @@ corpse_kind = "skeleton"
 boss = false
 phase2_threshold = 0.5
 loot_table = "grave_guard"
+sprite_sheet = "res://assets/enemies/grave_sentinel_walk.png"
+frame_count = 4
+animation_fps = 7.0
+clips = {"idle":{"start":0,"count":1,"loop":true},"walk":{"start":0,"count":4,"loop":true},"run":{"start":0,"count":4,"loop":true}}

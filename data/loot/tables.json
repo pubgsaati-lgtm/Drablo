@@ -48,6 +48,26 @@
       {
         "item": "medical_book",
         "weight": 4
+      },
+      {
+        "weight": 9,
+        "item": "iron_ore"
+      },
+      {
+        "weight": 4,
+        "item": "arcane_dust"
+      },
+      {
+        "weight": 2,
+        "item": "ruby"
+      },
+      {
+        "weight": 2,
+        "item": "sapphire"
+      },
+      {
+        "weight": 1,
+        "item": "ember_rune"
       }
     ]
   },
@@ -92,6 +112,18 @@
       {
         "item": "silver_amulet",
         "weight": 8
+      },
+      {
+        "weight": 5,
+        "item": "antique_blade"
+      },
+      {
+        "weight": 1,
+        "item": "stormheart_staff"
+      },
+      {
+        "weight": 4,
+        "item": "cursed_relic"
       }
     ]
   }

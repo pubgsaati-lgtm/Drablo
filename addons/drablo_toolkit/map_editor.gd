@@ -18,16 +18,16 @@ func _ready():
 	map_id = LineEdit.new(); map_id.placeholder_text = "Map ID"; add_child(map_id)
 	title_edit = LineEdit.new(); title_edit.placeholder_text = "Map title"; add_child(title_edit)
 	var mode = OptionButton.new()
-	for label in ["Select / drag","Place tree","Place house","Place grave","Place enemy","Paint grass","Paint dirt","Paint stone","Paint water","Place light","Place wall","Place portal","Place landmark","Weather zone"]: mode.add_item(label)
+	for label in ["Select / drag","Place tree","Place house","Place grave","Place enemy","Paint grass","Paint dirt","Paint stone","Paint water","Place light","Place wall","Place portal","Place landmark","Weather zone","Collision polygon","Interior polygon","Spawn area"]: mode.add_item(label)
 	add_child(mode)
-	mode.item_selected.connect(func(index): canvas.mode = ["select","tree","house","grave","enemy","grass","dirt","stone","water","light","wall","portal","landmark","zone"][index])
+	mode.item_selected.connect(func(index): canvas.mode = ["select","tree","house","grave","enemy","grass","dirt","stone","water","light","wall","portal","landmark","zone","collision","interior","spawn_area"][index])
 	enemy_picker = OptionButton.new(); add_child(enemy_picker)
 	enemy_picker.item_selected.connect(func(index): canvas.enemy_path = enemy_picker.get_item_metadata(index))
 	canvas = preload("res://addons/drablo_toolkit/map_canvas.gd").new()
 	canvas.document = document
 	canvas.edited.connect(func(message): status.text = message)
 	add_child(canvas)
-	for entry in [["Zone radius",32,1000,300,"zone_radius"],["Zone temperature offset",-40,40,0,"zone_temperature"],["Zone priority",-20,20,0,"zone_priority"],["Wall length",10,1000,200,"wall_length"],["Wall thickness",4,200,20,"wall_thickness"],["Portal target X",-1700,1700,0,"target_x"],["Portal target Y",-1100,1100,0,"target_y"],["Terrain width",10,1000,200,"width"],["Terrain height",10,1000,200,"height"],["Terrain layer",-20,-1,-1,"brush_layer"],["Prop rotation",-180,180,0,"prop_rotation"],["Prop scale",0.25,4,1,"prop_scale"],["Prop layer",-20,20,0,"prop_layer"],["Light energy",0,4,1,"light_energy"],["Light radius",32,800,200,"light_radius"]]:
+	for entry in [["Spawn count",1,12,3,"spawn_count"],["Spawn radius",32,400,120,"spawn_radius"],["Zone radius",32,1000,300,"zone_radius"],["Zone temperature offset",-40,40,0,"zone_temperature"],["Zone priority",-20,20,0,"zone_priority"],["Wall length",10,1000,200,"wall_length"],["Wall thickness",4,200,20,"wall_thickness"],["Portal target X",-1700,1700,0,"target_x"],["Portal target Y",-1100,1100,0,"target_y"],["Terrain width",10,1000,200,"width"],["Terrain height",10,1000,200,"height"],["Terrain layer",-20,-1,-1,"brush_layer"],["Prop rotation",-180,180,0,"prop_rotation"],["Prop scale",0.25,4,1,"prop_scale"],["Prop layer",-20,20,0,"prop_layer"],["Light energy",0,4,1,"light_energy"],["Light radius",32,800,200,"light_radius"]]:
 		var label := Label.new(); label.text = entry[0]; add_child(label)
 		var spin := SpinBox.new(); spin.min_value=entry[1]; spin.max_value=entry[2]; spin.step=0.05 if entry[4] in ["prop_scale","light_energy"] else 1; spin.value=entry[3]; add_child(spin)
 		spin.value_changed.connect(func(value):
@@ -39,7 +39,7 @@ func _ready():
 	for entry in [["Portal destination map (blank = same map)","portal_map"],["Landmark title","landmark_title"]]:
 		var line := LineEdit.new(); line.placeholder_text=entry[0]; line.text=canvas.get(entry[1]); add_child(line); line.text_changed.connect(func(value): canvas.set(entry[1],value))
 	var weather_picker := OptionButton.new()
-	for value in ["fog","clear","rain","storm","snow","blizzard","heatwave"]: weather_picker.add_item(value)
+	for value in JSON.parse_string(FileAccess.get_file_as_string("res://data/weather/states.json")).keys(): weather_picker.add_item(value)
 	add_child(weather_picker); weather_picker.item_selected.connect(func(index): canvas.zone_state=weather_picker.get_item_text(index))
 	var service := OptionButton.new()
 	for value in ["shelter","trade","stash","recruit","treasure","crypt","exit","altar","tame"]: service.add_item(value)
@@ -48,6 +48,7 @@ func _ready():
 	_button("Apply brush settings to selection",func():
 		var values := {}
 		match canvas.selected_category:
+			"spawn_areas": values={"count":canvas.spawn_count,"radius":canvas.spawn_radius,"definition":canvas.enemy_path}
 			"weather_zones": values={"state":canvas.zone_state,"radius":canvas.zone_radius,"temperature_offset":canvas.zone_temperature,"priority":canvas.zone_priority}
 			"walls": values={"length":canvas.wall_length,"thickness":canvas.wall_thickness,"rotation":canvas.prop_rotation}
 			"portals":
@@ -60,7 +61,7 @@ func _ready():
 		if not values.is_empty():
 			status.text="Updated selection." if document.update_entry(canvas.selected_category,canvas.selected_index,values) else document.error
 			canvas.queue_redraw())
-	var note = Label.new(); note.text = "Click: place/select · Drag: move · Delete: remove\nCtrl+Z / Ctrl+Y: undo/redo · 10-unit snap\nPortals, landmarks, walls and lights are editable."; note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; add_child(note)
+	var note = Label.new(); note.text = "Click: place/select · Drag: move · Delete: remove\nCtrl+Z / Ctrl+Y: undo/redo · 10-unit snap\nPolygon: click corners, Enter finish, Escape cancel."; note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; add_child(note)
 	_button("Undo",func(): document.undo(); canvas.clear_selection())
 	_button("Redo",func(): document.redo(); canvas.clear_selection())
 	_button("Delete selected",func(): canvas.delete_selection())

@@ -29,6 +29,8 @@ func run() -> void:
 	check(not world.tame_wolf() and state.inventory.count("raw_meat") == count, "already tamed wolf cannot consume food")
 	world.player.position = Vector2(-1200, -800); world.indoors = true
 	state.camp.fuel = 240; state.survival.fatigue = 70
+	state.add_item('bedroll')
+	check(world.camp_shelter.deploy('bedroll'),'sleep fixture supplies required bedroll')
 	world.rest_at_camp()
 	check(state.camp.fuel == 120 and state.survival.fatigue < 70, "sleep advances fuel and actual recovery")
 	var good: Dictionary = state.to_dict()

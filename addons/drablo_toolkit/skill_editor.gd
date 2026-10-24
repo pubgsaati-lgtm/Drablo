@@ -27,11 +27,11 @@ func _ready():
    field = SpinBox.new(); field.max_value = 10000; field.step = 0.1 if value is float else 1
   else: field = LineEdit.new()
   fields[key] = field; add_child(field)
-  if key in ['icon_path','animation_path','projectile_path']:
-   var choose:=Button.new(); choose.text='Choose imported texture'; choose.pressed.connect(func(): asset_field=key; asset_dialog.popup_centered_ratio(0.7)); add_child(choose)
+  if key in ['icon_path','animation_path','projectile_path','sound_path']:
+   var choose:=Button.new(); choose.text='Choose audio' if key=='sound_path' else 'Choose imported texture'; choose.pressed.connect(func(): asset_field=key; asset_dialog.filters=PackedStringArray(['*.wav, *.ogg, *.mp3, *.tres; AudioStream'] if key=='sound_path' else ['*.png, *.webp, *.svg, *.tres; Texture2D']); asset_dialog.popup_centered_ratio(0.7)); add_child(choose)
  asset_dialog=FileDialog.new(); asset_dialog.file_mode=FileDialog.FILE_MODE_OPEN_FILE; asset_dialog.access=FileDialog.ACCESS_RESOURCES; asset_dialog.filters=PackedStringArray(['*.png, *.webp, *.svg, *.tres; Texture2D']); add_child(asset_dialog)
  asset_dialog.file_selected.connect(func(path):
-  if preload('res://systems/skills/skill_definition.gd').valid_texture_path(path): fields[asset_field].text=path
+  if (preload('res://systems/skills/skill_definition.gd').valid_sound_path(path) if asset_field=='sound_path' else preload('res://systems/skills/skill_definition.gd').valid_texture_path(path)): fields[asset_field].text=path
   else: preview.text='Select an imported Texture2D resource.')
  timeline=preload('res://addons/drablo_toolkit/skill_preview.gd').new(); add_child(timeline)
  add_button('Preview Play',func():

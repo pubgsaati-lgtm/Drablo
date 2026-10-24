@@ -38,6 +38,7 @@ static func owned_ids(model) -> Dictionary:
 	for id in model.bag.items: ids[id]=true
 	for id in model.stash.items: ids[id]=true
 	for id in preload("res://systems/party/party_equipment.gd").owned_ids(model.party.members): ids[id]=true
+	for item in model.quest_flags.get('camp_gear',{}).get('equipment',{}).values(): ids[item.id]=true
 	for drop in model.ground_loot:
 		if drop.has("instance"): ids[drop.instance.id]=true
 	for region in model.quest_flags.get("world_regions",{}).values():

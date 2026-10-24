@@ -7,6 +7,7 @@ class_name SkillDefinition
 @export var description := ""
 @export_file var icon_path := ""
 @export_file var animation_path := ""
+@export_file var sound_path := ""
 @export_file var projectile_path := ""
 @export var animation_frames := 1
 @export var animation_fps := 12.0
@@ -84,6 +85,16 @@ static func valid_effect(effect: Variant,depth: int=0) -> bool:
 		"pull": required=["power","radius"]
 		"world_action": required=["action"]
 	if not effect.has_all(required): return false
+	if effect.type=='raise':
+		if not effect.get('kind','skeleton') in ['skeleton','zombie','dead_warrior','spirit']: return false
+		if effect.has('duration') and not finite_number(effect.duration,0.1,86400): return false
+		if effect.has('max_age') and not finite_number(effect.max_age,0,1800): return false
+		if effect.has('elite_mana_cost') and not finite_number(effect.elite_mana_cost,0,1000): return false
+		if effect.has('allow_elite') and not effect.allow_elite is bool: return false
+		if effect.has('corpse_kinds'):
+			if not effect.corpse_kinds is Array or effect.corpse_kinds.is_empty(): return false
+			for kind in effect.corpse_kinds:
+				if not kind in ['skeleton','mage','beast']: return false
 	for key in ["duration","interval","range","speed","count"]:
 		if key in required and float(effect[key])<=0: return false
 	if effect.type in ["weaken","vulnerable"] and not effect.has("duration"): return false
@@ -108,7 +119,14 @@ static func valid_texture_path(path: Variant) -> bool:
 	if path.is_empty(): return true
 	if not path.begins_with("res://") or path.contains("..") or not ResourceLoader.exists(path): return false
 	return ResourceLoader.load(path) is Texture2D
+static func valid_sound_path(path: Variant) -> bool:
+	if not path is String:return false
+	if path.is_empty():return true
+	if not path.begins_with("res://") or path.contains("..") or path.contains("\\") or not ResourceLoader.exists(path):return false
+	var stream=ResourceLoader.load(path)
+	return stream is AudioStream and stream.get_length()>0 and stream.get_length()<=30
 func validate() -> bool:
+	if not valid_sound_path(sound_path):return false
 	for path in [icon_path,animation_path,projectile_path]:
 		if not valid_texture_path(path): return false
 	if animation_frames < 1 or animation_frames > 64 or not finite_number(animation_fps,0.1,60): return false

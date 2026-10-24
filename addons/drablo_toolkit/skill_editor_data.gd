@@ -3,7 +3,7 @@ extends RefCounted
 const Definition = preload('res://systems/skills/skill_definition.gd')
 const Registry = preload('res://systems/character/class_registry.gd')
 static func defaults() -> Dictionary:
- return {'id':'new_skill','title':'Yeni yetenek','tree':'custom','description':'Yakındaki hedeflere silah gücüyle vurur.','required_level':1,'max_rank':3,'point_cost':1,'prerequisites':{},'passive':false,'mana_cost':5.0,'stamina_cost':0.0,'cooldown':2.0,'health_cost':0.0,'resource_cost':{},'required_form':'','requires_stealth':false,'icon_path':'','animation_path':'','projectile_path':'','animation_frames':1,'animation_fps':12.0,'effects':[{'type':'attack','power':1.0,'radius':80.0,'arc':100.0}],'modifiers':{}}
+ return {'id':'new_skill','title':'Yeni yetenek','tree':'custom','description':'Yakındaki hedeflere silah gücüyle vurur.','required_level':1,'max_rank':3,'point_cost':1,'prerequisites':{},'passive':false,'mana_cost':5.0,'stamina_cost':0.0,'cooldown':2.0,'health_cost':0.0,'resource_cost':{},'required_form':'','requires_stealth':false,'sound_path':'','icon_path':'','animation_path':'','projectile_path':'','animation_frames':1,'animation_fps':12.0,'effects':[{'type':'attack','power':1.0,'radius':80.0,'arc':100.0}],'modifiers':{}}
 static func from_resource(resource: Resource) -> Dictionary:
  var data := defaults()
  for key in data: data[key] = resource.get(key)
@@ -13,6 +13,7 @@ static func validate(data: Dictionary) -> String:
   if not data.has(key): return 'Eksik alan: '+key
  for key in ['icon_path','animation_path','projectile_path']:
   if not Definition.valid_texture_path(data[key]): return 'Imported Texture2D required: '+key
+ if not Definition.valid_sound_path(data.sound_path): return 'Imported AudioStream of at most30seconds required.'
  for key in ['animation_frames','animation_fps']:
   if not Definition.finite_number(data[key],0.1,64): return 'Invalid animation value: '+key
  if data.animation_frames != floor(float(data.animation_frames)) or data.animation_frames<1 or data.animation_fps>60: return 'Invalid frame count or speed.'

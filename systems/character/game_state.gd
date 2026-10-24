@@ -58,6 +58,7 @@ func _init() -> void:
 	for id in ITEMS:
 		var item = ITEMS[id]
 		definitions[id] = {"width": item.width, "height": item.height, "max_stack": item.max_stack, "slots": item.slots if not item.slots.is_empty() else (["main_hand"] if item.kind == "weapon" else [])}
+		definitions[id].rarity=item.rarity; definitions[id].unique_effect=item.unique_effect
 	bag = Grid.new(definitions)
 	stash = Grid.new(definitions, 10, 8)
 	for key in Stats.ATTRIBUTES: attributes[key] = 10
@@ -98,11 +99,15 @@ func bag_ids() -> Array:
 	return ids
 
 func stats() -> Dictionary:
-	var modifiers: Array = skills.passive_modifiers() + temporary_modifiers + survival.modifiers()
+	var set_counts := {}
+	var modifiers: Array = skills.passive_modifiers(equipment_skill_bonuses()) + temporary_modifiers + survival.modifiers()
 	modifiers.append(Classes.get_definition(class_id).get('passive_modifiers',{}))
 	for slot in bag.equipment:
 		var id: String = bag.equipment[slot]
 		if not id.is_empty() and bag.items[id].durability > 0:
+			var definition = ITEMS[bag.items[id].definition_id]
+			if not definition.set_id.is_empty(): set_counts[definition.set_id] = int(set_counts.get(definition.set_id,0)) + 1
+			if not bag.items[id].affixes.any(func(affix): return affix is Dictionary and affix.get("id") == "purified"): modifiers.append(definition.curse_modifiers)
 			modifiers.append(ITEMS[bag.items[id].definition_id].modifiers)
 			for affix in bag.items[id].affixes:
 				if not affix is Dictionary: continue
@@ -116,8 +121,18 @@ func stats() -> Dictionary:
 							values[stat] = float(value)
 					safe_modifier[mode] = values
 				modifiers.append(safe_modifier)
+	if set_counts.get("pilgrim",0) >= 2: modifiers.append({"flat":{"cold_resistance":0.12,"max_stamina":20},"percent":{"movement_speed":0.05}})
+	if set_counts.get("pilgrim",0) >= 3: modifiers.append({"flat":{"max_hp":30,"disease_resistance":0.1}})
 	return Stats.calculate(attributes, level, modifiers, weapon_power())
 func derived_stats() -> Dictionary: return stats()
+func equipment_skill_bonuses() -> Dictionary:
+	var result := {}
+	for id in bag.equipment.values():
+		if not bag.items.has(id) or bag.items[id].durability<=0: continue
+		var bonuses: Dictionary=ITEMS[bag.items[id].definition_id].skill_bonuses
+		for skill in bonuses:
+			if skills.catalog.has(skill): result[skill]=mini(5,int(result.get(skill,0))+int(bonuses[skill]))
+	return result
 func max_hp() -> float: return stats().max_hp
 func max_mana() -> float: return stats().max_mana
 func damage() -> float:
@@ -164,6 +179,7 @@ func equip(index: int) -> bool:
 func equip_instance(id: String, target_slot: String = "") -> bool:
 	if not bag.items.has(id): return false
 	var definition = ITEMS[bag.items[id].definition_id]
+	if not definition.required_classes.is_empty() and not class_id in definition.required_classes: return false
 	var required_level = definition.get("required_level")
 	if required_level != null and level < int(required_level): return false
 	var requirements = definition.get("required_attributes")
@@ -189,6 +205,7 @@ func consume(index: int) -> bool:
 	return consume_instance(ids[index]) if index >= 0 and index < ids.size() else false
 func consume_instance(id: String) -> bool:
 	if not bag.items.has(id) or bag.items[id].locked: return false
+	if preload('res://systems/survival/food_system.gd').handles(bag.items[id].definition_id): return preload('res://systems/survival/food_system.gd').consume(self,id)
 	var item = ITEMS[bag.items[id].definition_id]
 	if item.kind != "consumable": return false
 	match item.use_effect:
@@ -304,6 +321,9 @@ func apply_snapshot(data: Dictionary) -> bool:
 		hotbar = data.hotbar.duplicate(); camp = data.camp.duplicate(); quest_flags = data.quest_flags.duplicate(true)
 	var ground_ids := {}
 	var party_ids: Array = preload('res://systems/party/party_equipment.gd').owned_ids(party.members)
+	for item in quest_flags.get('camp_gear',{}).get('equipment',{}).values():
+		if party_ids.has(item.id): return false
+		party_ids.append(item.id)
 	for id in party_ids:
 		if bag.items.has(id) or stash.items.has(id): return false
 	if not preload('res://systems/world/region_state_validator.gd').validate_owned(quest_flags,bag.items.keys()+party_ids,stash.items.keys()): return false
@@ -333,6 +353,9 @@ func apply_snapshot(data: Dictionary) -> bool:
 	return true
 
 static func valid_quest_flags(flags: Dictionary) -> bool:
+	if flags.has('camp_gear') and not preload('res://systems/survival/camp_shelter.gd').validate(flags.camp_gear): return false
+	if not preload("res://systems/quests/dialogue_service.gd").validate_flags(flags): return false
+	if flags.has("respawns") and not preload("res://systems/world/respawn_system.gd").validate(flags.respawns): return false
 	if not preload("res://systems/loot/overflow_store.gd").validate_shape(flags): return false
 	if flags.has("corpse_decay") and not preload("res://systems/party/corpse_decay.gd").validate(flags.corpse_decay): return false
 	if flags.has("lighting") and not preload("res://systems/survival/portable_light.gd").validate(flags.lighting): return false
@@ -381,6 +404,11 @@ func normalized_instance(instance: Dictionary) -> Dictionary:
 func add_instance(instance: Dictionary) -> bool:
 	var candidate := normalized_instance(instance)
 	if candidate.is_empty() or bag.items.has(candidate.id) or stash.items.has(candidate.id): return false
+	if candidate.id in preload('res://systems/party/party_equipment.gd').owned_ids(party.members): return false
+	for deployed in quest_flags.get('camp_gear',{}).get('equipment',{}).values():
+		if deployed.id==candidate.id: return false
+	for retained in quest_flags.get('overflow_loot',[]):
+		if retained.id==candidate.id: return false
 	var position_in_bag: Vector2i = bag._space(candidate)
 	if position_in_bag.x < 0: return false
 	candidate.x = position_in_bag.x

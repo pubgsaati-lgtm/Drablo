@@ -2,6 +2,11 @@
 extends Resource
 @export var id: String = "grave_guard"
 @export var title: String = "Mezar Muhafızı"
+@export_file var sprite_sheet := ""
+@export var directions := 8
+@export var frame_count := 1
+@export var animation_fps := 8.0
+@export var clips: Dictionary = {"idle":{"start":0,"count":1,"loop":true}}
 @export var hp: float = 65.0
 @export var damage: float = 9.0
 @export var speed: float = 80.0
@@ -16,6 +21,9 @@ extends Resource
 @export var attack_element: String = "physical"
 @export var phases: Array = []
 @export var ai: Dictionary = {}
+@export var respawn_seconds := 600.0
+@export var patrol: Dictionary = {"day":[],"night":[]}
+@export var patrol_interval := 8.0
 @export var armor: float = 0.0
 @export var resistances: Dictionary = {}
 const PHASE_BOUNDS = {"hp_below":[0.01,0.99],"damage_multiplier":[0.1,10.0],"speed_multiplier":[0.1,4.0],"cooldown_multiplier":[0.1,5.0],"attack_range":[10.0,1500.0],"windup":[0.1,3.0],"special_cooldown":[0.5,120.0],"projectile_speed":[50.0,1500.0],"projectile_range":[50.0,2000.0],"charge_distance":[0.0,400.0]}
@@ -56,7 +64,28 @@ func combat_profile(hp_fraction: float) -> Dictionary:
 				"cooldown_multiplier": result.attack_cooldown=attack_cooldown*phase[key]
 				_: result[key]=phase[key]
 	return result
+static func validate_animation(path: Variant, direction_count: Variant, frames: Variant, fps: Variant, animations: Variant) -> bool:
+	if not path is String or direction_count != 8 or not bounded(frames,1,128) or frames != floor(float(frames)) or not bounded(fps,0.1,60): return false
+	if not animations is Dictionary or not animations.has("idle") or animations.size()>12: return false
+	for key in animations:
+		if not key in ["idle","walk","run","attack","cast","hurt","death","block","dodge","interact","sit","sleep"]: return false
+		var clip=animations[key]
+		if not clip is Dictionary or not bounded(clip.get("start"),0,frames-1) or not bounded(clip.get("count"),1,frames) or not clip.get("loop") is bool: return false
+		if clip.start!=floor(float(clip.start)) or clip.count!=floor(float(clip.count)) or clip.start+clip.count>frames: return false
+	if path.is_empty(): return true
+	if not path.begins_with("res://") or path.contains("..") or not path.get_extension().to_lower() in ['png','webp','jpg','jpeg','svg','tres','res'] or not FileAccess.file_exists(path): return false
+	var texture=preload('res://systems/animation/asset_cache.gd').texture(path)
+	return texture is Texture2D and texture.get_width()>=frames and texture.get_height()>=8
+static func validate_patrol(points: Variant) -> bool:
+	if not points is Dictionary: return false
+	for key in points:
+		if not key in ["day","night"] or not points[key] is Array or points[key].size()>16: return false
+		for point in points[key]:
+			if not point is Array or point.size()!=2 or not bounded(point[0],-1000,1000) or not bounded(point[1],-1000,1000): return false
+	return true
 func validate() -> bool:
+	if not bounded(respawn_seconds,0,86400) or not bounded(patrol_interval,1,600) or not validate_patrol(patrol): return false
+	if not validate_animation(sprite_sheet,directions,frame_count,animation_fps,clips): return false
 	if not bounded(armor, 0, 10000): return false
 	for element in resistances:
 		if not element in ["fire","cold","lightning","poison","curse","holy"] or not bounded(resistances[element],0,0.75): return false

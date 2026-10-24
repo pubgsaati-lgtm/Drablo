@@ -92,4 +92,4 @@ static func valid_starters(entry: Dictionary,weapon: Resource) -> bool:
 			used_slots.append(row.slot)
 	return true
 static func item_shape(item: Resource) -> Dictionary:
-	return {'width':item.width,'height':item.height,'max_stack':item.max_stack,'slots':item.slots if not item.slots.is_empty() else (['main_hand'] if item.kind=='weapon' else [])}
+	return {'width':item.width,'height':item.height,'max_stack':item.max_stack,'slots':item.slots if not item.slots.is_empty() else (['main_hand'] if item.kind=='weapon' else []),'rarity':item.rarity,'unique_effect':item.unique_effect}

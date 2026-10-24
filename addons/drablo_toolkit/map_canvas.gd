@@ -3,6 +3,10 @@ extends Control
 signal edited(message: String)
 var document: RefCounted
 var mode := "select"
+var polygon_points: Array[Vector2] = []
+var polygon_mode := ""
+var spawn_count := 3
+var spawn_radius := 120.0
 var zone_state := "fog"
 var zone_radius := 300.0
 var zone_temperature := 0.0
@@ -56,7 +60,7 @@ func _draw():
 	for x in range(-1600,1700,200): draw_line(to_screen(Vector2(x,-1100)),to_screen(Vector2(x,1100)),Color("3e483b"))
 	for y in range(-1000,1100,200): draw_line(to_screen(Vector2(-1700,y)),to_screen(Vector2(1700,y)),Color("3e483b"))
 	if document == null or document.data.is_empty(): return
-	for category in ["terrain","walls","props","spawns","landmarks","portals","lights","weather_zones"]:
+	for category in ["terrain","walls","props","spawns","landmarks","portals","lights","weather_zones","collisions","interiors","spawn_areas"]:
 		for index in range(document.data.get(category,[]).size()):
 			var entry: Dictionary = document.data[category][index]
 			var coords: Array = entry.source if category == "portals" else entry.position
@@ -65,7 +69,15 @@ func _draw():
 			if selected and dragging: point = drag_position
 			var at = to_screen(point)
 			var color = Color("e0695b") if category == "spawns" else Color("c4ae76")
-			if category == "weather_zones":
+			if category in ["collisions","interiors"]:
+				var vertices=PackedVector2Array()
+				for vertex in entry.points: vertices.append(to_screen(point+Vector2(vertex[0],vertex[1])))
+				draw_colored_polygon(vertices,Color(0.8,0.3,0.3,0.4) if category=="collisions" else Color(0.3,0.7,0.9,0.3))
+				vertices.append(vertices[0]); draw_polyline(vertices,Color.WHITE,1)
+			elif category == "spawn_areas":
+				draw_arc(at,float(entry.radius)/3400*area().size.x,0,TAU,32,Color(1,0.4,0.2),2)
+				for i in range(int(entry.count)): draw_circle(at+Vector2.from_angle(TAU*i/float(entry.count))*float(entry.radius)*0.65/3400*area().size.x,2,Color.RED)
+			elif category == "weather_zones":
 				draw_circle(at,float(entry.radius)/3400*area().size.x,Color(0.6,0.7,0.9,0.18))
 				draw_arc(at,float(entry.radius)/3400*area().size.x,0,TAU,32,Color(0.6,0.8,1),1)
 			elif category == "walls":
@@ -91,9 +103,15 @@ func _draw():
 					"grave": draw_line(at-Vector2(0,4),at+Vector2(0,4),Color("adadb8"),2)
 			else: draw_circle(at,4,color)
 			if selected: draw_arc(at,8,0,TAU,20,Color.WHITE,1.5)
+	if not polygon_points.is_empty():
+		var line=PackedVector2Array()
+		for point in polygon_points: line.append(to_screen(point)); draw_circle(to_screen(point),3,Color.YELLOW)
+		if line.size()>1: draw_polyline(line,Color.YELLOW,2)
 func _gui_input(event: InputEvent):
 	if document == null or document.data.is_empty(): return
 	if event is InputEventKey and event.pressed:
+		if event.keycode == KEY_ENTER and not polygon_points.is_empty(): finish_polygon(); accept_event(); return
+		if event.keycode == KEY_ESCAPE: polygon_points.clear(); queue_redraw(); accept_event(); return
 		if event.keycode == KEY_DELETE: delete_selection(); accept_event()
 		elif event.ctrl_pressed and event.keycode in [KEY_Z,KEY_Y]:
 			if event.keycode == KEY_Y or event.shift_pressed: document.redo()
@@ -113,10 +131,14 @@ func _gui_input(event: InputEvent):
 	grab_focus()
 	if not area().has_point(event.position): return
 	var point = to_world(event.position).snapped(Vector2(10,10))
+	if mode in ["collision","interior"]:
+		if polygon_mode!=mode: polygon_points.clear(); polygon_mode=mode
+		if polygon_points.size()<64: polygon_points.append(point)
+		edited.emit("Polygon: click corners, Enter finish, Escape cancel."); queue_redraw(); accept_event(); return
 	if mode == "select":
 		clear_selection()
 		var closest := 9.0
-		for category in ["props","spawns","terrain","lights","walls","portals","landmarks","weather_zones"]:
+		for category in ["props","spawns","terrain","lights","walls","portals","landmarks","weather_zones","collisions","interiors","spawn_areas"]:
 			for index in range(document.data.get(category,[]).size()):
 				var coordinates: Array = document.data[category][index].source if category == "portals" else document.data[category][index].position
 				var at = Vector2(coordinates[0],coordinates[1])
@@ -127,17 +149,19 @@ func _gui_input(event: InputEvent):
 		if dragging: edited.emit("Selected " + document.data[selected_category][selected_index].id + ". Drag to move; Delete to remove.")
 	else:
 		var category = "spawns" if mode == "enemy" else ("lights" if mode == "light" else ("terrain" if mode in ["grass","dirt","stone","water"] else "props"))
+		if mode == "spawn_area": category="spawn_areas"
 		if mode == "zone": category="weather_zones"
 		if mode == "wall": category="walls"
 		if mode == "portal": category="portals"
 		if mode == "landmark": category="landmarks"
 		var ids: Array = []
-		for group in ["props","spawns","landmarks","portals","terrain","lights","animals","npcs","containers","walls","weather_zones"]:
+		for group in ["props","spawns","landmarks","portals","terrain","lights","animals","npcs","containers","walls","weather_zones","collisions","interiors","spawn_areas"]:
 			for entry in document.data.get(group,[]): ids.append(entry.id)
 		var serial := 0
 		while ids.has(mode + "_" + str(serial)): serial += 1
 		var entry = {"id":mode + "_" + str(serial),"position":[point.x,point.y]}
 		if mode == "enemy": entry.definition = enemy_path
+		elif mode == "spawn_area": entry.merge({"definition":enemy_path,"count":spawn_count,"radius":spawn_radius})
 		elif mode == "zone": entry.merge({"state":zone_state,"radius":zone_radius,"temperature_offset":zone_temperature,"priority":zone_priority})
 		elif mode == "wall": entry.merge({"length":wall_length,"thickness":wall_thickness,"rotation":prop_rotation})
 		elif mode == "portal":
@@ -158,3 +182,21 @@ func prop_texture(kind: String) -> Texture2D:
 	var texture=preload("res://systems/animation/asset_cache.gd").texture("res://assets/environment/"+path)
 	preview_textures[kind]=texture
 	return texture
+
+func finish_polygon() -> bool:
+	if polygon_points.size()<3: edited.emit("At least three corners required."); return false
+	var origin=polygon_points[0]
+	var points:Array=[]
+	for point in polygon_points: points.append([point.x-origin.x,point.y-origin.y])
+	var category="collisions" if polygon_mode=="collision" else "interiors"
+	var ids:Array=[]
+	for values in document.data.values():
+		if values is Array:
+			for entry in values:
+				if entry is Dictionary and entry.has("id"): ids.append(entry.id)
+	var serial=0
+	while ids.has(category+"_"+str(serial)): serial+=1
+	var ok=document.add_entry(category,{"id":category+"_"+str(serial),"position":[origin.x,origin.y],"points":points})
+	if ok: polygon_points.clear()
+	edited.emit("Polygon saved." if ok else document.error); queue_redraw()
+	return ok

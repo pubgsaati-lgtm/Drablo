@@ -1,4 +1,6 @@
 extends Node2D
+signal dialogue_requested(id: String)
+var dialogue=preload("res://systems/quests/dialogue_service.gd").new()
 
 signal notice(message)
 signal player_died
@@ -16,6 +18,8 @@ var overlay: Control
 var environment_clock := 0.0
 var indoors := false
 var current_exposure: Dictionary = {}
+var floating_pool=preload("res://systems/world/floating_pool.gd").new()
+var performance_hud:CanvasLayer
 var wildlife_trust := 0.0
 var wildlife_position := Vector2(-330, 250)
 var economy = preload("res://systems/crafting/economy.gd").new()
@@ -33,15 +37,19 @@ var floating: Array = []
 var loot_generator: RefCounted
 var living = preload("res://systems/world/living_world.gd").new()
 var treasure = preload("res://systems/world/treasure_hunt.gd").new()
+var camp_shelter=preload("res://systems/survival/camp_shelter.gd").new()
 var portable_light = preload("res://systems/survival/portable_light.gd").new()
 
 func _ready() -> void:
 	y_sort_enabled = true
+	performance_hud=preload("res://scenes/ui/performance_hud.gd").new(); performance_hud.world=self; add_child(performance_hud)
 	if map_path == "res://data/maps/kulkapi.json" and state.quest_flags.has("active_region"): map_path = state.quest_flags.active_region
 	loot_generator = preload("res://systems/loot/loot_generator.gd").new(state.definitions)
 	if not map_definition.load_map(map_path):
 		push_error("Harita doğrulanamadı: " + map_path)
 		return
+	state.weather.configure_region(map_definition.data)
+	camp_shelter.configure(self)
 	state.quest_flags.active_region = map_path
 	preload("res://systems/world/waypoints.gd").mark_visited(self)
 	var background = preload("res://scenes/world/terrain_layer.gd").new()
@@ -63,6 +71,7 @@ func _ready() -> void:
 	add_child(decoration)
 	decoration.configure(map_definition.data, light_texture)
 	for obstacle in decoration.navigation_obstacles(map_definition.data): navigation.block_circle(obstacle.position, obstacle.radius)
+	preload("res://systems/world/map_geometry.gd").block_navigation(map_definition.data,navigation)
 	camp_light = PointLight2D.new()
 	camp_light.texture = light_texture
 	camp_light.color = Color(1, 0.4, 0.12)
@@ -72,7 +81,9 @@ func _ready() -> void:
 	ambient.color = Color(0.52, 0.58, 0.64)
 	add_child(ambient)
 	economy.configure(state, {"cook": {"inputs": {"raw_meat": 1, "wood": 1}, "outputs": {"cooked_meat": 1}}, "bandage": {"inputs": {"cloth": 2}, "outputs": {"bandage": 1}}}, {"bread": {"buy": 5, "sell": 2}, "water": {"buy": 4, "sell": 1}, "wood": {"buy": 4, "sell": 1}, "raw_meat": {"buy": 8, "sell": 3}, "medicine": {"buy": 15, "sell": 5}, "wool_cloak": {"buy": 35, "sell": 12}, "potion": {"buy": 12, "sell": 4}, "rust_sword": {"buy": 20, "sell": 8, "repair": 1}, "iron_sword": {"buy": 60, "sell": 20, "repair": 1}, "ember_sword": {"buy": 150, "sell": 50, "repair": 2}, "cloth": {"buy": 3, "sell": 1}})
+	economy.fire_available=func(): return near_fire()
 	journal.configure(state, economy)
+	dialogue.configure(state,economy)
 	treasure.configure(state, economy)
 	portable_light.configure(state)
 	var rng := RandomNumberGenerator.new()
@@ -114,13 +125,14 @@ func _ready() -> void:
 	player.died.connect(func(_actor): player_died.emit())
 	player.struck.connect(show_damage)
 	add_child(player)
-	for spawn in map_definition.data.spawns:
+	for spawn in preload("res://systems/world/map_geometry.gd").expanded_spawns(map_definition.data):
 		var definition = map_definition.enemy_definition(spawn.definition)
-		var id: String = spawn.id
+		var id: String = preload("res://systems/world/respawn_system.gd").spawn_id(state,map_definition.data.id,spawn.id)
 		if state.defeated.has(id):
+			preload("res://systems/world/respawn_system.gd").on_death(state,map_definition.data.id,spawn.id,definition)
 			if definition.corpse_kind != "none" and not state.party.used_corpses.has(id):
 				var corpse = Actor.new()
-				corpse.definition = definition
+				corpse.definition = definition; corpse.base_id = spawn.id
 				corpse.dead = true; corpse.hp = 0; corpse.world = self; corpse.spawn_id = id
 				var at: Array = state.quest_flags.get("corpses", {}).get(id, spawn.position)
 				corpse.position = Vector2(at[0], at[1])
@@ -129,7 +141,7 @@ func _ready() -> void:
 			continue
 		var enemy = Actor.new()
 		enemy.definition = definition
-		enemy.spawn_id = id; enemy.world = self; enemy.is_boss = definition.boss
+		enemy.spawn_id = id; enemy.base_id = spawn.id; enemy.world = self; enemy.is_boss = definition.boss
 		enemy.hp = definition.hp; enemy.max_health = definition.hp
 		var at := Vector2(spawn.position[0], spawn.position[1])
 		enemy.position = at if definition.boss else navigation.safe_position(at)
@@ -197,10 +209,11 @@ func on_enemy_died(enemy: Node2D) -> void:
 		return
 	if audio != null: audio.cue("death")
 	state.defeated.append(enemy.spawn_id)
+	if not enemy.base_id.is_empty(): preload("res://systems/world/respawn_system.gd").on_death(state,map_definition.data.id,enemy.base_id,enemy.definition)
 	if not state.quest_flags.has("corpses"): state.quest_flags.corpses = {}
 	state.quest_flags.corpses[enemy.spawn_id] = [enemy.position.x, enemy.position.y]
 	preload("res://systems/party/corpse_decay.gd").register(state, enemy.spawn_id, enemy.definition.corpse_kind, enemy.is_boss)
-	journal.event("kill", {"id": enemy.spawn_id})
+	journal.event("kill", {"id": enemy.base_id if not enemy.base_id.is_empty() else enemy.spawn_id})
 	state.party.reward_xp(25)
 	var reward: Dictionary = loot_generator.roll(enemy.definition.loot_table, state.level)
 	var gold_reward: int = reward.gold if reward.ok else 8
@@ -281,10 +294,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			enemy.show_health = not enemy.show_health
 
 func show_damage(amount: float, at: Vector2) -> void:
-	floating.append({"amount": str(int(amount)), "at": at + Vector2(-8, -55), "life": 0.9})
+	floating_pool.add(amount,at)
+	floating=floating_pool.active
 
 func _process(delta: float) -> void:
 	clock += delta
+	if not player.dead: process_respawns(delta)
 	for drop in drops: drop.visible = loot_visible(drop,Input.is_key_pressed(KEY_ALT))
 	living.tick(delta)
 	camp_light.visible = state.camp.fuel > 0
@@ -305,6 +320,9 @@ func _process(delta: float) -> void:
 		indoors = map_definition.data.get("theme", "") == "crypt" or (map_definition.data.id == "kulkapi" and (Rect2(-1450, -1000, 500, 350).has_point(player.position) or Rect2(-1450, 400, 500, 500).has_point(player.position)))
 		overlay.sheltered = indoors
 		var context: Dictionary = preload("res://systems/world/map_weather.gd").exposure(map_definition.data, player.position, state.weather, indoors)
+		if camp_shelter.sheltered(player.position):
+			context = preload("res://systems/world/map_weather.gd").exposure(map_definition.data,player.position,state.weather,true)
+		preload("res://systems/survival/food_system.gd").tick_world(self,elapsed)
 		current_exposure = context.duplicate(true)
 		overlay.local_exposure = current_exposure
 		portable_light.tick(elapsed, context)
@@ -314,17 +332,17 @@ func _process(delta: float) -> void:
 		context.fire = 1.0 if near_fire() else 0.0
 		context.insulation = 0.7 if not state.bag.equipment.get("cloak", "").is_empty() else 0.1
 		var effects: Dictionary = state.survival.tick(elapsed, context)
-		if effects.damage > 0: player.take_damage(effects.damage, Vector2.ZERO, "true")
+		var environmental_damage: float = effects.damage+float(context.get("hail_damage",0))*elapsed
+		if environmental_damage > 0: player.take_damage(environmental_damage, Vector2.ZERO, "true")
 		state.camp.fuel = maxf(0, state.camp.fuel - elapsed)
 		var daylight := 0.48 + maxf(0, sin((state.weather.hour - 6) / 24 * TAU)) * 0.32
 		ambient.color = Color(daylight, daylight + 0.04, daylight + 0.08)
-	for text in floating:
-		text.life -= delta
-		text.at.y -= delta * 25
-	floating = floating.filter(func(text): return text.life > 0)
+	floating_pool.tick(delta)
+	floating=floating_pool.active
 	queue_redraw()
 
 func _draw() -> void:
+	if camp_shelter.world != null: camp_shelter.draw(self)
 	for point in preload("res://systems/world/waypoints.gd").points(map_definition.data):
 		var at := Vector2(point.position[0], point.position[1])
 		draw_arc(at, 28, 0, TAU, 32, Color(0.3,0.75,0.85,0.75), 2)
@@ -374,21 +392,7 @@ func build_fire() -> bool:
 	return true
 
 func rest_at_camp() -> void:
-	if not indoors and not near_fire(): notice.emit("Uyumak için barınak veya ateş gerekli."); return
-	for enemy in enemies:
-		if not enemy.dead and enemy.position.distance_to(player.position) < 230:
-			notice.emit("Yakında düşman var; uyuyamazsın."); return
-	var context: Dictionary = preload("res://systems/world/map_weather.gd").exposure(map_definition.data, player.position, state.weather, indoors)
-	indoors = context.indoors
-	overlay.sheltered = indoors
-	context.fire = 1.0 if near_fire() else 0.0
-	if player.has_method("play_animation"): player.play_animation("sleep",1.5)
-	var result: Dictionary = state.survival.rest(120, context)
-	state.camp.fuel = maxf(0, state.camp.fuel - 120)
-	state.weather.tick(120)
-	if result.damage > 0: player.take_damage(result.damage, Vector2.ZERO, "true")
-	if not player.dead: state.hp = minf(state.max_hp(), state.hp + 20)
-	notice.emit("İki saat dinlendin; ihtiyaçlarını kontrol et.")
+	camp_shelter.rest("sleep")
 
 func refresh_companions() -> void:
 	for ally in companions: ally.queue_free()
@@ -404,7 +408,7 @@ func raise_dead() -> bool:
 	if state.mana < 25: notice.emit("25 mana gerekli."); return false
 	for enemy in enemies:
 		if enemy.dead and enemy.definition.corpse_kind != "none" and not enemy.is_boss and preload("res://systems/party/corpse_decay.gd").usable(state, enemy.spawn_id) and player.position.distance_to(enemy.position) < 120:
-			if state.party.recruit(skeleton_kind_for(enemy), enemy.spawn_id):
+			if state.party.summon(skeleton_kind_for(enemy), enemy.spawn_id, 180.0):
 				state.mana -= 25; enemy.visible = false; refresh_companions()
 				notice.emit("Ceset diriltildi. P: minion emirleri"); return true
 	notice.emit("Uygun ceset veya boş ekip slotu yok.")
@@ -437,6 +441,8 @@ func interact_map() -> bool:
 		return true
 	for landmark in map_definition.data.landmarks:
 		if player.position.distance_to(Vector2(landmark.position[0], landmark.position[1])) >= 65: continue
+		if dialogue.has_speaker(landmark.id):
+			dialogue_requested.emit(landmark.id); return true
 		match landmark.service:
 			"trade", "stash": service_requested.emit(landmark.service)
 			"altar": state.hp = state.max_hp(); state.mana = state.max_mana(); state.changed.emit()
@@ -527,7 +533,7 @@ func transition_region(destination: String,at: Vector2) -> bool:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	enemies.clear(); drops.clear(); companions.clear(); terrain.clear(); floating.clear()
+	enemies.clear(); drops.clear(); companions.clear(); terrain.clear(); floating_pool.clear(); floating=floating_pool.active
 	navigation = preload("res://systems/ai/world_navigation.gd").new()
 	environment_clock = 0; indoors = false
 	_ready()
@@ -550,7 +556,8 @@ func interact_living() -> bool:
 		if Input.is_key_pressed(KEY_SHIFT):
 			attempt_steal(npc.id)
 		elif living.service_available(npc.id):
-			if npc.service == "recruit":
+			if dialogue.has_speaker(npc.id): dialogue_requested.emit(npc.id)
+			elif npc.service == "recruit":
 				if state.party.recruit(npc.get("companion_kind","guard"),npc.id): refresh_companions(); notice.emit(npc.title + " ekibe katıldı.")
 				else: notice.emit("Ekip dolu veya bu yoldaş zaten ekipte.")
 			else: service_requested.emit(npc.service)
@@ -649,7 +656,7 @@ func perform_class_action(action: String,effect: Dictionary,actor) -> bool:
 	var radius = clampf(float(effect.get("radius",120)),1,160)
 	var power = maxf(0,float(effect.get("power",0)))
 	match action:
-		"weather": return state.weather.set_weather(effect.get("weather","clear"))
+		"weather": return state.weather.set_weather(effect.get("weather","clear"),float(effect.get("duration",120)))
 		"steal": return attempt_steal(living.nearest_npc(actor.position,radius).id,power)
 		"unlock": return attempt_lockpick(living.nearest_container(actor.position,radius,"unlocked").id,power,false)
 		"disarm": return attempt_disarm(living.nearest_container(actor.position,radius,"disarmed").id,power)
@@ -797,3 +804,11 @@ func store_overflow_loot(item: Dictionary) -> bool:
 		return true
 	notice.emit("Ganimet deposu dolu; eşya dönüştürülmedi. Yer açmalısın.")
 	return false
+
+func process_respawns(delta: float) -> void:
+	for event in preload("res://systems/world/respawn_system.gd").tick(self,delta):
+		for previous in enemies.duplicate():
+			if previous.spawn_id==event.previous_id and previous.dead:
+				enemies.erase(previous); remove_child(previous); previous.queue_free()
+		var enemy=spawn_region_enemy(event.spawn_id,event.definition,event.position)
+		enemy.base_id=event.base_id

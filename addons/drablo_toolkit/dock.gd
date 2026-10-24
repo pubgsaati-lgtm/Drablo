@@ -18,6 +18,8 @@ func _ready():
 	var tabs = TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(tabs)
+	var playtest_tab = _tab(tabs,"Playtest")
+	playtest_tab.add_child(preload("res://addons/drablo_toolkit/playtest_panel.gd").new())
 	var map_tab = _tab(tabs,"Map")
 	map_tab.add_child(preload("res://addons/drablo_toolkit/map_editor.gd").new())
 	var enemy_tab = _tab(tabs,"Enemies")
@@ -39,11 +41,11 @@ func _ready():
 	item_tab.add_child(row)
 	_button(row,"New",_new_item)
 	_button(row,"Duplicate",_duplicate_item)
-	for key in ["id","title","kind","rarity","power","width","height","max_stack","slots","modifiers","use_effect","required_level","required_attributes","price","weight","visual_type"]:
+	for key in ["id","title","kind","rarity","power","width","height","max_stack","slots","modifiers","use_effect","required_level","required_attributes","price","weight","visual_type","required_classes","set_id","unique_effect","curse_modifiers","skill_bonuses"]:
 		var label = Label.new()
-		label.text = key + (" (JSON)" if key in ["slots","modifiers","required_attributes"] else "")
+		label.text = key + (" (JSON)" if key in ["slots","modifiers","required_attributes","required_classes","curse_modifiers","skill_bonuses"] else "")
 		item_tab.add_child(label)
-		if key in ["slots","modifiers","required_attributes"]:
+		if key in ["slots","modifiers","required_attributes","required_classes","curse_modifiers","skill_bonuses"]:
 			var edit = TextEdit.new()
 			edit.custom_minimum_size.y = 65
 			fields[key] = edit
@@ -154,11 +156,11 @@ func _fill(data: Dictionary):
 			for index in range(control.item_count):
 				if control.get_item_text(index) == data.get(key,"weapon"): control.select(index)
 		elif control is ColorPickerButton: control.color = data.get(key,Color.WHITE)
-		else: control.text = JSON.stringify(data.get(key,[] if key == "slots" else {}),"\t") if key in ["slots","modifiers","required_attributes"] else str(data.get(key,""))
+		else: control.text = JSON.stringify(data.get(key,[] if key in ["slots","required_classes"] else {}),"\t") if key in ["slots","modifiers","required_attributes","required_classes","curse_modifiers","skill_bonuses"] else str(data.get(key,""))
 	overwrite.button_pressed = false
 
 func _new_item():
-	_fill({"id":"new_item","title":"New item","kind":"weapon","rarity":0,"power":1,"width":1,"height":1,"max_stack":1,"slots":[],"modifiers":{},"use_effect":"heal","required_level":1,"required_attributes":{},"price":0,"weight":0,"visual_type":"sword"})
+	_fill({"id":"new_item","title":"New item","kind":"weapon","rarity":0,"power":1,"width":1,"height":1,"max_stack":1,"slots":[],"modifiers":{},"use_effect":"heal","required_level":1,"required_attributes":{},"price":0,"weight":0,"visual_type":"sword","required_classes":[],"set_id":"","unique_effect":"","curse_modifiers":{},"skill_bonuses":{}})
 
 func _duplicate_item():
 	fields.id.text += "_copy"
@@ -172,7 +174,7 @@ func _load_selected(index: int):
 		_fill(Data.item_data(resource))
 		status.text = "Loaded " + resource.resource_path
 
-func _save_item():
+func _collect_item() -> Dictionary:
 	var data = {}
 	data.icon = image_preview.texture
 	for key in fields:
@@ -180,13 +182,18 @@ func _save_item():
 		if control is SpinBox: data[key] = control.value
 		elif control is OptionButton: data[key] = control.get_item_text(control.selected)
 		elif control is ColorPickerButton: data[key] = control.color
-		elif key in ["slots","modifiers","required_attributes"]:
+		elif key in ["slots","modifiers","required_attributes","required_classes","curse_modifiers","skill_bonuses"]:
 			var parser = JSON.new()
 			if parser.parse(control.text) != OK:
 				status.text = key + ": " + parser.get_error_message()
-				return
+				return {}
 			data[key] = parser.data
 		else: data[key] = control.text.strip_edges()
+	return data
+
+func _save_item():
+	var data = _collect_item()
+	if data.is_empty(): return
 	var result = Data.save_item(data,overwrite.button_pressed)
 	status.text = "Saved " + result.path if result.ok else result.error
 	if result.ok:

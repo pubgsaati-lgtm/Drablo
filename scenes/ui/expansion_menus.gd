@@ -154,6 +154,7 @@ func camp_menu() -> void:
 	main.button_in(box, "Çantadan ye / iç / tedavi ol", inventory_menu)
 	main.button_in(box, "Öğrenilen tarifler ve üretim", crafting_menu)
 	main.button_in(box, "Meşale ve fener", lighting_menu)
+	main.button_in(box, "Çadır, yatak ve dinlenme", camp_equipment_menu)
 	main.button_in(box, "Oyuna Dön", main.resume_game)
 
 func party_menu() -> void:
@@ -199,12 +200,18 @@ func trade_menu() -> void:
 	for slot in main.state.bag.equipment:
 		var id: String = main.state.bag.equipment[slot]
 		if not id.is_empty(): main.button_in(selling, "Tamir: " + main.state.ITEMS[main.state.bag.items[id].definition_id].title, func(): main.world.economy.repair(id); trade_menu())
+	main.button_in(box, "İşleme / Rün / Soket", func(): preload("res://scenes/ui/artisan_menu.gd").new().open(main))
 	main.button_in(box, "Oyuna Dön", main.resume_game)
 
 func quests_menu() -> void:
 	var box := panel("GÖREVLER / DEFINE", 800, 570)
 	var scroll := ScrollContainer.new(); scroll.custom_minimum_size = Vector2(740, 380); box.add_child(scroll)
 	var list := VBoxContainer.new(); scroll.add_child(list)
+	var story = preload("res://systems/quests/dialogue_service.gd").new()
+	if story.configure(main.state,main.world.economy):
+		for id in story.catalog.quests:
+			var p: Dictionary = story.progress(id)
+			if p.accepted: main.label_in(list,"%s · %d / %d · %s" % [story.catalog.quests[id].title,p.current,p.target,"Ödül alındı" if p.claimed else "Görevi veren kişiyle konuş"],18)
 	for id in main.world.journal.catalog:
 		var progress: Dictionary = main.world.journal.progress(id)
 		main.label_in(list, "%s · %d / %d%s" % [main.world.journal.catalog[id].title, progress.current, progress.target, " · Ödül alındı" if progress.claimed else ""], 19)
@@ -233,7 +240,7 @@ func crafting_menu() -> void:
 		var known: bool = recipe.get("knowledge", "").is_empty() or main.state.quest_flags.get("knowledge", {}).get(recipe.get("knowledge", ""), false)
 		var materials: Array[String] = []
 		for item in recipe.inputs: materials.append("%s ×%d" % [main.state.ITEMS[item].title, recipe.inputs[item]])
-		var needs_fire: bool = id in ["cook", "herbal_tea", "fish_stew", "purify_water"]
+		var needs_fire: bool = recipe.get('requires_fire',false) or id in ["cook", "herbal_tea", "fish_stew", "purify_water"]
 		var available: bool = known and (not needs_fire or main.world.near_fire())
 		var button: Button = main.button_in(box, str(recipe.get("title", {"cook":"Et pişir", "bandage":"Bandaj"}.get(id,id))) + " · " + ", ".join(materials) + ("" if known else " · Kitap bilgisi gerekli") + (" · Ateş gerekli" if needs_fire else ""), func():
 			if not needs_fire or main.world.near_fire(): main.world.economy.craft(id)
@@ -304,3 +311,42 @@ func overflow_menu(page: int = 0) -> void:
 	if page > 0: main.button_in(row,'Önceki',func(): overflow_menu(page-1))
 	if (page+1)*50 < items.size(): main.button_in(row,'Sonraki',func(): overflow_menu(page+1))
 	main.button_in(row,'Kasaya dön',stash_menu)
+
+func dialogue_menu(speaker: String, node: String = "", message: String = "") -> void:
+	var service = preload("res://systems/quests/dialogue_service.gd").new()
+	if not service.configure(main.state,main.world.economy): return
+	var view: Dictionary = service.open(speaker,node)
+	if view.is_empty(): return
+	var box := panel(view.title, 850, 620)
+	var body: Label = main.label_in(box,view.text,22)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(780,120)
+	main.label_in(box,"İtibar: %d · İlişki: %d" % [service.flags().reputation,service.flags().relationships.get(speaker,0)],16)
+	if not message.is_empty(): main.label_in(box,message,16)
+	var scroll := ScrollContainer.new(); scroll.custom_minimum_size = Vector2(780,300); box.add_child(scroll)
+	var list := VBoxContainer.new(); scroll.add_child(list)
+	for choice in view.choices:
+		var button: Button = main.button_in(list,choice.text,func():
+			var result: Dictionary = service.choose(speaker,view.node,choice.id)
+			if result.ok and result.service == "trade": trade_menu()
+			else:
+				if result.ok and choice.has("recruit") and main.world.has_method("refresh_companions"): main.world.refresh_companions()
+				dialogue_menu(speaker,result.next,result.message))
+		button.disabled = not choice.enabled
+		button.tooltip_text = choice.reason
+	main.button_in(box,"Konuşmayı bitir",main.resume_game)
+
+func camp_equipment_menu() -> void:
+	var box=panel('KAMP EKİPMANI',720,580)
+	var camp=main.world.camp_shelter
+	main.label_in(box,'Çadır yağmurdan korur. Yatak veya tulum uyku sağlar. Açıkta uyku risklidir.',16)
+	for kind in ['tent','bedroll','sleeping_bag']:
+		var title: String=main.state.ITEMS[kind].title
+		main.button_in(box,title+' kur',func(): camp.deploy(kind); camp_equipment_menu())
+		main.button_in(box,title+' topla',func(): camp.pack(kind); camp_equipment_menu())
+	for action in ['sit','lie','rest','sleep']:
+		var title: String={'sit':'Otur','lie':'Yat','rest':'Dinlen','sleep':'Uyu'}[action]
+		main.button_in(box,title,func():
+			if camp.rest(action): main.resume_game()
+			else: camp_equipment_menu())
+	main.button_in(box,'Kampa dön',camp_menu)

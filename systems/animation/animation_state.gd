@@ -1,5 +1,5 @@
 extends RefCounted
-const MODES = ["idle", "walk", "run", "attack", "cast", "hurt", "death", "block", "dodge", "interact", "sit", "sleep"]
+const MODES = ["idle", "walk", "run", "attack", "cast", "hurt", "death", "block", "dodge", "interact", "sit", "lie", "sleep"]
 var mode := "idle"
 var direction := 0
 var remaining := 0.0

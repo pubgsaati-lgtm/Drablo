@@ -13,3 +13,4 @@ price = 22
 weight = 2.0
 visual_type = "hands"
 tint = Color(0.48, 0.55, 0.6, 1)
+set_id = "pilgrim"

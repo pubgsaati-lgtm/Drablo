@@ -12,7 +12,7 @@ func run() -> void:
 	for id in ["wood", "bread", "water", "wool_cloak", "iron_sword", "bandage"]: main.state.add_item(id)
 	main.start_world()
 	await physics_frame
-	for method in ["inventory_menu", "stash_menu", "skills_menu", "camp_menu", "party_menu", "trade_menu", "quests_menu"]:
+	for method in ["inventory_menu", "stash_menu", "skills_menu", "camp_menu", "camp_equipment_menu", "party_menu", "trade_menu", "quests_menu"]:
 		main.menus.call(method)
 		await process_frame
 		await process_frame

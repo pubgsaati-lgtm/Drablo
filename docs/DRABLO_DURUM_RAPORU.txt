@@ -1,0 +1,140 @@
+DRABLO — GERÇEK GELİŞTİRME DURUMU
+Tarih: 24 Ekim 2026
+Repo: https://github.com/pubgsaati-lgtm/Drablo
+Dal: main
+
+NET DURUM
+Master promptun tamamı bitmiş değildir. Aşağıdaki sistemler kodlanmış ve
+otomatik kontrollerle doğrulanmıştır; bu, nihai görsel kalite veya tam oyun
+kabulünün yapıldığı anlamına gelmez. İsteğin üzerine yeni geliştirme
+durdurulup mevcut çalışma GitHub'a gönderiliyor.
+
+YAPILANLAR — ÇALIŞAN İŞLEVLER
+
+1. Karakter / RPG
+- 20 sınıf, 60 yetenek ağacı, toplam 480 yetenek tanımı.
+- 366 aktif, 114 pasif; öğrenme, ön koşul, seviye, puan ve cooldown.
+- Sınıf kaynakları, biçim değiştirme, gizlilik, totem/bölge, zincir etki,
+  kalkan, iyileştirme, durum etkileri ve gerçek mermi/hasar yürütmesi.
+- XP, seviye, özellikler, türetilen istatistikler; ekipman gereksinimleri.
+- Karakter görünümü, hardcore ve sekiz ayrı kayıt yuvası.
+
+2. Dünya / NPC / Görev
+- On bağlı bölge: Külkapı, Ashwood, Mirefen, Old Ruins, Crypt Depths,
+  Cemetery, Monastery, Ruined Castle, Frost Peak, Deep Mine.
+- Geçitler, keşif sisi, bölgesel harita, ziyaret edilmiş yol taşları.
+- NPC çalışma saatleri, ticaret, kasa, işe alma, hırsızlık/tepki.
+- Veri tabanlı diyalog seçimleri; üç bağlı hikâye görevi, birbirini dışlayan
+  yemin/çıkar yolu, ilişki/itibar ve tek seferlik gerçek ödüller.
+- Antik harita, tablet, mühür kitabı ve iki aşamalı define zinciri.
+- Kilitli/tuzaklı kaplar, gizli alanlar; duvar, ışık, zemin ve yerel hava.
+- Çokgen çarpışma/iç mekân ve toplu spawn alanı desteği.
+
+3. Düşman / Savaş
+- Yakın dövüş, hücum, menzilli büyü, çağırıcı AI ve boss evreleri.
+- Algı, görüş/gürültü/gizlilik, yardım çağırma, geri çekilme ve devriye.
+- Kalıcı respawn zamanlayıcısı; yeniden doğan düşmana yeni güvenli kimlik.
+- Zırh, direnç, kritik, blok/kaçınma, delme, can/mana çalma.
+- Canlı hedef paneli, hasar yazıları, durum ve boss evre bilgileri.
+
+4. Envanter / Eşya / Üretim
+- Çok hücreli çanta/kasa, 14 ekipman yuvası, sürükleme, yığın, kilit.
+- Eşsiz instance kimliği, beş rarity, affix, dayanıklılık, tamir ve filtre.
+- İki soket, taş/rün, +5'e kadar geliştirme, değiştirilebilir efsun.
+- Lanetli eşya/arındırma; set bonusu; ekipmandan öğrenilmiş yeteneğe bonus.
+- Köz İzi ve Fırtına Yankısı gerçek vuruş etkileri; eşsiz kılıç/asa.
+- Kırık düşen, tamir edilebilen antika kılıç ve sınıf/seviye koşulları.
+- Silah, zırh, rün, iksir, kamp ekipmanı ve yemek tarifleri.
+- Kitap okuyarak öğrenilen bilgi/tarifler; bazı üretimlerde ateş gerekir.
+- İşlemler altın/malzeme ve çanta kapasitesini birlikte kontrol eder.
+- Taşan ganimet silinmez veya otomatik satılmaz; geri alınabilir kuyruk.
+
+5. Parti / Necromancy / Hayvan
+- Üç aktif yoldaş, emirler/roller, çanta/ekipman, yaralanma/tedavi.
+- Kurt, ayı, yaban domuzu ve kuzgun; yem, bağ, güven ve eğitim.
+- Ceset türü/yaşı, bozulma; iskelet, zombi, ölü savaşçı ve ruh.
+- Süreli summon, elit ceset mana bedeli; süre bitince ekipman korunur.
+
+6. Survival / Kamp / Hava
+- Açlık, susuzluk, yorgunluk, sıcaklık, ıslaklık ve hastalık aşamaları.
+- Ateş, yakacak, pişirme, temiz/kirli su, ilaç ve okunabilir kitaplar.
+- Kurulup toplanan çadır, yatak ve uyku tulumu; otur/yat/dinlen/uyu.
+- Yakında düşman veya zehir/yanma varken dinlenme engeli.
+- Dinlenme zamanı ve kişisel etki sürelerini ilerletir.
+- Bozulabilir yiyecekler; zehirlenme; çanta/kasa/yoldaş/yerdeki ve
+  kaydedilmiş bölge/ganimet kuyruğundaki gıdalar yaşlanır.
+- 18 hava tanımı; mevsim, rakım, biyom, gece ve önceki hava ağırlıkları.
+- Yağış, kar, sis, fırtına, dolu, buz/çamur ve sıcak/soğuk etkileri.
+- Gerçek yüzey hareket cezası/dolu hasarı; iç mekân ve çadır koruması.
+- Uyarılı yıldırım; görsel kaliteyi azaltmak tehlikeyi ortadan kaldırmaz.
+- Süreli hava büyüsü bölge havasını gerçekten değiştirir.
+- Yakıtlı meşale/fener, yağmurda açık meşalenin sönmesi.
+
+7. Toolkit / Teknik
+- Item, Skill, Enemy/Boss, Class, Loot, Survival, Weather, Map editörleri.
+- Kaynak doğrulama, güvenli kimlik/path, yedekli yazma; uygun arşivleme.
+- Yetenek görsel/ses dosyası, kare/fps, ön koşul ve zamanlı önizleme.
+- Düşman sekiz yön sprite/clip/fps, boss evresi, respawn ve devriye alanları.
+- Harita yerleştirme/taşıma/silme, çokgen çizimi, undo/redo.
+- Oyuncunun kayıtlarına dokunmayan ayrı Toolkit Playtest sahnesi.
+- Kayıt doğrulama, atomik yazma, yedek kurtarma ve eski sürüm uyumluluğu.
+- Çanta/yoldaş/kamp/ganimet arasında çift eşya kimliğine karşı kontroller.
+- Güvenli uzak AI uyutma, görünürlük eleme, hasar yazısı nesne havuzu.
+- F4: gerçek FPS, işlem süreleri, varlık/efekt/havuz sayıları.
+- Düşük/Orta/Yüksek/Ultra; dinamik gölge, parçacık, atmosfer ve kamera.
+- Çözünürlük, tam ekran, VSync, UI ölçeği, ses ve temel tuş ayarları.
+
+8. Görsel / Ses — KAPSAMI SINIRLI
+- Özgün ağaç/ev/zemin görselleri ve ana menü manastır görseli.
+- Özgün sekiz yön/dört kare muhafız ve kurt yürüyüş sprite atlasları.
+  Üç düşman tanımı ve ilgili bazı yoldaşlar bu atlasları kullanır.
+- Diğer karakterlerin önemli kısmı hâlâ eklemli/prosedürel çizim kullanır.
+- Ekipmana göre silah, bazı zırh parçaları ve görünüm farkları.
+- Dört sentezlenmiş müzik teması, çevre/zemin adımı ve hava sesleri.
+- Yetenek başına ses dosyası desteği ve sınıf/efekt/kimliğe göre değişen
+  prosedürel ses/VFX. 480 ayrı elle hazırlanmış animasyon/kayıt yoktur.
+
+YARIM KALANLAR / YAPILMAYAN KABUL
+
+1. Nihai sanat kalitesi:
+   Tüm 20 sınıf ve tüm düşmanlar için yüksek kaliteli sekiz yön, tüm hareket
+   durumlarını kapsayan özgün sprite setleri yok. Mevcut atlaslar yürüyüşe
+   odaklı; bazı saldırı/yaralanma/ölüm gösterimleri dönüşüm/fallback kullanır.
+   Tam normal map, materyal, ileri ışık/gölge ve bütün çevre asset üretimi yok.
+   D2R seviyesinde nihai görsel kaliteye ulaşıldığı söylenemez.
+
+2. Yetenek ve ses cilası:
+   480 yeteneğin her biri için ayrı nihai ikon, animasyon, ses, hit/impact
+   sanat paketi yok. Prosedürel ayrım ve asset bağlama sistemi mevcut.
+   Uzun oynanışla sınıflar arası denge ve tüm build kombinasyonları bitmedi.
+
+3. İçerik derinliği:
+   On bölge ve üç hikâye görevi tam uzunlukta bitmiş bir kampanya değildir.
+   NPC günlük yaşam çeşitliliği, dinamik olaylar, yan görevler, zindan/boss
+   çeşitliliği ve son oyun içeriği daha fazla üretim ve denge ister.
+   Her rarity için geniş, özgün eşya/set/unique havuzu henüz yoktur.
+
+4. Animasyon / UI / Toolkit son cilası:
+   Altyapı ve editörler çalışıyor; bütün görsel iş akışları sanatçı deneyimi
+   açısından son rötuş/kullanılabilirlik incelemesinden geçmedi.
+   Tüm çözünürlük ve UI ölçeklerinde görsel taşma/okunabilirlik kabulü yok.
+   Temel tuşlar değiştirilebilir; her ekran ve komut için eksiksiz remap yok.
+
+5. Performans ve test kabulü:
+   Görünür/manuel PC oyun denemesi isteğin doğrultusunda yapılmadı.
+   Headless testler çizim kalitesini ve gerçek oynanış hissini kanıtlamaz.
+   Gerçek Windows 10 oyuncu testi, uzun oturum/stres, 1080p/60 FPS kabulü yok.
+   Hasar yazısı havuzu var; mermi dahil bütün nesneler havuzlanmış değil.
+   Hızlı headless kapanışlarda daha önce görülen AudioStream/ObjectDB
+   uyarısı tüm kapanış senaryolarında giderilmiş kabul edilmedi.
+
+SONRAKİ EN MANTIKLI SIRA
+1. Senin repodaki sürümü oynayıp kritik oynanış/UI sorunlarını listelemen.
+2. Karakter/düşman animasyon atlasları ve çevre sanatının tamamlanması.
+3. Hikâye/yan görev/zindan/son oyun ve eşya çeşitliliğinin derinleştirilmesi.
+4. Sınıf dengesi, gerçek performans ölçümü ve kapsamlı oyuncu kabulü.
+
+TESLİM / DOĞRULAMA
+Son tam koşu: Godot 4.7.1 headless, 97 test paketi, 3171 PASS satırı, 9 render kontrolü NOT TESTED, 0 test/script hatası. Çıkış kodu 0.
+Bu sürüm için yeni Windows EXE export veya görünür oyun testi yapılmadı.
+Teslim hedefi: origin/main; commit kimliği ve push sonucu teslim mesajında yer alır.

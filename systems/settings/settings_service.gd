@@ -1,6 +1,7 @@
 extends RefCounted
 signal changed
-const DEFAULTS = {"enemy_info": true,"resolution": Vector2i(1280, 720), "fullscreen": false, "vsync": true, "effects": 1.0, "ui_scale": 1.0, "master": 0.8, "music": 0.7, "sfx": 0.8, "ambience": 0.7}
+const DEFAULTS = {"quality":"high","shadows":2,"particles":1.0,"post_processing":true,"camera_effects":true,"enemy_info": true,"resolution": Vector2i(1280, 720), "fullscreen": false, "vsync": true, "effects": 1.0, "ui_scale": 1.0, "master": 0.8, "music": 0.7, "sfx": 0.8, "ambience": 0.7}
+const PRESETS = {"low":{"shadows":0,"particles":0.25,"effects":0.4,"post_processing":false,"camera_effects":false},"medium":{"shadows":1,"particles":0.5,"effects":0.7,"post_processing":true,"camera_effects":true},"high":{"shadows":2,"particles":1.0,"effects":1.0,"post_processing":true,"camera_effects":true},"ultra":{"shadows":3,"particles":1.0,"effects":1.0,"post_processing":true,"camera_effects":true}}
 const DEFAULT_BINDINGS = {"move_left": KEY_A, "move_right": KEY_D, "move_up": KEY_W, "move_down": KEY_S, "attack": KEY_SPACE, "power": KEY_Q, "interact": KEY_E}
 const RESOLUTIONS = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const DEFAULT_HUD = {"hp":{"x":0.19,"y":0.82,"scale":1.0,"visible":true},"mana":{"x":0.76,"y":0.82,"scale":1.0,"visible":true},"hotbar":{"x":0.29,"y":0.81,"scale":1.0,"visible":true},"minimap":{"x":0.8,"y":0.14,"scale":1.0,"visible":true}}
@@ -16,12 +17,20 @@ func reset_defaults() -> void:
 func valid_value(key: String, value: Variant) -> bool:
 	if not DEFAULTS.has(key): return false
 	if key == "resolution": return value is Vector2i and value in RESOLUTIONS
-	if key in ["fullscreen", "vsync", "enemy_info"]: return value is bool
+	if key == 'quality': return value is String and value in ['low','medium','high','ultra','custom']
+	if key == 'shadows': return value is int and value>=0 and value<=3
+	if key in ["fullscreen", "vsync", "enemy_info",'post_processing','camera_effects']: return value is bool
 	if not (value is float or value is int) or not is_finite(float(value)): return false
 	return value >= (0.75 if key == "ui_scale" else 0.0) and value <= (1.5 if key == "ui_scale" else 1.0)
 func set_value(key: String, value: Variant) -> bool:
 	if not valid_value(key, value): return false
 	values[key] = value
+	if key in ['shadows','particles','effects','post_processing','camera_effects']: values.quality='custom'
+	changed.emit()
+	return true
+func set_preset(preset: String) -> bool:
+	if not PRESETS.has(preset): return false
+	values.merge(PRESETS[preset],true); values.quality=preset
 	changed.emit()
 	return true
 func remap(action: String, keycode: int) -> bool:
@@ -73,7 +82,7 @@ func load_settings() -> Error:
 	var candidate: Dictionary = {}
 	var candidate_bindings: Dictionary = {}
 	for key in DEFAULTS:
-		var value = config.get_value("settings", key, true if key == "enemy_info" else null)
+		var value = config.get_value("settings", key, DEFAULTS[key] if key in ['enemy_info','quality','shadows','particles','post_processing','camera_effects'] else null)
 		if not valid_value(key, value): return ERR_INVALID_DATA
 		candidate[key] = value
 	for action in DEFAULT_BINDINGS:

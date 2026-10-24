@@ -1,5 +1,18 @@
 # Değişiklikler
 
+## 0.4.0-dev — 2026-10-24
+
+- Dallanan NPC diyalogları, üç hikâye bölümü, kalıcı respawn ve devriye.
+- Zombi/ruh/ölü savaşçı, süreli summon ve ekipmanı koruyan süre sonu.
+- Soket/rün/taş, geliştirme/efsun/arındırma, set/unique ve yetenek bonusları.
+- Kamp ekipmanı, gerçek barınak, güvenli dinlenme, bozulabilir gıda ve yeni tarifler.
+- 18 hava tanımı, mevsim/biyom kuralları, yüzey/dolu ve süreli hava büyüleri.
+- Çokgen çarpışma/iç mekân/spawn alanları, düşman atlas önizleme, izole Toolkit Playtest.
+- Yetenek ses dosyası desteği ve prosedürel sınıf/efekt ses/VFX kimliği.
+- Özgün menü ve muhafız/kurt yürüyüş atlasları; grafik kalite profilleri/dinamik gölgeler.
+- Uzak AI uyutma, sınırlı hasar yazısı havuzu ve F4 performans paneli.
+- Eşya UUID, gıda kayıt kopyaları, dinlenme süreleri ve yoldaş aktarımı regresyon düzeltmeleri.
+- Master şartnamenin tamamı bitmiş değildir; ayrıntılı gerçek durum docs/DRABLO_DURUM_RAPORU.txt.
 ## 0.3.0-dev — 2026-10-24
 
 - 20 sınıf, 60 ağaç, 480 yetenek; özel sınıf ve yetenek authoring, kaynak/biçim/gizlilik koşulları.

@@ -10,6 +10,7 @@ var footstep_timer := 0.0
 var noise_level := 0.0
 var crouched := false
 var alert_time := 0.0
+var ai_sleeping := false
 var combat_rng := RandomNumberGenerator.new()
 var combat_roll: Callable
 var last_hit: Dictionary = {}
@@ -19,6 +20,9 @@ var state: RefCounted
 var world: Node2D
 var is_player := false
 var spawn_id := ""
+var base_id := ""
+var patrol_elapsed := 0.0
+var sprite_animator=preload("res://systems/animation/enemy_sprite.gd").new()
 var hp := 65.0
 var max_health := 65.0
 var facing := Vector2.DOWN
@@ -92,6 +96,9 @@ func take_elemental_damage(amount: float, direction: Vector2, element: String) -
 func take_attack_damage(amount: float, direction: Vector2, element: String, penetration: float = 0.0) -> void:
 	take_damage(amount, direction, element, penetration)
 
+func on_item_hit(target: Node2D, amount: float) -> void:
+	preload("res://systems/combat/item_procs.gd").apply(self,target,amount)
+
 func on_damage_dealt(amount: float) -> void:
 	if not is_player or dead or amount <= 0: return
 	var values: Dictionary = state.stats()
@@ -102,6 +109,7 @@ func on_damage_dealt(amount: float) -> void:
 
 func _ready() -> void:
 	home_position = position
+	if not is_player: sprite_animator.configure(definition)
 	collision_layer = 2 if is_player else 4
 	collision_mask = 1 | (4 if is_player else 2 | 4)
 	var collider := CollisionShape2D.new()
@@ -114,6 +122,7 @@ func _ready() -> void:
 		add_child(skill_runtime)
 		skill_runtime.configure(self, world, state)
 		var camera := Camera2D.new()
+		camera.name = "Camera2D"
 		camera.position_smoothing_enabled = true
 		camera.position_smoothing_speed = 7.0
 		camera.zoom = Vector2(1.15, 1.15)
@@ -127,7 +136,11 @@ func _ready() -> void:
 		add_child(light)
 
 func _physics_process(delta: float) -> void:
+	if not is_player: sprite_animator.tick(delta,"death" if dead else animation.mode,facing)
+	if dead and sprite_animator.texture!=null: queue_redraw()
+	patrol_elapsed += delta
 	if dead:
+		if not is_player and is_instance_valid(world) and is_instance_valid(world.player): visible=position.distance_squared_to(world.player.position)<4840000
 		return
 	help_timer = maxf(0, help_timer - delta)
 	noise_level = maxf(0, noise_level - delta * 0.7)
@@ -147,6 +160,11 @@ func _physics_process(delta: float) -> void:
 		windup -= delta
 		if windup <= 0:
 			impact()
+	ai_sleeping=can_sleep_ai()
+	if not is_player: visible=position.distance_squared_to(world.player.position)<4840000 or not ai_sleeping
+	if ai_sleeping:
+		velocity=Vector2.ZERO; knockback=knockback.move_toward(Vector2.ZERO,700*delta)
+		return
 	var movement := Vector2.ZERO
 	if is_player:
 		crouched = Input.is_physical_key_pressed(KEY_CTRL)
@@ -189,6 +207,14 @@ func _physics_process(delta: float) -> void:
 					movement = position.direction_to(route[0]) if not route.is_empty() else facing
 				else:
 					attack(false)
+			if not detected and alert_time <= 0 and windup <= 0:
+				var waypoint=preload("res://systems/world/respawn_system.gd").patrol_target(definition,home_position,world.state.weather.hour,patrol_elapsed)
+				if position.distance_to(waypoint)>12:
+					route_timer-=delta
+					if route_timer<=0: route=world.navigation.path(position,waypoint); route_timer=0.55
+					while not route.is_empty() and position.distance_to(route[0])<19: route.remove_at(0)
+					movement=position.direction_to(route[0]) if not route.is_empty() else position.direction_to(waypoint)
+					facing=movement
 			var tactic := preload("res://systems/ai/enemy_tactics.gd").decide(definition, position, home_position, target.position, hp / maxf(1, max_health))
 			if tactic.mode == "return" or ((detected or alert_time > 0) and tactic.mode in ["flee", "kite"]):
 				movement = tactic.direction
@@ -221,6 +247,7 @@ func _physics_process(delta: float) -> void:
 			boss_timer = enemy_profile().special_cooldown
 			if world.has_method("enemy_special"): world.enemy_special(self)
 	var speed: float = state.stats().movement_speed * state.survival.effects().speed_multiplier if is_player else enemy_profile().speed
+	if is_player: speed *= clampf(float(world.current_exposure.get("movement_multiplier",1.0)),0.1,1.0)
 	if is_player and crouched: speed *= 0.5
 	if is_player:
 		sprinting = Input.is_physical_key_pressed(KEY_SHIFT) and not crouched and movement.length() > 0 and state.stamina > 1
@@ -294,6 +321,7 @@ func impact() -> void:
 			elif target.has_method("take_elemental_damage"): target.take_elemental_damage(amount, offset.normalized(), element)
 			else: target.take_damage(amount, offset.normalized())
 			on_damage_dealt(maxf(0, before - target.hp))
+			on_item_hit(target,maxf(0,before-target.hp))
 
 func take_damage(amount: float, direction: Vector2, element: String = "physical", penetration: float = 0.0) -> void:
 	last_hit = {}
@@ -343,10 +371,19 @@ func take_damage(amount: float, direction: Vector2, element: String = "physical"
 	queue_redraw()
 
 func _draw() -> void:
-	preload("res://systems/animation/character_visual.gd").draw_body(self)
+	if is_player or not sprite_animator.draw_on(self): preload("res://systems/animation/character_visual.gd").draw_body(self)
 	if not is_player and show_health:
 		draw_rect(Rect2(-23, -59, 46, 5), Color(0.08, 0.06, 0.06))
 		draw_rect(Rect2(-22, -58, 44 * hp / max_health, 3), Color(0.75, 0.15, 0.12))
 		if windup > 0:
 			draw_arc(Vector2.ZERO, 108 if is_boss and empowered else 25, 0, TAU, 32, Color(1, 0.3, 0.15), 2)
 	if shield > 0: draw_arc(Vector2(0, -20), 29, 0, TAU, 32, Color(0.4, 0.7, 1, 0.6), 2)
+
+func can_sleep_ai() -> bool:
+	if is_player or is_boss or dead or alert_time>0 or windup>0 or attack_time>0 or not statuses.is_empty() or knockback.length()>1: return false
+	if not is_instance_valid(world) or not is_instance_valid(world.player): return false
+	var distance=maxf(1200,definition.aggro_range+250)
+	if position.distance_squared_to(world.player.position)<distance*distance: return false
+	for companion in world.companions:
+		if not companion.dead and position.distance_squared_to(companion.position)<distance*distance: return false
+	return true

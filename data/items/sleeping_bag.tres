@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/inventory/item_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "sleeping_bag"
+title = "Yün Uyku Tulumu"
+kind = "material"
+use_effect = "food"
+width = 1
+height = 2
+max_stack = 1
+price = 35

@@ -17,3 +17,7 @@ boss = false
 loot_table = "grave_guard"
 phases = []
 ai = {"help_radius": 180, "leash_range": 700}
+sprite_sheet = "res://assets/enemies/frost_wolf_walk.png"
+frame_count = 4
+animation_fps = 8.0
+clips = {"idle":{"start":0,"count":1,"loop":true},"walk":{"start":0,"count":4,"loop":true},"run":{"start":0,"count":4,"loop":true}}

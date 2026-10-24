@@ -16,6 +16,7 @@ var cast_frames := 1
 var cast_fps := 12.0
 var cast_elapsed := 0.0
 var projectile_asset := ""
+var presentation_id := ""
 const Archetype = preload("res://systems/skills/archetype_effects.gd")
 const Projectile = preload("res://systems/combat/projectile.gd")
 
@@ -31,18 +32,26 @@ func cast(id: String) -> bool:
 	if not state.skills.catalog.has(id): return false
 	var definition = state.skills.catalog[id]
 	if not archetype.preflight(definition): return false
+	var elite_cost:=0.0
+	var creates_party: bool=definition.effects.any(func(effect): return effect.type=='raise')
 	for effect in state.skills.catalog[id].effects:
-		if effect.type in ["raise", "corpse_explosion"] and available_corpses().is_empty(): return false
+		if effect.type in ["raise", "corpse_explosion"] and available_corpses(effect).is_empty(): return false
 		if effect.type == "raise":
 			var required := mini(int(effect.get("count", 1)), 3 - state.party.members.size())
-			if required <= 0 or available_corpses().size() < required: return false
-		if effect.type in ["heal_party", "summon_buff"] and state.party.members.filter(func(member): return member.hp > 0).is_empty(): return false
+			var corpses=available_corpses(effect)
+			if required <= 0 or corpses.size() < required: return false
+			for i in range(required):
+				if corpses[i].is_boss or state.quest_flags.get('corpse_decay',{}).get(corpses[i].spawn_id,{}).get('elite',false): elite_cost+=float(effect.get('elite_mana_cost',0))
+		if effect.type in ["heal_party", "summon_buff"] and not creates_party and state.party.members.filter(func(member): return member.hp > 0).is_empty(): return false
 		if effect.type == "trap" and traps.size() >= 12: return false
 		if effect.type == "projectile" and (not actor.facing.is_finite() or actor.facing.is_zero_approx()): return false
-	var result: Dictionary = state.skills.cast(id, state.mana, state.stamina)
+	var rank_bonus: int=int(state.equipment_skill_bonuses().get(id,0)) if state.has_method('equipment_skill_bonuses') else 0
+	var result: Dictionary = state.skills.cast(id, state.mana-elite_cost, state.stamina,rank_bonus)
 	if not result.ok: return false
+	presentation_id=id
+	if world.get("audio")!=null and world.audio.has_method("play_skill"):world.audio.play_skill(definition,presentation_class())
 	archetype.pay(definition)
-	state.mana -= result.mana_cost
+	state.mana -= result.mana_cost+elite_cost
 	state.stamina -= result.stamina_cost
 	projectile_asset = definition.projectile_path
 	if not definition.animation_path.is_empty():
@@ -58,6 +67,10 @@ func cast(id: String) -> bool:
 		actor.play_animation("cast",0.35/maxf(0.1,casting_speed))
 	if state.has_signal("changed"): state.changed.emit()
 	return true
+
+func presentation_class() -> String:
+	var value = state.get("class_id") if state != null else null
+	return value if value is String and not value.is_empty() else "warrior"
 
 func with_projectile_asset(effect: Dictionary, path: String) -> Dictionary:
 	var result=effect.duplicate(true)
@@ -100,13 +113,15 @@ func damage_target(target: Node2D, power: float, can_crit: bool = true, element:
 	else:
 		target.take_damage(amount, heading)
 	if actor.has_method("on_damage_dealt"): actor.on_damage_dealt(maxf(0, before - target.hp))
+	if can_crit and actor.has_method('on_item_hit'): actor.on_item_hit(target,maxf(0,before-target.hp))
 
 func apply_effect(effect: Dictionary) -> void:
 	var kind: String = effect.type
 	if archetype != null and archetype.apply(effect):
 		queue_redraw()
 		return
-	visuals.append({"radius":float(effect.get("radius", 45.0)), "remaining":0.45, "color":Color(0.9,0.55,0.2) if kind in ["attack","execute","whirlwind","bleed"] else Color(0.35,0.65,1.0)})
+	var presentation=preload("res://systems/skills/skill_presentation.gd").profile(presentation_class(),presentation_id,effect)
+	visuals.append({"radius":float(effect.get("radius",45.0)),"remaining":0.45,"color":presentation.color,"glyph":presentation.glyph,"points":presentation.points})
 	match kind:
 		"attack", "execute":
 			for target in targets(effect):
@@ -146,10 +161,11 @@ func apply_effect(effect: Dictionary) -> void:
 				world.add_child(projectile)
 				projectile.initialize(world, actor, actor.facing.rotated(angle), outgoing_damage(effect.power), effect.speed, effect.range, {"element": effect.get("element", "physical"), "pierce": effect.get("pierce", 0), "aoe": effect.get("aoe", 0), "life_steal": effect.get("life_steal",0), "texture": effect.get("texture", projectile_asset)})
 		"raise":
-			var corpses := available_corpses()
-			for i in range(mini(int(effect.get("count", 1)), corpses.size())):
-				var summon_kind: String = world.skeleton_kind_for(corpses[i]) if world.has_method("skeleton_kind_for") else "skeleton"
-				if state.party.recruit(summon_kind, corpses[i].spawn_id): corpses[i].visible = false
+			var corpses := available_corpses(effect)
+			for i in range(mini(mini(int(effect.get("count", 1)), corpses.size()),3-state.party.members.size())):
+				var summon_kind: String = str(effect.get('kind','skeleton'))
+				if summon_kind=='skeleton': summon_kind=world.skeleton_kind_for(corpses[i]) if world.has_method('skeleton_kind_for') else 'skeleton'
+				if state.party.summon(summon_kind, corpses[i].spawn_id,float(effect.get('duration',180.0))): corpses[i].visible = false
 			world.refresh_companions()
 		"corpse_explosion":
 			var corpses := available_corpses()
@@ -177,14 +193,18 @@ func apply_effect(effect: Dictionary) -> void:
 			traps.append({"at": actor.global_position + actor.facing * 45, "remaining": effect.duration, "arming": 0.35, "effect": effect.duplicate(true)})
 	queue_redraw()
 
-func available_corpses() -> Array:
+func available_corpses(effect: Dictionary={}) -> Array:
 	var found: Array = []
 	for enemy in world.enemies:
 		if not is_instance_valid(enemy): continue
 		var definition = enemy.get("definition")
 		if definition == null or definition.corpse_kind == "none": continue
 		if not preload('res://systems/party/corpse_decay.gd').usable(state,enemy.spawn_id): continue
-		if not enemy.spawn_id.is_empty() and enemy.dead and not enemy.is_boss and enemy.position.distance_to(actor.position) <= 150 and not state.party.used_corpses.has(enemy.spawn_id): found.append(enemy)
+		if enemy.is_boss and not effect.get('allow_elite',false): continue
+		if effect.has('corpse_kinds') and not definition.corpse_kind in effect.corpse_kinds: continue
+		if preload('res://systems/party/corpse_decay.gd').age(state,enemy.spawn_id)>float(effect.get('max_age',1800)): continue
+		if not enemy.spawn_id.is_empty() and enemy.dead and enemy.position.distance_to(actor.position) <= 150 and not state.party.used_corpses.has(enemy.spawn_id): found.append(enemy)
+	found.sort_custom(func(a,b): return a.position.distance_squared_to(actor.position)<b.position.distance_squared_to(actor.position))
 	return found
 
 func modifiers() -> Array:
@@ -198,6 +218,7 @@ func _physics_process(delta: float) -> void:
 	cast_elapsed += delta
 	if cast_elapsed * cast_fps >= cast_frames: cast_texture = null
 	if state.get("party") != null:
+		if state.party.tick_minions(delta): world.refresh_companions()
 		for member in state.party.members:
 			member.buff_remaining = maxf(0, member.get("buff_remaining", 0) - delta)
 			if member.buff_remaining <= 0: member.damage_bonus = 0.0
@@ -257,7 +278,20 @@ func _draw() -> void:
 	for visual in visuals:
 		var color: Color = visual.color
 		color.a = clampf(visual.remaining * 2, 0, 0.8)
-		draw_arc(Vector2.ZERO, visual.radius * (1.0 - visual.remaining * 0.2), 0, TAU, 48, color, 3)
+		var radius: float=visual.radius*(1.0-visual.remaining*.2)
+		match visual.get("glyph","rune"):
+			"slash":draw_arc(Vector2.ZERO,radius,actor.facing.angle()-.8,actor.facing.angle()+.8,24,color,4)
+			"cross":
+				draw_line(Vector2(-radius*.5,0),Vector2(radius*.5,0),color,4)
+				draw_line(Vector2(0,-radius*.5),Vector2(0,radius*.5),color,4)
+			"polygon","spokes":
+				var points=PackedVector2Array()
+				var count: int=visual.get("points",5)
+				for i in range(count+1):
+					var point=Vector2.RIGHT.rotated(TAU*i/count)*radius;points.append(point)
+					if visual.glyph=="spokes":draw_line(Vector2.ZERO,point,color,2)
+				draw_polyline(points,color,2)
+			_:draw_arc(Vector2.ZERO,radius,0,TAU,48,color,3)
 
 
 
@@ -310,3 +344,34 @@ func restore_effects(data:Dictionary) -> bool:
 	state.temporary_modifiers=modifiers()
 	queue_redraw()
 	return true
+
+func advance_rest_time(seconds: float) -> void:
+	# Camp owns cooldown/minion aging. Rest interrupts offensive effects rather
+	# than simulating attacks against a world that is not taking physics steps.
+	if not is_finite(seconds) or seconds<=0 or state==null or not is_instance_valid(actor): return
+	for buff in buffs: buff.remaining=maxf(0,float(buff.remaining)-seconds)
+	buffs=buffs.filter(func(buff): return buff.remaining>0)
+	state.temporary_modifiers=modifiers()
+	actor.shield_time=maxf(0,actor.shield_time-seconds)
+	if actor.shield_time<=0: actor.shield=0
+	for key in actor.statuses.keys():
+		actor.statuses[key].remaining=maxf(0,float(actor.statuses[key].remaining)-seconds)
+		if actor.statuses[key].remaining<=0: actor.statuses.erase(key)
+	if actor.get("cooldown")!=null: actor.cooldown=maxf(0,actor.cooldown-seconds)
+	if actor.get("windup")!=null: actor.windup=0; actor.attack_time=0
+	periodic.clear(); traps.clear(); visuals.clear(); cast_texture=null
+	if archetype!=null:
+		archetype.zones.clear()
+		for ward in archetype.wards: ward.remaining=maxf(0,float(ward.remaining)-seconds)
+		archetype.wards=archetype.wards.filter(func(ward): return ward.remaining>0)
+		archetype.stealth_time=maxf(0,archetype.stealth_time-seconds)
+		if archetype.stealth_time<=0: archetype.break_stealth()
+		archetype.form_time=maxf(0,archetype.form_time-seconds)
+		if archetype.form_time<=0: form_id=""
+		archetype.previous_hp=state.hp
+	for member in state.party.members:
+		member.buff_remaining=maxf(0,float(member.get("buff_remaining",0))-seconds)
+		if member.buff_remaining<=0: member.damage_bonus=0
+	state.hp=minf(state.hp,state.max_hp()); state.mana=minf(state.mana,state.max_mana()); state.stamina=minf(state.stamina,state.stats().max_stamina)
+	actor.hp=state.hp
+	queue_redraw()

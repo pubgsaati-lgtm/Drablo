@@ -29,7 +29,7 @@ func learning_error(id: String, level: int, available_points: int) -> String:
 		if int(ranks.get(prerequisite, 0)) < skill.prerequisites[prerequisite]: return "prerequisite"
 	return ""
 
-func cast(id: String, mana: float, stamina: float) -> Dictionary:
+func cast(id: String, mana: float, stamina: float, bonus: int = 0) -> Dictionary:
 	if not catalog.has(id) or int(ranks.get(id, 0)) < 1: return {"ok":false, "error":"unlearned"}
 	var skill = catalog[id]
 	if skill.passive: return {"ok":false, "error":"passive"}
@@ -37,7 +37,7 @@ func cast(id: String, mana: float, stamina: float) -> Dictionary:
 	if not is_finite(mana) or mana < skill.mana_cost: return {"ok":false, "error":"mana"}
 	if not is_finite(stamina) or stamina < skill.stamina_cost: return {"ok":false, "error":"stamina"}
 	cooldowns[id] = skill.cooldown
-	return {"ok":true, "id":id, "mana_cost":skill.mana_cost, "stamina_cost":skill.stamina_cost, "effects":skill.effects_at(ranks[id])}
+	return {"ok":true, "id":id, "mana_cost":skill.mana_cost, "stamina_cost":skill.stamina_cost, "effects":skill.effects_at(int(ranks[id])+clampi(bonus,0,5))}
 
 func tick(delta: float) -> void:
 	if not is_finite(delta) or delta <= 0: return
@@ -45,13 +45,13 @@ func tick(delta: float) -> void:
 		cooldowns[id] = maxf(0.0, cooldowns[id] - delta)
 		if cooldowns[id] <= 0: cooldowns.erase(id)
 
-func passive_modifiers() -> Array:
+func passive_modifiers(bonuses: Dictionary = {}) -> Array:
 	var result: Array = []
 	for id in ranks:
 		if not catalog[id].passive: continue
 		var modifier: Dictionary = catalog[id].modifiers.duplicate(true)
 		for mode in modifier:
-			for stat in modifier[mode]: modifier[mode][stat] *= int(ranks[id])
+			for stat in modifier[mode]: modifier[mode][stat] *= int(ranks[id])+clampi(int(bonuses.get(id,0)),0,5)
 		result.append(modifier)
 	return result
 
