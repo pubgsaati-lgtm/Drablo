@@ -13,4 +13,6 @@ func _initialize() -> void:
 	check(ring is Texture2D and ring.get_size()==Vector2(56,56),"generated jewelry icon exists")
 	check(factory.icon("iron_sword","weapon","sword",Color.BLUE)==sword,"icons are cached")
 	check(factory.icon("iron_sword","weapon","sword",Color.GREEN)!=sword,"different rarities have distinct icons")
+	var skill=factory.icon("bone_shard","skill","projectile",Color.PURPLE)
+	check(skill is Texture2D and skill.get_size()==Vector2(56,56),"skill tree gets generated visuals")
 	quit(1 if failures else 0)

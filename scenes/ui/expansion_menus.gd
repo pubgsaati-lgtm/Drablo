@@ -4,6 +4,7 @@ var main: Node
 var selected_id := ""
 var selected_stash_id := ""
 const GridView = preload("res://scenes/ui/grid_bag.gd")
+const Icons = preload("res://scenes/ui/icon_factory.gd")
 const SLOT_LABELS := {"head": "Baş", "shoulders": "Omuz", "chest": "Gövde", "hands": "Eldiven", "waist": "Kemer", "legs": "Bacak", "feet": "Çizme", "neck": "Kolye", "ring_left": "Yüzük 1", "ring_right": "Yüzük 2", "main_hand": "Ana El", "off_hand": "Diğer El", "cloak": "Pelerin", "relic": "Yadigâr"}
 
 func panel(title: String, width: float = 1000, height: float = 650) -> VBoxContainer:
@@ -125,11 +126,16 @@ func skills_menu() -> void:
 	for i in range(9):
 		var hot_id: String=main.state.hotbar[i]
 		slots.add_item("%d · %s" % [i+1,main.state.skills.catalog[hot_id].title if main.state.skills.catalog.has(hot_id) else "Boş"])
-	var detail_panel := PanelContainer.new(); detail_panel.custom_minimum_size.y=78; box.add_child(detail_panel)
-	var detail := Label.new(); detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var detail_panel := PanelContainer.new(); detail_panel.custom_minimum_size.y=106; box.add_child(detail_panel)
+	var detail_scroll := ScrollContainer.new()
+	detail_scroll.custom_minimum_size=Vector2(970,96)
+	detail_panel.add_child(detail_scroll)
+	var detail := Label.new()
+	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	detail.custom_minimum_size.x=945
 	detail.text="Bir yeteneğin üzerine gel: mana, bekleme ve ön koşullarını incele."
-	detail_panel.add_child(detail)
-	var scroll := ScrollContainer.new(); scroll.custom_minimum_size=Vector2(1000,375);box.add_child(scroll)
+	detail_scroll.add_child(detail)
+	var scroll := ScrollContainer.new(); scroll.custom_minimum_size=Vector2(1000,350);box.add_child(scroll)
 	var columns := HBoxContainer.new();columns.add_theme_constant_override("separation",10);scroll.add_child(columns)
 	var trees: Array=[]
 	for id in main.state.skills.catalog:
@@ -157,7 +163,13 @@ func skills_menu() -> void:
 			entry.add_theme_font_size_override("font_size",12)
 			if rank>0:entry.add_theme_color_override("font_color",Color("ebc27b"))
 			if not skill.icon_path.is_empty():
-				entry.icon=load(skill.icon_path);entry.expand_icon=true
+				entry.icon=load(skill.icon_path)
+			else:
+				var effect := skill.effects[0] if not skill.effects.is_empty() else {}
+				var color:Color=preload("res://systems/skills/skill_presentation.gd").profile(main.state.class_id,id,effect).color
+				entry.icon=Icons.icon(id,"skill",str(effect.get("type","passive")),color)
+			entry.expand_icon=true
+			entry.add_theme_constant_override("icon_max_width",36)
 			var pre: Array[String]=[]
 			for requirement in skill.prerequisites:
 				if main.state.skills.catalog.has(requirement):

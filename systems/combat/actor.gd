@@ -348,7 +348,7 @@ func take_damage(amount: float, direction: Vector2, element: String = "physical"
 			amount = maxf(0, amount - absorbed)
 	# Small continuous environmental damage changes HP but must not retrigger
 	# hit audio, animation and knockback four times a second.
-	var reactive_hit: bool = amount >= 0.5
+	var reactive_hit: bool = amount >= 0.5 and element != "true"
 	if reactive_hit and world.audio != null: world.audio.cue("hit")
 	if reactive_hit:
 		hurt_flash = 0.15
@@ -365,7 +365,7 @@ func take_damage(amount: float, direction: Vector2, element: String = "physical"
 		state.changed.emit()
 	else:
 		hp = maxf(0, hp - amount)
-	struck.emit(amount, global_position)
+	if element != "true": struck.emit(amount, global_position)
 	if hp <= 0:
 		dead = true
 		play_animation("death", 1.0)

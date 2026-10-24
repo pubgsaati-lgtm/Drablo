@@ -68,6 +68,19 @@ static func icon(id:String,kind:String,visual:String,tint:Color) -> Texture2D:
 		_stroke(img,Vector2i(44,28),Vector2i(28,48),2,tint)
 		_stroke(img,Vector2i(28,48),Vector2i(12,28),2,tint)
 		_stroke(img,Vector2i(12,28),Vector2i(28,8),2,light)
+	elif kind=="skill":
+		var seed_value:=absi(id.hash())
+		_disc(img,Vector2i(28,28),17,Color(tint,0.24))
+		_disc(img,Vector2i(28,28),10,Color(tint,0.55))
+		_disc(img,Vector2i(28,28),5,light)
+		var blades:=4+int(seed_value%5)
+		for i in range(blades):
+			var angle:=TAU*float(i)/blades + float(seed_value%29)*0.04
+			var direction:=Vector2.from_angle(angle)
+			var inner:=Vector2i(28,28)+Vector2i(roundi(direction.x*10),roundi(direction.y*10))
+			var outer:=Vector2i(28,28)+Vector2i(roundi(direction.x*22),roundi(direction.y*22))
+			_stroke(img,inner,outer,2,tint)
+			_disc(img,outer,2,light)
 	elif "wood" in subject or "odun" in subject:
 		for i in range(3):
 			_stroke(img,Vector2i(13,21+i*7),Vector2i(42,30+i*5),5,shadow)
