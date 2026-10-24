@@ -7,10 +7,10 @@ var health: ProgressBar
 var health_label: Label
 func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size=Vector2(370,90)
+	custom_minimum_size=Vector2(350,84)
 	var box=VBoxContainer.new(); box.mouse_filter=Control.MOUSE_FILTER_IGNORE; add_child(box)
 	name_label=Label.new(); name_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; name_label.add_theme_font_size_override("font_size",18); box.add_child(name_label)
-	health=ProgressBar.new(); health.custom_minimum_size.y=13; health.show_percentage=false; health.mouse_filter=Control.MOUSE_FILTER_IGNORE; box.add_child(health)
+	health=ProgressBar.new(); health.custom_minimum_size.y=11; health.show_percentage=false; health.mouse_filter=Control.MOUSE_FILTER_IGNORE; box.add_child(health)
 	health_label=Label.new(); health_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(health_label)
 	detail_label=Label.new(); detail_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; detail_label.add_theme_font_size_override("font_size",12); detail_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; box.add_child(detail_label)
 	for child in box.get_children(): child.mouse_filter=Control.MOUSE_FILTER_IGNORE

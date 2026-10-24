@@ -16,3 +16,11 @@ func _draw() -> void:
 		var width := sqrt(maxf(0, radius * radius - y * y))
 		draw_line(center + Vector2(-width, y), center + Vector2(width, y), tint.lightened((radius - y) / radius * 0.08), 1)
 	draw_arc(center + Vector2(-5, -5), radius * 0.7, PI, PI * 1.5, 20, Color(1, 1, 1, 0.13), 3)
+	# Ornate gothic metalwork and rim bolts retain a readable liquid surface.
+	draw_arc(center,radius+8,0,TAU,88,Color("#17110f"),6,true)
+	draw_arc(center,radius+8,0,TAU,88,Color("#a8804e"),2,true)
+	for i in range(12):
+		var p:=center+Vector2.from_angle(i*TAU/12.0)*(radius+8)
+		draw_circle(p,2.6,Color("#221914"))
+		draw_circle(p,1.35,Color("#d3a86b"))
+	draw_circle(center+Vector2(-radius*.27,-radius*.37),radius*.14,Color(1,1,1,0.07))
