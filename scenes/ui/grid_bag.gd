@@ -6,6 +6,7 @@ signal changed
 const CELL := 60
 const INSET := 10
 const ItemText = preload("res://scenes/ui/item_text.gd")
+const IconFactory = preload("res://scenes/ui/icon_factory.gd")
 var inventory: RefCounted
 var item_resources: Dictionary = {}
 var selected_id := ""
@@ -69,16 +70,14 @@ func refresh() -> void:
 		if item.location != "bag": continue
 		var button = ItemButton.new()
 		button.bag = self
-		var icon: Variant = _value(item.definition_id, "icon", null)
-		if icon is Texture2D:
-			button.icon = icon
-			button.expand_icon = true
-			button.add_theme_constant_override("icon_max_width", 32)
+		var title: String = str(_value(item.definition_id,"title",item.definition_id))
+		var rarity: int = ItemText.rarity(item,int(_value(item.definition_id,"rarity",0)))
+		var tint: Color = ItemText.COLORS[rarity]
+		var icon: Variant = _value(item.definition_id,"icon",null)
+		if not icon is Texture2D:
+			icon = IconFactory.icon(item.definition_id,str(_value(item.definition_id,"kind","material")),str(_value(item.definition_id,"visual_type","")),tint)
 		button.name = "Item_" + id
-		var title: String = str(_value(item.definition_id, "title", item.definition_id))
-		var tint: Color = _value(item.definition_id, "tint", Color("b4aba0"))
-		if item.has("rarity"): tint = ItemText.COLORS[ItemText.rarity(item)]
-		button.text = ("" if icon is Texture2D else "◆\n") + title + ("\n×%d" % item.quantity if item.quantity > 1 else "") + ("\n🔒" if item.locked else "")
+		button.text = ""
 		# Native item tooltips were covering inventory/actions. The separate
 		# description pane in inventory_menu now owns the full information.
 		button.tooltip_text = ""
@@ -91,6 +90,34 @@ func refresh() -> void:
 		button.add_theme_stylebox_override("pressed", _style(tint, item.locked, true))
 		button.position = Vector2(INSET + item.x * CELL + 1, INSET + item.y * CELL + 1)
 		button.size = Vector2(inventory.dimensions(item) * CELL) - Vector2(4,4)
+		button.clip_contents = true
+		var picture := TextureRect.new()
+		picture.texture = icon
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.position = Vector2(3,2)
+		picture.size = Vector2(button.size.x-6,maxf(27,minf(52,button.size.y-21)))
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(picture)
+		var caption := Label.new()
+		caption.text = title
+		caption.position = Vector2(3,button.size.y-17)
+		caption.size = Vector2(button.size.x-6,14)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.add_theme_font_size_override("font_size",10)
+		caption.add_theme_color_override("font_color",tint.lightened(0.40))
+		caption.clip_text=true
+		caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		button.add_child(caption)
+		if item.quantity>1 or item.locked:
+			var flag := Label.new()
+			flag.text = ("×%d" % item.quantity if item.quantity>1 else "") + (" 🔒" if item.locked else "")
+			flag.position=Vector2(2,2)
+			flag.size=Vector2(button.size.x-5,13)
+			flag.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+			flag.add_theme_font_size_override("font_size",10)
+			flag.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			button.add_child(flag)
 		button.pressed.connect(_select.bind(id))
 		button.gui_input.connect(_item_input.bind(id))
 		add_child(button)
