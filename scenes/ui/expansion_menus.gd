@@ -11,7 +11,7 @@ func panel(title: String, width: float = 1000, height: float = 650) -> VBoxConta
 	main.get_tree().paused = true
 	main.clear_ui()
 	var box: VBoxContainer = main.centered_panel(width, height)
-	var header := main.label_in(box,title,25)
+	var header: Label = main.label_in(box,title,25)
 	header.add_theme_color_override("font_color",Color("#e1bc7b"))
 	var line := HSeparator.new()
 	line.add_theme_constant_override("separation",5)
@@ -151,7 +151,7 @@ func skills_menu() -> void:
 		column.add_theme_constant_override("separation",5)
 		columns.add_child(column)
 		var section := PanelContainer.new();column.add_child(section)
-		var heading := main.label_in(section,{"blade":"KILIÇ","guardian":"MUHAFIZ","warlord":"SAVAŞ LİDERİ","bone":"KEMİK","grave":"MEZAR","curse":"LANET","archery":"OKÇULUK","traps":"TUZAKLAR","beast":"YABAN"}.get(tree,tree.to_upper()),18)
+		var heading: Label = main.label_in(section,{"blade":"KILIÇ","guardian":"MUHAFIZ","warlord":"SAVAŞ LİDERİ","bone":"KEMİK","grave":"MEZAR","curse":"LANET","archery":"OKÇULUK","traps":"TUZAKLAR","beast":"YABAN"}.get(tree,tree.to_upper()),18)
 		heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		for id in main.state.skills.catalog:
 			var skill=main.state.skills.catalog[id]
@@ -159,7 +159,7 @@ func skills_menu() -> void:
 			var rank: int=main.state.skills.ranks.get(id,0)
 			var skill_row := HBoxContainer.new();column.add_child(skill_row)
 			var symbol: String="◆" if skill.passive else "✦"
-			var entry := main.button_in(skill_row,"%s  %s   [%d/%d]\nSv %d  •  %d puan" % [symbol,skill.title,rank,skill.max_rank,skill.required_level,skill.point_cost],func():
+			var entry: Button = main.button_in(skill_row,"%s  %s   [%d/%d]\nSv %d  •  %d puan" % [symbol,skill.title,rank,skill.max_rank,skill.required_level,skill.point_cost],func():
 				main.state.learn_skill(id)
 				skills_menu())
 			entry.custom_minimum_size=Vector2(247,49)
@@ -169,7 +169,7 @@ func skills_menu() -> void:
 			if not skill.icon_path.is_empty():
 				entry.icon=load(skill.icon_path)
 			else:
-				var effect := skill.effects[0] if not skill.effects.is_empty() else {}
+				var effect: Dictionary = skill.effects[0] if not skill.effects.is_empty() else {}
 				var color:Color=preload("res://systems/skills/skill_presentation.gd").profile(main.state.class_id,id,effect).color
 				entry.icon=Icons.icon(id,"skill",str(effect.get("type","passive")),color)
 			entry.expand_icon=true
@@ -182,7 +182,7 @@ func skills_menu() -> void:
 			entry.mouse_entered.connect(func(): detail.text=info)
 			entry.tooltip_text=""
 			if rank>0 and not skill.passive:
-				var assign:=main.button_in(skill_row,"ATA",func(): main.state.hotbar[slots.selected]=id;skills_menu())
+				var assign: Button = main.button_in(skill_row,"ATA",func(): main.state.hotbar[slots.selected]=id;skills_menu())
 				assign.custom_minimum_size=Vector2(48,49)
 	var actions := HBoxContainer.new();box.add_child(actions)
 	main.button_in(actions,"Puanları geri al",func():main.state.respec();skills_menu())
