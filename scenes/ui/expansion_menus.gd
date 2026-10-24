@@ -11,7 +11,11 @@ func panel(title: String, width: float = 1000, height: float = 650) -> VBoxConta
 	main.get_tree().paused = true
 	main.clear_ui()
 	var box: VBoxContainer = main.centered_panel(width, height)
-	main.label_in(box, title, 26)
+	var header := main.label_in(box,title,25)
+	header.add_theme_color_override("font_color",Color("#e1bc7b"))
+	var line := HSeparator.new()
+	line.add_theme_constant_override("separation",5)
+	box.add_child(line)
 	return box
 
 func inventory_menu() -> void:

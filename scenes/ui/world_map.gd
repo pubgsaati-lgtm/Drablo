@@ -110,6 +110,29 @@ func _draw():
 			var cell_rect = Rect2(world_to_screen(at),world_to_screen(end) - world_to_screen(at))
 			draw_rect(cell_rect,Color("33382e"))
 			draw_rect(cell_rect,Color("424735"),false,0.5)
+	# Explored architecture and roads provide meaningful orientation rather
+	# than a black square with a handful of colored dots.
+	if is_instance_valid(world) and world.get("map_definition")!=null:
+		var terrain:=world.map_definition.data
+		if terrain.get("theme","")!="crypt":
+			for i in range(-32,32):
+				var a:=Vector2(i*57,i*25+sin(float(i)*0.33)*8)
+				var b:=Vector2((i+1)*57,(i+1)*25+sin(float(i+1)*0.33)*8)
+				if not (is_explored(a) and is_explored(b)):continue
+				var sa:=world_to_screen(a)
+				var sb:=world_to_screen(b)
+				if not rect.has_point(sa) or not rect.has_point(sb):continue
+				draw_line(sa,sb,Color("#6d6044"),2.6 if compact else 5,true)
+		for prop in terrain.get("props",[]):
+			if prop.get("kind","") not in ["house","grave","tree"]:continue
+			var at:=Vector2(prop.position[0],prop.position[1])
+			if not is_explored(at):continue
+			var pin:=world_to_screen(at)
+			if not rect.has_point(pin):continue
+			match prop.kind:
+				"house":draw_rect(Rect2(pin-Vector2(3,3),Vector2(6,6)),Color("#bd9a68"))
+				"grave":draw_rect(Rect2(pin-Vector2(1,2),Vector2(2,4)),Color("#9e9d9a"))
+				"tree":draw_circle(pin,2,Color("#557159"))
 	for marker in current_markers():
 		if not is_explored(marker.position): continue
 		var at = world_to_screen(marker.position)

@@ -8,9 +8,26 @@ var health_label: Label
 func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size=Vector2(350,84)
+	var frame:=StyleBoxFlat.new()
+	frame.bg_color=Color(0.032,0.026,0.027,0.95)
+	frame.border_color=Color("#86634a")
+	frame.set_border_width_all(2)
+	frame.set_corner_radius_all(4)
+	add_theme_stylebox_override("panel",frame)
 	var box=VBoxContainer.new(); box.mouse_filter=Control.MOUSE_FILTER_IGNORE; add_child(box)
 	name_label=Label.new(); name_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; name_label.add_theme_font_size_override("font_size",18); box.add_child(name_label)
-	health=ProgressBar.new(); health.custom_minimum_size.y=11; health.show_percentage=false; health.mouse_filter=Control.MOUSE_FILTER_IGNORE; box.add_child(health)
+	health=ProgressBar.new(); health.custom_minimum_size.y=13; health.show_percentage=false; health.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var dark_frame:=StyleBoxFlat.new()
+	dark_frame.bg_color=Color("#100b0c")
+	dark_frame.border_color=Color("#655443")
+	dark_frame.set_border_width_all(1)
+	var blood:=StyleBoxFlat.new()
+	blood.bg_color=Color("#a42931")
+	blood.border_color=Color("#dc6551")
+	blood.set_border_width_all(1)
+	health.add_theme_stylebox_override("background",dark_frame)
+	health.add_theme_stylebox_override("fill",blood)
+	box.add_child(health)
 	health_label=Label.new(); health_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; box.add_child(health_label)
 	detail_label=Label.new(); detail_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; detail_label.add_theme_font_size_override("font_size",12); detail_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; box.add_child(detail_label)
 	for child in box.get_children(): child.mouse_filter=Control.MOUSE_FILTER_IGNORE
