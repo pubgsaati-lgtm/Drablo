@@ -15,8 +15,8 @@ func write(state: RefCounted) -> bool:
 	file.store_string(JSON.stringify(payload))
 	file.flush()
 	file.close()
-	if FileAccess.file_exists(path):
-		# Preserve the old save until the new file is completely written.
+	if valid_file(path, state):
+		# A corrupt primary must never replace a recoverable backup.
 		if DirAccess.copy_absolute(path, path + ".bak") != OK:
 			last_error = "Kayıt yedeği oluşturulamadı."
 			return false
@@ -25,6 +25,14 @@ func write(state: RefCounted) -> bool:
 		return false
 	last_error = ""
 	return true
+
+func valid_file(candidate: String, state: RefCounted) -> bool:
+	if not FileAccess.file_exists(candidate): return false
+	var file := FileAccess.open(candidate, FileAccess.READ)
+	if file == null or file.get_length() > 1000000: return false
+	var parser := JSON.new()
+	if parser.parse(file.get_as_text()) != OK: return false
+	return parser.data is Dictionary and state.valid(parser.data)
 
 func read_into(state: RefCounted) -> bool:
 	for candidate in [path, path + ".bak"]:

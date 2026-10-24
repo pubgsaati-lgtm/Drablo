@@ -50,6 +50,11 @@ func _initialize() -> void:
 	corrupt.store_string("{broken")
 	corrupt.close()
 	check(store.read_into(restored) and restored.gold == 0, "corrupt primary recovers previous backup")
+	check(store.write(restored), "recovered character can save again")
+	corrupt = FileAccess.open(store.path, FileAccess.WRITE)
+	corrupt.store_string("{broken-again")
+	corrupt.close()
+	check(store.read_into(restored) and restored.gold == 0, "saving after recovery preserves valid backup")
 	for suffix in ["", ".bak", ".tmp"]:
 		DirAccess.remove_absolute(store.path + suffix)
 	print("Core failures: ", failures)
