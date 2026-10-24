@@ -58,8 +58,12 @@ func draw_nodes():
 		var at = npc_position(npc.id)
 		world.draw_circle(at+Vector2(0,-24),8,Color("bba58c"))
 		world.draw_line(at+Vector2(0,-16),at,Color("5c8492"),12)
-		var label: String = npc.title + (" · E: hizmet / Shift+E: çal" if service_available(npc.id) else " · Dinleniyor")
-		world.draw_string(font,at+Vector2(-60,-40),label,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("b7d3c8"))
+		# Only nearby NPCs display interaction hints. Keep their labels short
+		# to avoid painting text across the HUD and out of the screen.
+		if world.player.position.distance_to(at)<235:
+			world.draw_string(font,at+Vector2(-42,-40),npc.title,HORIZONTAL_ALIGNMENT_LEFT,125,12,Color("b7d3c8"))
+			if world.player.position.distance_to(at)<110:
+				world.draw_string(font,at+Vector2(-42,-54),"E · Konuş / Shift+E · Çal" if service_available(npc.id) else "Dinleniyor",HORIZONTAL_ALIGNMENT_LEFT,175,10,Color("a8a294"))
 	for container in containers:
 		var saved: Dictionary = world.region_record().containers[container.id]
 		if not saved.revealed: continue

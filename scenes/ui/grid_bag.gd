@@ -49,8 +49,8 @@ func _value(definition_id: String, key: String, fallback: Variant) -> Variant:
 
 func _style(tint: Color, locked: bool, active: bool) -> StyleBoxFlat:
 	var style = StyleBoxFlat.new()
-	style.bg_color = tint.darkened(0.82)
-	style.border_color = Color("d9b969") if locked else (Color.WHITE if active else tint.darkened(0.15))
+	style.bg_color = tint.darkened(0.88)
+	style.border_color = Color("d9b969") if locked else (Color("f2d9a0") if active else tint.darkened(0.1))
 	style.set_border_width_all(3 if locked or active else 1)
 	style.set_corner_radius_all(3)
 	style.content_margin_left = 3
@@ -78,9 +78,10 @@ func refresh() -> void:
 		var title: String = str(_value(item.definition_id, "title", item.definition_id))
 		var tint: Color = _value(item.definition_id, "tint", Color("b4aba0"))
 		if item.has("rarity"): tint = ItemText.COLORS[ItemText.rarity(item)]
-		button.text = title + ("\n×%d" % item.quantity if item.quantity > 1 else "") + ("\n🔒" if item.locked else "")
-		button.tooltip_text = "%s\nDayanıklılık: %.0f\nSürükle: taşı · Sağ tık: kullan/kuşan" % [title, item.durability]
-		if item_resources.get(item.definition_id) is Resource: button.tooltip_text = ItemText.describe(item, item_resources[item.definition_id])
+		button.text = ("" if icon is Texture2D else "◆\n") + title + ("\n×%d" % item.quantity if item.quantity > 1 else "") + ("\n🔒" if item.locked else "")
+		# Native item tooltips were covering inventory/actions. The separate
+		# description pane in inventory_menu now owns the full information.
+		button.tooltip_text = ""
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.clip_text = true
 		button.add_theme_font_size_override("font_size", 12)

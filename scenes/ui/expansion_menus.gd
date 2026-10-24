@@ -21,15 +21,24 @@ func inventory_menu() -> void:
 	box.add_child(row)
 	var left := VBoxContainer.new()
 	row.add_child(left)
+	left.custom_minimum_size.x=618
 	var grid = GridView.new()
 	left.add_child(grid)
 	grid.setup(main.state.bag, main.state.ITEMS)
-	var detail: Label = main.label_in(left, "Bir eşya seç.", 15)
+	var detail_panel := PanelContainer.new()
+	detail_panel.custom_minimum_size=Vector2(580,90)
+	left.add_child(detail_panel)
+	var detail: Label = Label.new()
+	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	detail.clip_text=true
+	detail.custom_minimum_size=Vector2(560,76)
+	detail.text="Eşyaya tıkla: ayrıntılar burada gösterilecek."
+	detail_panel.add_child(detail)
 	grid.selected.connect(func(id):
 		selected_id = id
 		var item: Dictionary = main.state.bag.items[id]
 		var definition = main.state.ITEMS[item.definition_id]
-		detail.text = "%s · Güç %.0f · Dayanıklılık %.0f · Adet %d" % [definition.title, definition.power, item.durability, item.quantity])
+		detail.text = "%s   ·   %s\nGüç %.0f   •   Dayanıklılık %.0f   •   Adet %d\n%s" % [definition.title,["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"][clampi(int(item.get("rarity",0)),0,4)],definition.power,item.durability,item.quantity,preload("res://scenes/ui/item_text.gd").describe(item,definition).replace("\n","  •  ").substr(0,260)])
 	grid.item_activated.connect(func(id):
 		if main.state.ITEMS[main.state.bag.items[id].definition_id].use_effect == "read":
 			read_book(main.state.bag.items[id].definition_id); return
@@ -68,9 +77,12 @@ func inventory_menu() -> void:
 	own.toggled.connect(func(enabled):
 		main.state.quest_flags.loot_filter = {"minimum":minimum.selected,"own_class":enabled})
 	main.label_in(left, "Alt tuşu: filtrelenen ganimetleri de göster", 12)
+	var gear_panel := VBoxContainer.new()
+	row.add_child(gear_panel)
+	main.label_in(gear_panel,"EKİPMAN",19)
 	var equipment := GridContainer.new()
 	equipment.columns = 2
-	row.add_child(equipment)
+	gear_panel.add_child(equipment)
 	for slot in main.state.bag.equipment:
 		var id: String = main.state.bag.equipment[slot]
 		var title: String = main.state.ITEMS[main.state.bag.items[id].definition_id].title if not id.is_empty() else "—"
@@ -78,8 +90,10 @@ func inventory_menu() -> void:
 			if main.state.bag.items.has(selected_id): main.state.equip_instance(selected_id, slot)
 			else: main.state.unequip_slot(slot)
 			inventory_menu())
-		button.custom_minimum_size = Vector2(205, 50)
-		button.add_theme_font_size_override("font_size", 13)
+		button.custom_minimum_size = Vector2(197,46)
+		button.add_theme_font_size_override("font_size",12)
+		if not id.is_empty():
+			button.add_theme_color_override("font_color",main.state.ITEMS[main.state.bag.items[id].definition_id].tint.lightened(0.25))
 	main.button_in(box, "Oyuna Dön", main.resume_game)
 
 func stash_menu() -> void:
@@ -103,38 +117,60 @@ func stash_menu() -> void:
 	main.button_in(box, "Oyuna Dön", main.resume_game)
 
 func skills_menu() -> void:
-	var box := panel("YETENEKLER · Kalan puan: %d" % main.state.skill_points, 1100, 650)
-	main.label_in(box, "Öğrenilen aktif yeteneği seçtiğin 1–9 yuvasına ata. Ön koşullar ve seviye geçerlidir.", 14)
-	var slots := OptionButton.new(); box.add_child(slots)
+	var box := panel("YETENEK AĞACI · %d puan" % main.state.skill_points,1100,665)
+	main.label_in(box,"Üç uzmanlık · Yeteneğe tıkla ve geliştir · Öğrenilenleri 1–9'a ata",13)
+	var top := HBoxContainer.new(); box.add_child(top)
+	main.label_in(top,"Hızlı bar:",13)
+	var slots := OptionButton.new(); slots.custom_minimum_size.x=310; top.add_child(slots)
 	for i in range(9):
-		var id: String = main.state.hotbar[i]
-		slots.add_item("Yuva %d · %s" % [i + 1, main.state.skills.catalog[id].title if main.state.skills.catalog.has(id) else "Boş"])
-	var scroll := ScrollContainer.new(); scroll.custom_minimum_size = Vector2(1050, 430); box.add_child(scroll)
-	var columns := HBoxContainer.new(); scroll.add_child(columns)
-	var trees: Array = []
+		var hot_id: String=main.state.hotbar[i]
+		slots.add_item("%d · %s" % [i+1,main.state.skills.catalog[hot_id].title if main.state.skills.catalog.has(hot_id) else "Boş"])
+	var detail_panel := PanelContainer.new(); detail_panel.custom_minimum_size.y=78; box.add_child(detail_panel)
+	var detail := Label.new(); detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	detail.text="Bir yeteneğin üzerine gel: mana, bekleme ve ön koşullarını incele."
+	detail_panel.add_child(detail)
+	var scroll := ScrollContainer.new(); scroll.custom_minimum_size=Vector2(1000,375);box.add_child(scroll)
+	var columns := HBoxContainer.new();columns.add_theme_constant_override("separation",10);scroll.add_child(columns)
+	var trees: Array=[]
 	for id in main.state.skills.catalog:
-		var tree: String = main.state.skills.catalog[id].tree
+		var tree: String=main.state.skills.catalog[id].tree
 		if not trees.has(tree): trees.append(tree)
 	for tree in trees:
-		var column := VBoxContainer.new(); columns.add_child(column)
-		main.label_in(column, {"blade": "KILIÇ", "guardian": "MUHAFIZ", "warlord": "SAVAŞ LİDERİ", "bone": "KEMİK", "grave": "MEZAR", "curse": "LANET", "archery": "OKÇULUK", "traps": "TUZAKLAR", "beast": "YABAN"}.get(tree, tree.to_upper()), 21)
+		var column := VBoxContainer.new()
+		column.custom_minimum_size.x=313
+		column.add_theme_constant_override("separation",5)
+		columns.add_child(column)
+		var section := PanelContainer.new();column.add_child(section)
+		var heading := main.label_in(section,{"blade":"KILIÇ","guardian":"MUHAFIZ","warlord":"SAVAŞ LİDERİ","bone":"KEMİK","grave":"MEZAR","curse":"LANET","archery":"OKÇULUK","traps":"TUZAKLAR","beast":"YABAN"}.get(tree,tree.to_upper()),18)
+		heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		for id in main.state.skills.catalog:
-			var skill = main.state.skills.catalog[id]
-			if skill.tree != tree: continue
-			var rank: int = main.state.skills.ranks.get(id, 0)
-			var row := HBoxContainer.new(); column.add_child(row)
-			var button: Button = main.button_in(row, "%s [%d/%d]\nSv %d · %d puan" % [skill.title, rank, skill.max_rank, skill.required_level, skill.point_cost], func(): main.state.learn_skill(id); skills_menu())
-			button.custom_minimum_size = Vector2(245, 58); button.add_theme_font_size_override("font_size", 13)
+			var skill=main.state.skills.catalog[id]
+			if skill.tree!=tree:continue
+			var rank: int=main.state.skills.ranks.get(id,0)
+			var skill_row := HBoxContainer.new();column.add_child(skill_row)
+			var symbol: String="◆" if skill.passive else "✦"
+			var entry := main.button_in(skill_row,"%s  %s   [%d/%d]\nSv %d  •  %d puan" % [symbol,skill.title,rank,skill.max_rank,skill.required_level,skill.point_cost],func():
+				main.state.learn_skill(id)
+				skills_menu())
+			entry.custom_minimum_size=Vector2(247,49)
+			entry.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			entry.add_theme_font_size_override("font_size",12)
+			if rank>0:entry.add_theme_color_override("font_color",Color("ebc27b"))
 			if not skill.icon_path.is_empty():
-				button.icon = load(skill.icon_path); button.expand_icon = true; button.add_theme_constant_override("icon_max_width", 32)
-			var prerequisites: Array[String] = []
-			for required in skill.prerequisites: prerequisites.append(main.state.skills.catalog[required].title + " " + str(skill.prerequisites[required]))
-			button.tooltip_text = "Mana %.0f · Can %.0f · Bekleme %.1f sn\n%s\nÖn koşul: %s\nÖzel kaynak: %s\nBiçim: %s%s" % [skill.mana_cost, skill.health_cost, skill.cooldown, skill.description, ", ".join(prerequisites), str(skill.resource_cost), skill.required_form, " · Gizlilik gerekli" if skill.requires_stealth else ""]
-			if rank > 0 and not skill.passive:
-				main.button_in(row, "Ata", func(): main.state.hotbar[slots.selected] = id; skills_menu())
-	var actions := HBoxContainer.new(); box.add_child(actions)
-	main.button_in(actions, "Puanları geri al", func(): main.state.respec(); skills_menu())
-	main.button_in(actions, "Oyuna Dön", main.resume_game)
+				entry.icon=load(skill.icon_path);entry.expand_icon=true
+			var pre: Array[String]=[]
+			for requirement in skill.prerequisites:
+				if main.state.skills.catalog.has(requirement):
+					pre.append("%s (%d)" % [main.state.skills.catalog[requirement].title,int(skill.prerequisites[requirement])])
+			var info: String="%s  ·  %s\nMana %.0f · Can %.0f · Bekleme %.1f sn · Seviye %d\n%s\nÖn koşullar: %s" % [skill.title,"PASİF" if skill.passive else "AKTİF",skill.mana_cost,skill.health_cost,skill.cooldown,skill.required_level,skill.description," · ".join(pre) if not pre.is_empty() else "Yok"]
+			entry.mouse_entered.connect(func(): detail.text=info)
+			entry.tooltip_text=""
+			if rank>0 and not skill.passive:
+				var assign:=main.button_in(skill_row,"ATA",func(): main.state.hotbar[slots.selected]=id;skills_menu())
+				assign.custom_minimum_size=Vector2(48,49)
+	var actions := HBoxContainer.new();box.add_child(actions)
+	main.button_in(actions,"Puanları geri al",func():main.state.respec();skills_menu())
+	main.button_in(actions,"Oyuna Dön",main.resume_game)
 
 func camp_menu() -> void:
 	var box := panel("HAYATTA KALMA / KAMP", 680, 560)
@@ -158,13 +194,16 @@ func camp_menu() -> void:
 	main.button_in(box, "Oyuna Dön", main.resume_game)
 
 func party_menu() -> void:
-	var box := panel("EKİP · %d / 3" % main.state.party.members.size(), 820, 680)
+	var box := panel("EKİP · %d / 3" % main.state.party.members.size(), 960, 690)
 	main.label_in(box, "Emir: " + {"follow": "Takip", "wait": "Bekle", "defend": "Koru", "attack": "Saldır", "retreat": "Geri çekil", "passive": "Pasif", "search": "Araştır"}[main.state.party.order])
 	var orders := GridContainer.new(); orders.columns = 4; box.add_child(orders)
 	for pair in [["follow", "Takip"], ["wait", "Bekle"], ["defend", "Koru"], ["attack", "Saldır"], ["retreat", "Geri çekil"], ["passive", "Pasif"], ["search", "Araştır"]]:
 		main.button_in(orders, pair[1], func(): main.state.party.command(pair[0]); party_menu())
 	for member in main.state.party.members:
-		main.label_in(box, "%s · %s · Sv %d · HP %.0f/%.0f" % [member.id, member.kind, member.level, member.hp, member.max_hp])
+		var kind_name: String={"skeleton":"İskelet Savaşçı","skeleton_mage":"İskelet Büyücü","skeleton_beast":"Kemik Yaratık","dead_warrior":"Diriltilmiş Savaşçı","zombie":"Zombi","spirit":"Ruh","wolf":"Kurt","bear":"Ayı","boar":"Yaban Domuzu","raven":"Kuzgun","guard":"Muhafız","priest":"Şifacı"}.get(member.kind,member.kind.capitalize())
+		var member_title := "%s · Sv %d · HP %.0f/%.0f" % [kind_name,member.level,member.hp,member.max_hp]
+		var member_panel := PanelContainer.new();box.add_child(member_panel)
+		main.label_in(member_panel,member_title,17)
 		main.label_in(box, "Sadakat %.0f · Bağ %.0f · Eğitim %d" % [member.get("loyalty", 100), member.get("bond", 0), member.get("training", 0)], 13)
 		var row := HBoxContainer.new(); box.add_child(row)
 		main.button_in(row, "Ekipman / Çanta", func(): companion_inventory(member.id))

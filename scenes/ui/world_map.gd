@@ -46,17 +46,25 @@ func map_rect() -> Rect2:
 	var top := 22.0 if compact else 40.0
 	var bottom := 20.0 if compact else (104.0 if travel_destinations!=null else 42.0)
 	var available = Vector2(maxf(1,size.x - 2 * padding),maxf(1,size.y - top - bottom))
-	var scale_factor = minf(available.x / world_bounds.size.x,available.y / world_bounds.size.y)
-	var extent = world_bounds.size * scale_factor
+	var bounds := displayed_bounds()
+	var scale_factor = minf(available.x / bounds.size.x,available.y / bounds.size.y)
+	var extent = bounds.size * scale_factor
 	return Rect2(Vector2(padding,top) + (available - extent) * 0.5,extent)
+
+func displayed_bounds() -> Rect2:
+	if compact and is_instance_valid(world) and is_instance_valid(world.player):
+		return Rect2(world.player.position-Vector2(540,350),Vector2(1080,700))
+	return world_bounds
 
 func world_to_screen(point: Vector2) -> Vector2:
 	var rect = map_rect()
-	return rect.position + (point - world_bounds.position) / world_bounds.size * rect.size
+	var bounds:=displayed_bounds()
+	return rect.position+(point-bounds.position)/bounds.size*rect.size
 
 func screen_to_world(point: Vector2) -> Vector2:
-	var rect = map_rect()
-	return world_bounds.position + (point - rect.position) / rect.size * world_bounds.size
+	var rect=map_rect()
+	var bounds:=displayed_bounds()
+	return bounds.position+(point-rect.position)/rect.size*bounds.size
 
 func _cell(point: Vector2) -> Vector2i:
 	return Vector2i(floori((point.x - world_bounds.position.x) / FOG_CELL),floori((point.y - world_bounds.position.y) / FOG_CELL))
@@ -68,7 +76,10 @@ func update_exploration(player_position: Vector2) -> void:
 	if not is_instance_valid(world) or world.state == null or not player_position.is_finite() or not world_bounds.has_point(player_position): return
 	if not world.state.quest_flags.get("map_cells") is Dictionary:
 		world.state.quest_flags.map_cells = {}
-	world.state.quest_flags.map_cells[_key(_cell(player_position))] = true
+	var origin_cell:=_cell(player_position)
+	for dx in range(-2,3):
+		for dy in range(-2,3):
+			world.state.quest_flags.map_cells[_key(origin_cell+Vector2i(dx,dy))] = true
 	queue_redraw()
 
 func is_explored(point: Vector2) -> bool:
@@ -88,10 +99,12 @@ func _draw():
 	draw_string(font,Vector2(10,17 if compact else 25),region_title(),HORIZONTAL_ALIGNMENT_LEFT,-1,11 if compact else 18,Color("d0b477"))
 	var rect = map_rect()
 	draw_rect(rect,Color("090b10"))
-	var count = Vector2i(ceili(world_bounds.size.x / FOG_CELL),ceili(world_bounds.size.y / FOG_CELL))
-	for y in range(count.y):
-		for x in range(count.x):
-			var at = world_bounds.position + Vector2(x,y) * FOG_CELL
+	var bounds:=displayed_bounds()
+	var first:=_cell(bounds.position)
+	var last:=_cell(bounds.end)
+	for y in range(maxi(0,first.y),mini(ceili(world_bounds.size.y / FOG_CELL),last.y+2)):
+		for x in range(maxi(0,first.x),mini(ceili(world_bounds.size.x / FOG_CELL),last.x+2)):
+			var at=world_bounds.position+Vector2(x,y)*FOG_CELL
 			if not is_explored(at + Vector2.ONE): continue
 			var end = (at + Vector2.ONE * FOG_CELL).min(world_bounds.end)
 			var cell_rect = Rect2(world_to_screen(at),world_to_screen(end) - world_to_screen(at))

@@ -47,23 +47,29 @@ func _ready() -> void:
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(ui)
 	var theme := Theme.new()
-	theme.default_font_size = 17
+	theme.default_font_size = 15
 	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color(0.045, 0.052, 0.058, 0.97)
-	panel.border_color = Color(0.38, 0.29, 0.17)
+	panel.bg_color = Color(0.024, 0.025, 0.027, 0.98)
+	panel.border_color = Color(0.59, 0.43, 0.24)
 	panel.set_border_width_all(2)
+	panel.set_corner_radius_all(5)
 	panel.set_content_margin_all(14)
 	theme.set_stylebox("panel", "PanelContainer", panel)
 	var normal := panel.duplicate()
-	normal.bg_color = Color(0.1, 0.11, 0.12)
-	normal.set_content_margin_all(9)
+	normal.bg_color = Color(0.095, 0.085, 0.072, 0.98)
+	normal.border_color = Color(0.35,0.28,0.20)
+	normal.set_corner_radius_all(4)
+	normal.set_content_margin_all(8)
 	theme.set_stylebox("normal", "Button", normal)
 	var hover := normal.duplicate()
-	hover.bg_color = Color(0.2, 0.17, 0.12)
-	hover.border_color = Color(0.75, 0.55, 0.27)
+	hover.bg_color = Color(0.23, 0.17, 0.10)
+	hover.border_color = Color(0.85, 0.63, 0.34)
 	theme.set_stylebox("hover", "Button", hover)
 	theme.set_stylebox("pressed", "Button", hover)
 	theme.set_color("font_color", "Label", Color(0.85, 0.82, 0.73))
+	theme.set_color("font_color","Button",Color(0.92,0.87,0.76))
+	theme.set_color("font_hover_color","Button",Color(1.0,0.88,0.61))
+	theme.set_color("font_color","OptionButton",Color(0.92,0.87,0.76))
 	ui.theme = theme
 	show_menu()
 
@@ -247,12 +253,13 @@ func build_hud() -> void:
 	stats_label = label_in(top_box, "")
 	label_in(top_box, "O: Düşman bilgisi · F4: Görev günlüğü", 14)
 	survival_label = label_in(top_box, "", 13)
-	var help := label_in(ui, "WASD Hareket · E Etkileşim · TAB Çanta · U Karakter\nK Yetenek · B Kamp · P Ekip · M Harita · F4 Görev · F3 HUD\nSol tık / Boşluk Saldırı · Q Geniş darbe · 1–9 Yetenek", 13)
+	var help := label_in(ui, "WASD hareket  •  E etkileşim  •  K yetenek  •  TAB çanta\nP ekip  •  M harita  •  F3 HUD  •  1–9 büyü", 12)
+	help.modulate.a = 0.68
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	help.offset_left = -590
-	help.offset_right = -22
-	help.offset_top = 24
-	help.offset_bottom = 76
+	help.offset_left = -520
+	help.offset_right = -20
+	help.offset_top = 18
+	help.offset_bottom = 58
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	target_panel = load("res://scenes/ui/target_panel.gd").new()
 	ui.add_child(target_panel)
@@ -280,15 +287,18 @@ func build_hud() -> void:
 	label_in(middle, state.class_id.to_upper() + " / SON NÖBET", 16)
 	var actions := HBoxContainer.new()
 	middle.add_child(actions)
-	button_in(actions, "[Q] Geniş darbe", func(): world.player.attack(true))
-	button_in(actions, "[TAB] Çanta", inventory_menu)
-	button_in(actions, "[F5] Kayıt", save_game)
+	var action_q := button_in(actions, "Q · Güçlü saldırı", func(): world.player.attack(true))
+	var action_bag := button_in(actions, "TAB · Çanta", inventory_menu)
+	var action_save := button_in(actions, "F5 · Kaydet", save_game)
+	for action_button in [action_q,action_bag,action_save]:
+		action_button.add_theme_font_size_override("font_size",11)
+		action_button.custom_minimum_size.y=23
 	hotbar_row = HBoxContainer.new()
 	middle.add_child(hotbar_row)
 	for i in range(9):
 		var slot: Button = button_in(hotbar_row, str(i + 1), cast_slot.bind(i))
-		slot.custom_minimum_size = Vector2(43, 28)
-		slot.add_theme_font_size_override("font_size", 12)
+		slot.custom_minimum_size = Vector2(47, 38)
+		slot.add_theme_font_size_override("font_size", 13)
 	xp_bar = ProgressBar.new()
 	xp_bar.custom_minimum_size.y = 10
 	xp_bar.show_percentage = false
