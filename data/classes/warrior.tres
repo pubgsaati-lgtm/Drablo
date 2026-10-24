@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/character/class_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "warrior"
+title = "Savaşçı"
+description = "Külkapı'nın son nöbetçisi. Çelik ve iradeyle karanlığı yarar."
+base_hp = 100.0
+base_mana = 60.0
+starting_weapon = "rust_sword"
