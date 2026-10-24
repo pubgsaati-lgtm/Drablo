@@ -3,12 +3,13 @@ $ErrorActionPreference = 'Stop'
 $project = Split-Path $PSScriptRoot -Parent
 $testRoot = Join-Path $project '.test-output'
 New-Item -ItemType Directory -Force $testRoot | Out-Null
-# Child processes inherit an isolated user-data location; player saves are untouched.
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $testRoot 'appdata'
     New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
-    foreach ($suite in @('core', 'inventory', 'grid_ui', 'rpg', 'skill_runtime', 'class_runtime', 'combat_delivery', 'combat_rules', 'skill_persistence', 'projectile', 'necro_catalog', 'hunter_catalog', 'enemy_data', 'world_data', 'survival', 'weather_visual', 'party', 'save_v2', 'quests', 'toolkit', 'toolkit_map', 'map', 'settings', 'audio', 'gameplay', 'world_systems', 'loot_instances', 'loot_generator', 'unequip', 'regressions', 'ui', 'expansion_ui')) {
+    $suites = Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'test_*.gd' | Sort-Object Name
+    foreach ($testFile in $suites) {
+        $suite = $testFile.BaseName.Substring(5)
         $arguments = @('--path', '.', '--script', "tests/test_$suite.gd")
         if (-not $Render -or $suite -notin @('ui', 'expansion_ui')) { $arguments = @('--headless') + $arguments }
         $stdout = Join-Path $testRoot "$suite.log"

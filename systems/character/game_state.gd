@@ -1,6 +1,7 @@
 extends RefCounted
 
 signal changed
+const Classes = preload("res://systems/character/class_registry.gd")
 const Grid = preload("res://systems/inventory/grid_inventory.gd")
 const Stats = preload("res://systems/attributes/stat_calculator.gd")
 const Skills = preload("res://systems/skills/skill_book.gd")
@@ -19,6 +20,9 @@ var temporary_modifiers: Array = []
 var attributes: Dictionary = {}
 var character_name := "Gezgin"
 var class_id := "warrior"
+var hardcore: bool = false
+var fallen: bool = false
+var appearance: Dictionary = {"skin":0,"hair":0,"cloak":0,"hair_style":0}
 var level := 1
 var xp := 0
 var stat_points := 0
@@ -61,20 +65,29 @@ func _init() -> void:
 func new_character(value: String, chosen_class: String = "warrior") -> void:
 	character_name = value.strip_edges().left(24)
 	if character_name.is_empty(): character_name = "Gezgin"
-	class_id = chosen_class if chosen_class in ["warrior", "necromancer", "hunter"] else "warrior"
+	class_id = chosen_class if Classes.has_class(chosen_class) else "warrior"
 	level = 1; xp = 0; stat_points = 0; skill_points = 1
-	for key in Stats.ATTRIBUTES: attributes[key] = 10
+	hardcore = false; fallen = false; appearance = {"skin":0,"hair":0,"cloak":0,"hair_style":0}
+	var class_definition: Dictionary = Classes.get_definition(class_id)
+	for key in Stats.ATTRIBUTES: attributes[key] = int(class_definition.starting_attributes[key])
 	bag = Grid.new(definitions); stash = Grid.new(definitions, 10, 8)
-	var sword: String = bag.add_item({"warrior": "rust_sword", "necromancer": "bone_staff", "hunter": "hunting_bow"}[class_id])
+	var sword: String = bag.add_item(Classes.get_definition(class_id).weapon)
 	bag.equip(sword, "main_hand")
+	for starter in class_definition.starter_items:
+		var instance: String = bag.add_item(starter.id,int(starter.get('quantity',1)))
+		if starter.has('slot'): bag.equip(instance,starter.slot)
 	skills = Skills.new(class_id); survival = Survival.new(); weather = Weather.new(); party = Party.new()
 	temporary_modifiers = []
 	hp = max_hp(); mana = max_mana(); stamina = stats().max_stamina; gold = 0
 	location = Vector2.ZERO; defeated = []; ground_loot = []; quest_flags = {}
 	camp = {"x": 0.0, "y": 0.0, "fuel": 0.0}
-	hotbar = ["cleave", "guard", "war_cry", "", "", "", "", "", ""]
-	if class_id == "necromancer": hotbar = ["bone_shard", "raise_servant", "frailty", "", "", "", "", "", ""]
-	if class_id == "hunter": hotbar = ["aimed_shot", "snare_trap", "pack_command", "", "", "", "", "", ""]
+	hotbar = ["", "", "", "", "", "", "", "", ""]
+	var tree_slots := {}
+	for id in skills.catalog:
+		var skill = skills.catalog[id]
+		if not skill.passive and not tree_slots.has(skill.tree) and tree_slots.size() < 9:
+			hotbar[tree_slots.size()] = id
+			tree_slots[skill.tree] = true
 	changed.emit()
 
 func bag_ids() -> Array:
@@ -85,10 +98,11 @@ func bag_ids() -> Array:
 	return ids
 
 func stats() -> Dictionary:
-	var modifiers: Array = skills.passive_modifiers() + temporary_modifiers
+	var modifiers: Array = skills.passive_modifiers() + temporary_modifiers + survival.modifiers()
+	modifiers.append(Classes.get_definition(class_id).get('passive_modifiers',{}))
 	for slot in bag.equipment:
 		var id: String = bag.equipment[slot]
-		if not id.is_empty():
+		if not id.is_empty() and bag.items[id].durability > 0:
 			modifiers.append(ITEMS[bag.items[id].definition_id].modifiers)
 			for affix in bag.items[id].affixes:
 				if not affix is Dictionary: continue
@@ -102,12 +116,16 @@ func stats() -> Dictionary:
 							values[stat] = float(value)
 					safe_modifier[mode] = values
 				modifiers.append(safe_modifier)
-	return Stats.calculate(attributes, level, modifiers, ITEMS[equipment].power)
+	return Stats.calculate(attributes, level, modifiers, weapon_power())
 func derived_stats() -> Dictionary: return stats()
 func max_hp() -> float: return stats().max_hp
 func max_mana() -> float: return stats().max_mana
 func damage() -> float:
-	return (stats().magical_damage + ITEMS[equipment].power if class_id == "necromancer" else stats().physical_damage) * survival.effects().attack_multiplier
+	return (stats().magical_damage + weapon_power() if Classes.get_definition(class_id).caster else stats().physical_damage) * survival.effects().attack_multiplier
+func weapon_power() -> float:
+	var id: String = bag.equipment.main_hand
+	if not id.is_empty() and bag.items[id].durability <= 0: return 0.0
+	return ITEMS[equipment].power
 func xp_needed() -> int: return level * 100
 
 func add_xp(amount: int) -> void:
@@ -143,10 +161,19 @@ func equip(index: int) -> bool:
 	var ids := bag_ids()
 	if index < 0 or index >= ids.size(): return false
 	return equip_instance(ids[index])
-func equip_instance(id: String) -> bool:
+func equip_instance(id: String, target_slot: String = "") -> bool:
 	if not bag.items.has(id): return false
+	var definition = ITEMS[bag.items[id].definition_id]
+	var required_level = definition.get("required_level")
+	if required_level != null and level < int(required_level): return false
+	var requirements = definition.get("required_attributes")
+	if requirements is Dictionary:
+		for attribute in requirements:
+			if not attributes.has(attribute) or attributes[attribute] < requirements[attribute]: return false
 	var slots: Array = definitions[bag.items[id].definition_id].slots
-	if slots.is_empty() or not bag.equip(id, slots[0]): return false
+	if slots.is_empty(): return false
+	var destination: String = slots[0] if target_slot.is_empty() else target_slot
+	if not destination in slots or not bag.equip(id, destination): return false
 	hp = minf(hp, max_hp()); mana = minf(mana, max_mana()); stamina = minf(stamina, stats().max_stamina)
 	changed.emit()
 	return true
@@ -170,6 +197,15 @@ func consume_instance(id: String) -> bool:
 			hp = minf(max_hp(), hp + item.power)
 		"food": survival.eat(item.power)
 		"water": survival.drink(item.power)
+		"dirty_water": survival.drink(item.power, false)
+		"warm_food":
+			survival.eat(item.power)
+			survival.body_temperature = minf(38, survival.body_temperature + 0.5)
+		"tea":
+			survival.drink(item.power)
+			survival.body_temperature = minf(38, survival.body_temperature + 0.3)
+			survival.disease = maxf(0, survival.disease - 5)
+			survival.treat("tea")
 		"bandage", "medicine": survival.treat(item.use_effect)
 		_: return false
 	bag.items[id].quantity -= 1
@@ -192,7 +228,7 @@ func remove_material(definition: String, quantity: int = 1) -> bool:
 	return true
 
 func to_dict() -> Dictionary:
-	return {"version": 2, "class_id": class_id, "name": character_name, "level": level,
+	return {"version": 2, "hardcore": hardcore, "fallen": fallen, "appearance": appearance.duplicate(), "class_id": class_id, "name": character_name, "level": level,
 		"xp": xp, "stat_points": stat_points, "skill_points": skill_points, "strength": strength,
 		"attributes": attributes.duplicate(), "skills": skills.to_dict(), "hotbar": hotbar.duplicate(),
 		"hp": hp, "mana": mana, "stamina": stamina, "gold": gold,
@@ -203,7 +239,7 @@ func to_dict() -> Dictionary:
 func restore(data: Dictionary) -> bool:
 	var staged = get_script().new()
 	if not staged.apply_snapshot(data): return false
-	for key in ["character_name", "class_id", "level", "xp", "stat_points", "skill_points", "attributes", "skills", "hotbar", "hp", "mana", "stamina", "gold", "bag", "stash", "location", "defeated", "ground_loot", "survival", "weather", "party", "camp", "quest_flags"]:
+	for key in ["character_name", "class_id", "hardcore", "fallen", "appearance", "level", "xp", "stat_points", "skill_points", "attributes", "skills", "hotbar", "hp", "mana", "stamina", "gold", "bag", "stash", "location", "defeated", "ground_loot", "survival", "weather", "party", "camp", "quest_flags"]:
 		set(key, staged.get(key))
 	temporary_modifiers.clear()
 	changed.emit()
@@ -214,7 +250,7 @@ static func number(value: Variant, low: float, high: float) -> bool:
 	return (value is float or value is int) and is_finite(float(value)) and value >= low and value <= high
 func apply_snapshot(data: Dictionary) -> bool:
 	if not data.has_all(["version", "class_id", "name", "level", "xp", "stat_points", "strength", "hp", "mana", "gold", "inventory", "equipment", "position", "defeated", "ground_loot"]): return false
-	if not number(data.version, 1, 2) or (data.version != 1 and data.version != 2) or not data.class_id in ["warrior", "necromancer", "hunter"] or not data.name is String or data.name.is_empty() or data.name.length() > 24: return false
+	if not number(data.version, 1, 2) or (data.version != 1 and data.version != 2) or not data.class_id is String or not Classes.has_class(data.class_id) or not data.name is String or data.name.is_empty() or data.name.length() > 24: return false
 	for key in ["level", "xp", "stat_points", "strength", "gold"]:
 		if not number(data[key], 0, 10000000) or data[key] != floor(float(data[key])): return false
 	if not number(data.level, 1, 100) or not number(data.hp, 0, 100000) or not number(data.mana, 0, 100000): return false
@@ -228,7 +264,12 @@ func apply_snapshot(data: Dictionary) -> bool:
 	for loot in data.ground_loot:
 		if not loot is Dictionary or not loot.has_all(["item", "x", "y"]) or not loot.item is String or not ITEMS.has(loot.item): return false
 		if not number(loot.x, -1800, 1800) or not number(loot.y, -1800, 1800): return false
+	if not data.get("hardcore", false) is bool or not data.get("fallen", false) is bool or not valid_appearance(data.get("appearance", {"skin":0,"hair":0,"cloak":0,"hair_style":0})): return false
+	if data.get("fallen", false) and not data.get("hardcore", false): return false
 	new_character(data.name, data.class_id)
+	hardcore = data.get("hardcore", false); fallen = data.get("fallen", false)
+	appearance = data.get("appearance", {"skin":0,"hair":0,"cloak":0,"hair_style":0}).duplicate()
+	for key in appearance: appearance[key] = int(appearance[key])
 	level = int(data.level); xp = int(data.xp); stat_points = int(data.stat_points); strength = int(data.strength)
 	hp = float(data.hp); mana = float(data.mana); gold = int(data.gold)
 	location = Vector2(data.position[0], data.position[1]); defeated = data.defeated.duplicate(); ground_loot = data.ground_loot.duplicate(true)
@@ -252,6 +293,7 @@ func apply_snapshot(data: Dictionary) -> bool:
 			if not data[key] is Dictionary: return false
 		if not valid_quest_flags(data.quest_flags): return false
 		if not bag.restore(data.bag) or not stash.restore(data.stash): return false
+		if not preload("res://systems/world/region_state_validator.gd").validate_owned(data.quest_flags, bag.items.keys(), stash.items.keys()): return false
 		for id in stash.items:
 			if bag.items.has(id): return false
 		if not skills.restore(data.skills, level, level) or skills.spent_points() + int(data.skill_points) != level: return false
@@ -261,18 +303,49 @@ func apply_snapshot(data: Dictionary) -> bool:
 		skill_points = int(data.skill_points); stamina = float(data.stamina)
 		hotbar = data.hotbar.duplicate(); camp = data.camp.duplicate(); quest_flags = data.quest_flags.duplicate(true)
 	var ground_ids := {}
+	var party_ids: Array = preload('res://systems/party/party_equipment.gd').owned_ids(party.members)
+	for id in party_ids:
+		if bag.items.has(id) or stash.items.has(id): return false
+	if not preload('res://systems/world/region_state_validator.gd').validate_owned(quest_flags,bag.items.keys()+party_ids,stash.items.keys()): return false
+	# Top-level ground is a mirror of the active region only. An inactive cache
+	# must never contribute a second live owner for the same instance UUID.
+	var cached_ground: Dictionary = {}
+	var active_map_path: String = quest_flags.get("active_region", "res://data/maps/kulkapi.json")
+	var active_map_data = JSON.parse_string(FileAccess.get_file_as_string(active_map_path))
+	var active_region_id: String = active_map_data.get("id", "") if active_map_data is Dictionary else ""
+	for region_id in quest_flags.get("world_regions", {}):
+		for cached_loot in quest_flags.world_regions[region_id].get("loot", []):
+			if cached_loot.has("instance"):
+				cached_ground[cached_loot.instance.id] = {"region":region_id,"instance":normalized_instance(cached_loot.instance)}
 	for loot in ground_loot:
 		if not loot.has("instance"): continue
 		if not loot.instance is Dictionary: return false
 		var instance := normalized_instance(loot.instance)
 		if instance.is_empty() or instance.definition_id != loot.item: return false
-		if ground_ids.has(instance.id) or bag.items.has(instance.id) or stash.items.has(instance.id): return false
+		if ground_ids.has(instance.id) or bag.items.has(instance.id) or stash.items.has(instance.id) or party_ids.has(instance.id): return false
+		if cached_ground.has(instance.id):
+			var cached: Dictionary = cached_ground[instance.id]
+			if cached.region != active_region_id or cached.instance != instance: return false
 		ground_ids[instance.id] = true
 		loot.instance = instance
+	if not preload("res://systems/loot/overflow_store.gd").validate_snapshot(self): return false
 	hp = minf(hp, max_hp()); mana = minf(mana, max_mana()); stamina = minf(stamina, stats().max_stamina)
 	return true
 
 static func valid_quest_flags(flags: Dictionary) -> bool:
+	if not preload("res://systems/loot/overflow_store.gd").validate_shape(flags): return false
+	if flags.has("corpse_decay") and not preload("res://systems/party/corpse_decay.gd").validate(flags.corpse_decay): return false
+	if flags.has("lighting") and not preload("res://systems/survival/portable_light.gd").validate(flags.lighting): return false
+	if not preload("res://systems/world/treasure_hunt.gd").validate_flags(flags): return false
+	if flags.has("combat") and not preload("res://systems/skills/effect_snapshot.gd").validate(flags.combat): return false
+	if not preload("res://systems/world/region_state_validator.gd").validate(flags): return false
+	if flags.has("loot_filter"):
+		var filter = flags.loot_filter
+		if not filter is Dictionary or filter.size() != 2 or not filter.get("own_class") is bool or not number(filter.get("minimum"),0,4) or filter.minimum != int(filter.minimum): return false
+	if flags.has("knowledge"):
+		if not flags.knowledge is Dictionary or flags.knowledge.size() > 1000: return false
+		for id in flags.knowledge:
+			if not id is String or not id.is_valid_identifier() or id.length() > 64 or not flags.knowledge[id] is bool: return false
 	if flags.has("wolf_trust") and not number(flags.wolf_trust, 0, 105): return false
 	if flags.has("corpses"):
 		if not flags.corpses is Dictionary or flags.corpses.size() > 1000: return false
@@ -314,4 +387,11 @@ func add_instance(instance: Dictionary) -> bool:
 	candidate.y = position_in_bag.y
 	bag.items[candidate.id] = candidate
 	changed.emit()
+	return true
+
+static func valid_appearance(value: Variant) -> bool:
+	if not value is Dictionary or value.size() != 4: return false
+	for key in ["skin", "hair", "cloak", "hair_style"]:
+		var maximum := 5 if key == "cloak" else (2 if key == "hair_style" else 4)
+		if not number(value.get(key), 0, maximum) or value[key] != int(value[key]): return false
 	return true

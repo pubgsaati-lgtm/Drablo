@@ -23,7 +23,7 @@ func run() -> void:
 	boss.impact()
 	var expected: float = boss.definition.damage * 100.0 / (100.0 + world.state.stats().armor)
 	check(is_equal_approx(hp - world.state.hp, expected), "boss phase one definition damage not multiplied twice")
-	boss.boss_phase = 2; hp = world.state.hp; boss.impact()
+	boss.hp = boss.max_health * 0.4; hp = world.state.hp; boss.impact()
 	check(is_equal_approx(hp - world.state.hp, expected * 4.0 / 3.0), "boss phase two scales correctly")
 	var map = world.map_definition
 	check(map.enemy_definition("res://data/enemies/../grave_guard.tres") == null, "enemy definition traversal rejected")

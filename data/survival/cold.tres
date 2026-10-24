@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/survival/condition_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "cold"
+title = "Üşütme"
+duration = 300.0
+initial_severity = 0.2
+progression_rate = 0.001
+recovery_rate = 0.004
+trigger = "cold"
+trigger_threshold = 35.0
+trigger_after = 30.0
+treatment = "warmth"
+damage_per_second = 0
+modifiers = {"percent": {"attack_speed": -0.15}}
+icon = "~"
+vfx_color = Color(0.5,0.75,0.4,1)

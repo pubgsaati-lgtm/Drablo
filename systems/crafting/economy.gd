@@ -3,11 +3,32 @@ const Grid = preload("res://systems/inventory/grid_inventory.gd")
 var state: RefCounted
 var recipes: Dictionary = {}
 var prices: Dictionary = {}
+var books: Dictionary = {}
 
 func configure(model: RefCounted, recipe_catalog: Dictionary = {}, price_catalog: Dictionary = {}) -> void:
 	state = model
 	recipes = recipe_catalog.duplicate(true)
 	prices = price_catalog.duplicate(true)
+	var definitions: Dictionary = state.get("ITEMS") if state.get("ITEMS") is Dictionary else {}
+	for id in definitions:
+		var item = definitions[id]
+		if item.price > 0: prices[id] = {"buy": item.price, "sell": maxi(1, int(item.price * 0.3)), "repair": 1}
+	var book_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/books/knowledge.json"))
+	if book_data is Dictionary: books = book_data
+	var recipe_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/crafting/recipes.json"))
+	if recipe_data is Dictionary: recipes.merge(recipe_data, false)
+	for id in ["herb", "fish", "dirty_water", "medical_book", "frost_book", "seal_book", "lockpick"]:
+		if definitions.has(id) and not prices.has(id): prices[id] = {"buy": 18 if id.ends_with("book") else 4, "sell": 5 if id.ends_with("book") else 1}
+
+func book_pages(id: String) -> Array:
+	return books.get(id, {}).get("pages", [])
+
+func read_book(id: String) -> bool:
+	if not books.has(id) or count(id) < 1: return false
+	if not state.quest_flags.has("knowledge"): state.quest_flags.knowledge = {}
+	state.quest_flags.knowledge[books[id].knowledge] = true
+	if state.has_signal("changed"): state.changed.emit()
+	return true
 
 func count(definition_id: String) -> int:
 	var total := 0
@@ -73,6 +94,7 @@ func grant(reward: Dictionary) -> bool:
 func craft(id: String) -> bool:
 	if not recipes.has(id): return false
 	var recipe: Dictionary = recipes[id]
+	if not recipe.get("knowledge", "").is_empty() and not state.quest_flags.get("knowledge", {}).get(recipe.knowledge, false): return false
 	if not recipe.get("inputs") is Dictionary or not recipe.get("outputs") is Dictionary or recipe.outputs.is_empty(): return false
 	var bag = staged_bag()
 	if bag == null: return false

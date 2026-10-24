@@ -5,8 +5,8 @@
       "id": "trader",
       "service": "trade",
       "position": [
-        -100,
-        140
+        -100.0,
+        140.0
       ],
       "title": "TÜCCAR"
     },
@@ -14,8 +14,8 @@
       "id": "stash",
       "service": "stash",
       "position": [
-        70,
-        -80
+        70.0,
+        -80.0
       ],
       "title": "KASA"
     },
@@ -23,8 +23,8 @@
       "id": "mara",
       "service": "recruit",
       "position": [
-        -210,
-        170
+        -210.0,
+        170.0
       ],
       "title": "MARA"
     },
@@ -32,8 +32,8 @@
       "id": "crypt_chest",
       "service": "treasure",
       "position": [
-        -1200,
-        830
+        -1200.0,
+        830.0
       ],
       "title": "ANTİK SANDIK"
     }
@@ -42,120 +42,120 @@
     {
       "id": "house_0",
       "position": [
-        -210,
-        -150
+        -210.0,
+        -150.0
       ],
       "kind": "house"
     },
     {
       "id": "house_1",
       "position": [
-        140,
-        -170
+        140.0,
+        -170.0
       ],
       "kind": "house"
     },
     {
       "id": "house_2",
       "position": [
-        -340,
-        40
+        -340.0,
+        40.0
       ],
       "kind": "house"
     },
     {
       "id": "grave_0_0",
       "position": [
-        420,
-        100
+        420.0,
+        100.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_0_1",
       "position": [
-        420,
-        164
+        420.0,
+        164.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_0_2",
       "position": [
-        420,
-        228
+        420.0,
+        228.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_1_0",
       "position": [
-        498,
-        100
+        498.0,
+        100.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_1_1",
       "position": [
-        498,
-        164
+        498.0,
+        164.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_1_2",
       "position": [
-        498,
-        228
+        498.0,
+        228.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_2_0",
       "position": [
-        576,
-        100
+        576.0,
+        100.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_2_1",
       "position": [
-        576,
-        164
+        576.0,
+        164.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_2_2",
       "position": [
-        576,
-        228
+        576.0,
+        228.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_3_0",
       "position": [
-        654,
-        100
+        654.0,
+        100.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_3_1",
       "position": [
-        654,
-        164
+        654.0,
+        164.0
       ],
       "kind": "grave"
     },
     {
       "id": "grave_3_2",
       "position": [
-        654,
-        228
+        654.0,
+        228.0
       ],
       "kind": "grave"
     }
@@ -165,7 +165,7 @@
     {
       "id": "grave_guard_00",
       "position": [
-        330,
+        330.0,
         130.0
       ],
       "definition": "res://data/enemies/grave_guard.tres"
@@ -173,7 +173,7 @@
     {
       "id": "grave_guard_01",
       "position": [
-        495,
+        495.0,
         130.0
       ],
       "definition": "res://data/enemies/grave_guard.tres"
@@ -181,7 +181,7 @@
     {
       "id": "grave_guard_02",
       "position": [
-        660,
+        660.0,
         130.0
       ],
       "definition": "res://data/enemies/grave_guard.tres"
@@ -189,7 +189,7 @@
     {
       "id": "grave_guard_03",
       "position": [
-        330,
+        330.0,
         285.0
       ],
       "definition": "res://data/enemies/grave_guard.tres"
@@ -197,7 +197,7 @@
     {
       "id": "grave_guard_04",
       "position": [
-        495,
+        495.0,
         285.0
       ],
       "definition": "res://data/enemies/grave_guard.tres"
@@ -205,7 +205,7 @@
     {
       "id": "grave_guard_05",
       "position": [
-        660,
+        660.0,
         285.0
       ],
       "definition": "res://data/enemies/grave_guard.tres"
@@ -213,7 +213,7 @@
     {
       "id": "grave_guard_06",
       "position": [
-        330,
+        330.0,
         440.0
       ],
       "definition": "res://data/enemies/grave_guard.tres"
@@ -221,7 +221,7 @@
     {
       "id": "grave_guard_07",
       "position": [
-        495,
+        495.0,
         440.0
       ],
       "definition": "res://data/enemies/grave_guard.tres"
@@ -229,7 +229,7 @@
     {
       "id": "grave_guard_08",
       "position": [
-        660,
+        660.0,
         440.0
       ],
       "definition": "res://data/enemies/grave_guard.tres"
@@ -237,8 +237,8 @@
     {
       "id": "crypt_warden",
       "position": [
-        -1190,
-        740
+        -1190.0,
+        740.0
       ],
       "definition": "res://data/enemies/crypt_warden.tres"
     }
@@ -247,51 +247,109 @@
   "portals": [
     {
       "source": [
-        -180,
-        -80
+        -180.0,
+        -80.0
       ],
       "id": "shelter_entry",
       "target": [
-        -1200,
-        -760
+        -1200.0,
+        -760.0
       ],
       "radius": 70
     },
     {
       "source": [
-        -1200,
-        -760
+        -1200.0,
+        -760.0
       ],
       "id": "shelter_exit",
       "target": [
-        -180,
-        -60
+        -180.0,
+        -60.0
       ],
       "radius": 70
     },
     {
       "source": [
-        900,
-        450
+        900.0,
+        450.0
       ],
       "id": "crypt_entry",
       "target": [
-        -1200,
-        500
+        -1200.0,
+        500.0
       ],
       "radius": 75
     },
     {
       "source": [
-        -1200,
-        500
+        -1200.0,
+        500.0
       ],
       "id": "crypt_exit",
       "target": [
-        930,
-        450
+        930.0,
+        450.0
       ],
       "radius": 65
+    },
+    {
+      "target_map": "res://data/maps/ashwood.json",
+      "source": [
+        -1500.0,
+        0.0
+      ],
+      "target": [
+        -1300.0,
+        0.0
+      ],
+      "id": "village_forest",
+      "radius": 90
+    },
+    {
+      "id": "kulkapi_to_cemetery",
+      "source": [
+        0,
+        -1000
+      ],
+      "target": [
+        0.0,
+        860.0
+      ],
+      "target_map": "res://data/maps/cemetery.json",
+      "radius": 70
+    }
+  ],
+  "theme": "village",
+  "npcs": [
+    {
+      "work": [
+        -450,
+        -250
+      ],
+      "work_start": 0,
+      "id": "priest_selin",
+      "awareness": 10,
+      "service": "recruit",
+      "work_end": 24,
+      "title": "Şifacı Selin",
+      "stock_gold": 8,
+      "home": [
+        -450,
+        -250
+      ],
+      "companion_kind": "priest"
+    }
+  ],
+  "containers": [],
+  "animals": [
+    {
+      "species": "wolf",
+      "id": "wolf_ash",
+      "position": [
+        -330,
+        250
+      ]
     }
   ]
 }

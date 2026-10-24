@@ -10,3 +10,4 @@ power = 2.0
 width = 1
 height = 1
 max_stack = 1
+visual_type = "fists"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/survival/condition_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "food_poisoning"
+title = "Gıda zehirlenmesi"
+duration = 900.0
+initial_severity = 0.25
+progression_rate = 0.001
+recovery_rate = 0.0015
+trigger = "dirty_water"
+trigger_threshold = 0.0
+trigger_after = 0.0
+treatment = "medicine"
+damage_per_second = 0.08
+modifiers = {"percent": {"max_stamina": -0.25}}
+icon = "X"
+vfx_color = Color(0.5,0.75,0.4,1)

@@ -35,6 +35,11 @@ func run() -> void:
 	check(overlay.particles.is_empty(), "zero intensity clears particles")
 	overlay.intensity = 1; weather.set_weather("fog"); overlay.advance(1)
 	check(overlay.fog_alpha > 0 and overlay.mouse_filter == Control.MOUSE_FILTER_IGNORE, "fog drawn without intercepting input")
+	weather.set_weather("clear")
+	var regional = preload("res://systems/world/map_weather.gd").exposure({"climate":{"preferred_weather":"blizzard","temperature_offset":-10}},Vector2.ZERO,weather)
+	overlay.local_exposure = regional
+	for i in range(30): overlay.advance(0.1)
+	check(overlay.particles.size() > 0 and overlay.particles[0].snow, "regional climate drives actual snow particles while global weather is clear")
 	await process_frame
 	overlay.queue_free()
 	quit(1 if failures else 0)

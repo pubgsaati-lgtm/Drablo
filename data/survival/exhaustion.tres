@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/survival/condition_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "exhaustion"
+title = "Bitkinlik"
+duration = 600.0
+initial_severity = 0.2
+progression_rate = 0.001
+recovery_rate = 0.006
+trigger = "fatigue"
+trigger_threshold = 80.0
+trigger_after = 60.0
+treatment = "rest"
+damage_per_second = 0
+modifiers = {"percent": {"dodge": -0.25}}
+icon = "Z"
+vfx_color = Color(0.5,0.75,0.4,1)

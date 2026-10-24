@@ -23,6 +23,9 @@ var settings = preload("res://systems/settings/settings_service.gd").new()
 var audio_director: Node
 var survival_label: Label
 var hotbar_row: HBoxContainer
+var hud_composer: Control
+var target_panel: Control
+var region_label: Label
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -62,6 +65,8 @@ func _ready() -> void:
 	show_menu()
 
 func clear_ui() -> void:
+	if is_instance_valid(hud_composer) and hud_composer.editing: settings.save_settings()
+	hud_composer = null
 	for child in ui.get_children():
 		child.queue_free()
 	modal = null
@@ -112,12 +117,12 @@ func show_menu() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label_in(box, "Külkapı · Geliştirme sürümü", 14)
 	button_in(box, "Yeni Oyun", character_menu)
-	button_in(box, "Kayıt Yükle", load_game).disabled = not FileAccess.file_exists(store.path) and not FileAccess.file_exists(store.path + ".bak")
+	button_in(box, "Karakterlerim / Kayıt Yükle", slots_menu)
 	if is_instance_valid(world):
 		button_in(box, "Oyuna Dön", resume_game)
 	button_in(box, "Jenerik", credits)
 	button_in(box, "Ayarlar", settings_menu)
-	button_in(box, "Çıkış", func(): get_tree().quit())
+	button_in(box, "Çıkış", request_quit)
 	label_in(box, "Godot 4.7.1 · Özgün prosedürel çizimler", 13)
 
 func credits() -> void:
@@ -129,11 +134,19 @@ func credits() -> void:
 
 func character_menu() -> void:
 	clear_ui()
-	var box := centered_panel(570, 420)
+	var box := centered_panel(640, 650)
+	box.add_theme_constant_override("separation", 6)
 	label_in(box, "YENİ NÖBETÇİ", 30)
 	var class_choice := OptionButton.new()
-	for title in ["Savaşçı · Çelik ve irade", "Necromancer · Ölü diriltme", "Avcı · Kurt evcilleştirme"]: class_choice.add_item(title)
+	var classes: Array = State.Classes.entries()
+	for entry in classes:
+		class_choice.add_item(entry.title)
+		if not entry.get("icon", "").is_empty(): class_choice.set_item_icon(class_choice.item_count - 1, load(entry.icon))
+	var class_description := Label.new(); class_description.text = classes[0].description
+	class_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	class_choice.item_selected.connect(func(index): class_description.text = classes[index].description)
 	box.add_child(class_choice)
+	box.add_child(class_description)
 	label_in(box, "Külkapı'nın son nöbetçisi.\nMezarlığın muhafızlarını yen, ganimeti topla.\nSol tık: sınıf saldırısı · K: yetenek öğren · 1–9: kullan", 17)
 	var name_field := LineEdit.new()
 	name_field.placeholder_text = "Karakter adı"
@@ -141,11 +154,44 @@ func character_menu() -> void:
 	name_field.text = "Gezgin"
 	box.add_child(name_field)
 	label_in(box, "Her sınıfta 3 ağaç, 24 yetenek · Necromancer: R ile dirilt · Avcı: E ile yemle", 13)
-	label_in(box, "Yeni oyun mevcut kaydı otomatik olarak silmez.", 13)
-	button_in(box, "Külkapı'ya Gir", func():
-		state.new_character(name_field.text, ["warrior", "necromancer", "hunter"][class_choice.selected])
-		for item in ["bread", "water", "wood", "raw_meat", "raw_meat", "raw_meat", "cloth", "cloth", "bandage"]: state.add_item(item)
-		start_world())
+	var slot_choice := OptionButton.new()
+	for entry in store.list_slots():
+		if not entry.occupied: slot_choice.add_item("Boş kayıt yuvası %d" % entry.slot, entry.slot)
+	box.add_child(slot_choice)
+	var hardcore_toggle := CheckButton.new(); hardcore_toggle.text = "Hardcore · Ölüm kalıcıdır"; box.add_child(hardcore_toggle)
+	var appearance_controls := {}
+	var appearance_row := HBoxContainer.new(); box.add_child(appearance_row)
+	for spec in [["skin","Ten",5],["hair","Saç",5],["cloak","Pelerin",6],["hair_style","Saç biçimi",3]]:
+		var choice := OptionButton.new()
+		for index in range(spec[2]): choice.add_item("%s %d" % [spec[1], index + 1])
+		appearance_row.add_child(choice); appearance_controls[spec[0]] = choice
+	var preview = load("res://scenes/ui/character_preview.gd").new()
+	ui.add_child(preview)
+	preview.position = Vector2(135, 350); preview.scale = Vector2(3.0,3.0)
+	var refresh_preview := func():
+		var appearance := {}
+		for key in appearance_controls: appearance[key] = appearance_controls[key].selected
+		preview.configure(classes[class_choice.selected].id, appearance)
+	for key in appearance_controls: appearance_controls[key].item_selected.connect(func(_index): refresh_preview.call())
+	class_choice.item_selected.connect(func(_index): refresh_preview.call())
+	refresh_preview.call()
+	label_in(box, "Yeni karakter yalnızca boş yuvaya kaydedilir; mevcut karakterler korunur.", 13)
+	var begin := button_in(box, "Külkapı'ya Gir", func():
+		if slot_choice.item_count == 0: return
+		var chosen_slot: int = slot_choice.get_selected_id()
+		if store.occupied(chosen_slot): return
+		var previous_path: String = store.path
+		store.select_slot(chosen_slot)
+		var candidate = State.new()
+		candidate.new_character(name_field.text, classes[class_choice.selected].id)
+		candidate.hardcore = hardcore_toggle.button_pressed
+		for key in appearance_controls: candidate.appearance[key] = appearance_controls[key].selected
+		for item in ["bread", "water", "wood", "raw_meat", "raw_meat", "raw_meat", "cloth", "cloth", "bandage"]: candidate.add_item(item)
+		if store.write(candidate):
+			state = candidate; start_world()
+		else:
+			store.path = previous_path; label_in(box, store.last_error, 13))
+	begin.disabled = slot_choice.item_count == 0
 	button_in(box, "Geri", show_menu)
 
 func start_world() -> void:
@@ -181,39 +227,40 @@ func build_hud() -> void:
 	ui.add_child(top)
 	var top_box := VBoxContainer.new()
 	top.add_child(top_box)
-	label_in(top_box, "K Ü L K A P I", 22)
+	region_label = label_in(top_box, world.map_definition.data.title, 22)
 	stats_label = label_in(top_box, "")
-	label_in(top_box, "Doğu mezarlığındaki 9 muhafızı yen.", 14)
+	label_in(top_box, "O: Düşman bilgisi · F4: Görev günlüğü", 14)
 	survival_label = label_in(top_box, "", 13)
-	var help := label_in(ui, "WASD Hareket · E Etkileşim · TAB Çanta · U Karakter\nK Yetenek · B Kamp · P Ekip · M Harita · F4 Görev\nSol tık / Boşluk Saldırı · Q Geniş darbe · 1–9 Yetenek", 13)
+	var help := label_in(ui, "WASD Hareket · E Etkileşim · TAB Çanta · U Karakter\nK Yetenek · B Kamp · P Ekip · M Harita · F4 Görev · F3 HUD\nSol tık / Boşluk Saldırı · Q Geniş darbe · 1–9 Yetenek", 13)
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	help.offset_left = -590
 	help.offset_right = -22
 	help.offset_top = 24
 	help.offset_bottom = 76
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	target_panel = load("res://scenes/ui/target_panel.gd").new()
+	ui.add_child(target_panel)
+	target_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	target_panel.offset_left=-185; target_panel.offset_right=185; target_panel.offset_top=92; target_panel.offset_bottom=190
 	var minimap = load("res://scenes/ui/world_map.gd").new()
 	minimap.world = world; minimap.compact = true
 	ui.add_child(minimap)
 	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	minimap.offset_left = -260; minimap.offset_right = -20; minimap.offset_top = 100; minimap.offset_bottom = 260
-	var bottom := PanelContainer.new()
-	bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	bottom.position = Vector2(-380, -132)
-	bottom.size = Vector2(760, 116)
-	ui.add_child(bottom)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	bottom.add_child(row)
+	hud_composer = load("res://scenes/ui/hud_composer.gd").new()
+	hud_composer.settings = settings
+	ui.add_child(hud_composer)
+	hud_composer.close_requested.connect(toggle_hud_editor)
+	hud_composer.register_widget("minimap", minimap, Vector2(240,160))
 	var hp_box := VBoxContainer.new()
-	row.add_child(hp_box)
+	ui.add_child(hp_box)
 	hp_orb = Orb.new()
 	hp_orb.custom_minimum_size = Vector2(80, 70)
 	hp_box.add_child(hp_orb)
 	hp_label = label_in(hp_box, "", 13)
 	var middle := VBoxContainer.new()
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(middle)
+	ui.add_child(middle)
 	label_in(middle, state.class_id.to_upper() + " / SON NÖBET", 16)
 	var actions := HBoxContainer.new()
 	middle.add_child(actions)
@@ -231,12 +278,15 @@ func build_hud() -> void:
 	xp_bar.show_percentage = false
 	middle.add_child(xp_bar)
 	var mana_box := VBoxContainer.new()
-	row.add_child(mana_box)
+	ui.add_child(mana_box)
 	mana_orb = Orb.new()
 	mana_orb.tint = Color(0.08, 0.25, 0.75)
 	mana_orb.custom_minimum_size = Vector2(80, 70)
 	mana_box.add_child(mana_orb)
 	mana_label = label_in(mana_box, "", 13)
+	hud_composer.register_widget("hp", hp_box, Vector2(100,100))
+	hud_composer.register_widget("mana", mana_box, Vector2(110,100))
+	hud_composer.register_widget("hotbar", middle, Vector2(480,115))
 	notice_label = label_in(ui, "", 18)
 	notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	notice_label.position = Vector2(-420, -177)
@@ -278,12 +328,17 @@ func save_game() -> void:
 	world.sync_loot()
 	notify("İlerleme kaydedildi." if store.write(state) else store.last_error)
 
-func load_game() -> void:
-	if store.read_into(state):
+func load_game(slot: int = -1) -> void:
+	var previous_path: String = store.path
+	if slot > 0 and not store.select_slot(slot): return
+	var candidate = State.new()
+	if store.read_into(candidate):
+		state = candidate
 		start_world()
 		if not store.last_error.is_empty():
 			notify(store.last_error)
 	else:
+		store.path = previous_path
 		var box := modal.get_child(0)
 		label_in(box, store.last_error, 14)
 
@@ -292,6 +347,14 @@ func death_menu() -> void:
 	clear_ui()
 	var box := centered_panel(500, 350)
 	label_in(box, "KARANLIĞA YENİLDİN", 29)
+	if state.hardcore:
+		var recorded: bool = store.mark_permanent_death(state)
+		label_in(box, "Hardcore yolculuğun sona erdi. Bu karakter diriltilemez.")
+		if not recorded:
+			label_in(box, store.last_error, 14)
+			button_in(box, "Ölüm kaydını yeniden dene", death_menu)
+		button_in(box, "Ana Menü", show_menu)
+		return
 	label_in(box, "Sunakta diril: altının %10'unu kaybet.\nMevcut kayıt otomatik değiştirilmez.")
 	button_in(box, "Sunakta Diril", func():
 		state.gold = int(state.gold * 0.9)
@@ -307,6 +370,9 @@ func notify(message: String) -> void:
 		notice_time = 5
 
 func _process(delta: float) -> void:
+	if is_instance_valid(target_panel) and is_instance_valid(world):
+		target_panel.update_target(world,world.get_global_mouse_position(),delta,settings.values.get("enemy_info",true))
+	if is_instance_valid(region_label) and is_instance_valid(world): region_label.text=world.map_definition.data.title
 	if is_instance_valid(hp_orb):
 		hp_orb.fraction = state.hp / state.max_hp()
 		mana_orb.fraction = state.mana / 60
@@ -317,19 +383,35 @@ func _process(delta: float) -> void:
 		mana_label.text = "%.0f / %.0f MANA" % [state.mana, state.max_mana()]
 		xp_bar.max_value = state.xp_needed()
 		xp_bar.value = state.xp
-		stats_label.text = "%s · Sv %d · %d/9 muhafız" % [state.character_name, state.level, state.defeated.size()]
+		stats_label.text = "%s · Sv %d · Bölgede %d düşman" % [state.character_name, state.level, world.enemies.filter(func(enemy): return not enemy.dead).size()]
 		if is_instance_valid(survival_label):
 			var climate: Dictionary = state.weather.exposure(world.indoors)
 			survival_label.text = "%s · %02d:%02d · %.0f °C\nAçlık %.0f · Su ihtiyacı %.0f · Yorgunluk %.0f\nVücut %.1f °C · Islaklık %.0f · Ekip %d/3" % [climate.label, int(state.weather.hour), int(fmod(state.weather.hour, 1) * 60), climate.temperature, state.survival.hunger, state.survival.thirst, state.survival.fatigue, state.survival.body_temperature, state.survival.wetness, state.party.members.size()]
+		if is_instance_valid(survival_label):
+			var conditions: Array = state.survival.status_labels()
+			if not conditions.is_empty():
+				var titles: Array = []
+				for index in range(mini(conditions.size(),3)): titles.append(conditions[index].title + " (" + conditions[index].stage + ")")
+				survival_label.text += "\nDurum: " + ", ".join(titles) + (" +%d" % (conditions.size()-3) if conditions.size() > 3 else "")
+			if state.skills.get("resources") is Dictionary:
+				var resources: Dictionary = state.skills.resources
+				survival_label.text += "\nÖfke %.0f · Odak %.0f · Ruh %.0f" % [resources.get("rage",0),resources.get("focus",0),resources.get("spirit",0)]
 		if is_instance_valid(hotbar_row):
 			for i in range(9):
 				var id: String = state.hotbar[i]
 				var slot: Button = hotbar_row.get_child(i)
+				var icon_path: String = state.skills.catalog[id].icon_path if state.skills.catalog.has(id) else ""
+				if slot.get_meta("skill_icon_path", "") != icon_path:
+					slot.set_meta("skill_icon_path",icon_path)
+					slot.icon = null
+					if not icon_path.is_empty():
+						slot.icon = load(icon_path) if ResourceLoader.exists(icon_path) else preload("res://systems/animation/asset_cache.gd").texture(icon_path)
+					slot.add_theme_constant_override("icon_max_width",24); slot.expand_icon=true
 				var remaining: float = state.skills.cooldowns.get(id, 0)
 				slot.text = "%.0f" % ceilf(remaining) if remaining > 0 else str(i + 1)
 				slot.tooltip_text = state.skills.catalog[id].title if state.skills.catalog.has(id) else "Boş yuva"
 				slot.disabled = not state.skills.ranks.has(id) or remaining > 0
-		audio_director.set_weather(state.weather.state, world.indoors)
+		audio_director.set_weather(world.current_exposure.get("state", state.weather.state), world.indoors)
 		notice_time -= delta
 		if notice_time <= 0:
 			notice_label.text = ""
@@ -359,6 +441,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_P: menus.party_menu()
 		KEY_F4: menus.quests_menu()
 		KEY_M: map_menu()
+		KEY_O:
+			settings.set_value("enemy_info",not settings.values.get("enemy_info",true))
+			settings.save_settings()
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
 			if not get_tree().paused: cast_slot(event.physical_keycode - KEY_1)
 
@@ -368,6 +453,7 @@ func cast_slot(index: int) -> void:
 	if not world.player.skill_runtime.cast(state.hotbar[index]): notify("Yetenek öğrenilmedi, kaynak eksik veya bekleme sürüyor.")
 
 func apply_settings() -> void:
+	if is_instance_valid(hud_composer): hud_composer.apply_layout()
 	settings.apply(get_window())
 	if is_instance_valid(world): world.overlay.intensity = settings.values.effects
 
@@ -385,6 +471,44 @@ func map_menu() -> void:
 	var map = load("res://scenes/ui/world_map.gd").new()
 	map.world = world
 	map.close_requested.connect(resume_game)
+	map.travel_requested.connect(func(destination):
+		var result=preload("res://systems/world/waypoints.gd").travel(world,destination)
+		if result.ok: resume_game(); notify(result.message)
+		elif is_instance_valid(map.travel_status): map.travel_status.text=result.message)
 	ui.add_child(map)
 	map.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	map.offset_left = -420; map.offset_top = -280; map.offset_right = 420; map.offset_bottom = 280
+
+func slots_menu() -> void:
+	get_tree().paused = true
+	clear_ui()
+	var box := centered_panel(720, 650)
+	label_in(box, "KARAKTERLERİM · 8 KAYIT YUVASI", 25)
+	for entry in store.list_slots():
+		var title := "%d · %s" % [entry.slot, entry.name]
+		if entry.occupied: title += " · Sv %s · %s" % [str(entry.level), str(entry.class_id)]
+		if entry.fallen: title += " · KALICI ÖLÜM"
+		var button := button_in(box, title, func(): load_game(entry.slot))
+		button.disabled = not entry.occupied or entry.fallen
+	button_in(box, "Yeni Karakter", character_menu).disabled = store.first_empty_slot() < 0
+	button_in(box, "Geri", show_menu)
+
+
+
+
+
+
+func toggle_hud_editor() -> void:
+	if not is_instance_valid(hud_composer): return
+	var editing: bool = not hud_composer.editing
+	hud_composer.set_editing(editing)
+	get_tree().paused = editing
+	if not editing:
+		var result: Error = settings.save_settings()
+		notify("HUD yerleşimi kaydedildi." if result == OK else "HUD yerleşimi diske kaydedilemedi.")
+
+func request_quit() -> void:
+	if is_instance_valid(audio_director): audio_director.stop_all()
+	# Allow the audio mixer to release stopped playback before engine shutdown.
+	await get_tree().create_timer(0.1, true).timeout
+	get_tree().quit()

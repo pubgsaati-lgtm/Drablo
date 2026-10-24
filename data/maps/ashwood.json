@@ -1,0 +1,346 @@
+{
+  "containers": [
+    {
+      "position": [
+        850.0,
+        -650.0
+      ],
+      "title": "Mühürlü yol sandığı",
+      "id": "ashwood_cache",
+      "lock_difficulty": 12,
+      "reward": {
+        "items": {
+          "potion": 1,
+          "cloth": 2
+        },
+        "gold": 24
+      },
+      "trap_damage": 18,
+      "locked": true
+    }
+  ],
+  "portals": [
+    {
+      "target_map": "res://data/maps/kulkapi.json",
+      "source": [
+        -1450.0,
+        0.0
+      ],
+      "target": [
+        -1350.0,
+        0.0
+      ],
+      "id": "forest_village",
+      "radius": 90
+    },
+    {
+      "target_map": "res://data/maps/mirefen.json",
+      "source": [
+        1450.0,
+        500.0
+      ],
+      "target": [
+        -1300.0,
+        0.0
+      ],
+      "id": "forest_swamp",
+      "radius": 90
+    },
+    {
+      "target_map": "res://data/maps/old_ruins.json",
+      "source": [
+        1450.0,
+        -650.0
+      ],
+      "target": [
+        -1300.0,
+        0.0
+      ],
+      "id": "forest_ruins",
+      "radius": 90
+    },
+    {
+      "id": "ashwood_to_frost_peak",
+      "source": [
+        0,
+        -1000
+      ],
+      "target": [
+        0.0,
+        860.0
+      ],
+      "target_map": "res://data/maps/frost_peak.json",
+      "radius": 70
+    }
+  ],
+  "spawns": [
+    {
+      "position": [
+        -400.0,
+        -250.0
+      ],
+      "id": "ashwood_enemy_0",
+      "definition": "res://data/enemies/forest_stalker.tres"
+    },
+    {
+      "position": [
+        -40.0,
+        -250.0
+      ],
+      "id": "ashwood_enemy_1",
+      "definition": "res://data/enemies/thorn_shaman.tres"
+    },
+    {
+      "position": [
+        320.0,
+        -250.0
+      ],
+      "id": "ashwood_enemy_2",
+      "definition": "res://data/enemies/forest_stalker.tres"
+    },
+    {
+      "position": [
+        -400.0,
+        150.0
+      ],
+      "id": "ashwood_enemy_3",
+      "definition": "res://data/enemies/thorn_shaman.tres"
+    },
+    {
+      "position": [
+        -40.0,
+        150.0
+      ],
+      "id": "ashwood_enemy_4",
+      "definition": "res://data/enemies/forest_stalker.tres"
+    },
+    {
+      "position": [
+        320.0,
+        150.0
+      ],
+      "id": "ashwood_enemy_5",
+      "definition": "res://data/enemies/thorn_shaman.tres"
+    }
+  ],
+  "props": [
+    {
+      "position": [
+        -1100.0,
+        -800.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_0"
+    },
+    {
+      "position": [
+        -700.0,
+        -800.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_1"
+    },
+    {
+      "position": [
+        -300.0,
+        -800.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_2"
+    },
+    {
+      "position": [
+        100.0,
+        -800.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_3"
+    },
+    {
+      "position": [
+        500.0,
+        -800.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_4"
+    },
+    {
+      "position": [
+        900.0,
+        -800.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_5"
+    },
+    {
+      "position": [
+        -1100.0,
+        -400.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_6"
+    },
+    {
+      "position": [
+        -700.0,
+        -400.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_7"
+    },
+    {
+      "position": [
+        -300.0,
+        -400.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_8"
+    },
+    {
+      "position": [
+        100.0,
+        -400.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_9"
+    },
+    {
+      "position": [
+        500.0,
+        -400.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_10"
+    },
+    {
+      "position": [
+        900.0,
+        -400.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_11"
+    },
+    {
+      "position": [
+        -1100.0,
+        0.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_12"
+    },
+    {
+      "position": [
+        -700.0,
+        0.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_13"
+    },
+    {
+      "position": [
+        -300.0,
+        0.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_14"
+    },
+    {
+      "position": [
+        100.0,
+        0.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_15"
+    },
+    {
+      "position": [
+        500.0,
+        0.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_16"
+    },
+    {
+      "position": [
+        900.0,
+        0.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_17"
+    },
+    {
+      "position": [
+        -1100.0,
+        400.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_18"
+    },
+    {
+      "position": [
+        -700.0,
+        400.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_19"
+    },
+    {
+      "position": [
+        -300.0,
+        400.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_20"
+    },
+    {
+      "position": [
+        100.0,
+        400.0
+      ],
+      "kind": "tree",
+      "id": "ashwood_prop_21"
+    }
+  ],
+  "id": "ashwood",
+  "npcs": [
+    {
+      "work": [
+        -1100.0,
+        150.0
+      ],
+      "work_end": 20,
+      "service": "trade",
+      "id": "ranger_eren",
+      "awareness": 14,
+      "title": "İzci Eren",
+      "home": [
+        -1050.0,
+        -650.0
+      ],
+      "work_start": 7,
+      "stock_gold": 18
+    }
+  ],
+  "version": 1,
+  "title": "Kül Ormanı",
+  "theme": "forest",
+  "landmarks": [],
+  "animals": [
+    {
+      "species": "bear",
+      "id": "bear_ashwood",
+      "position": [
+        -900,
+        550
+      ]
+    },
+    {
+      "species": "raven",
+      "id": "raven_ashwood",
+      "position": [
+        -700,
+        -550
+      ]
+    }
+  ]
+}

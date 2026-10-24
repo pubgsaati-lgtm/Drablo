@@ -1,0 +1,382 @@
+{
+  "version": 1,
+  "id": "monastery",
+  "title": "Sessiz Yemin Manastırı",
+  "theme": "ruins",
+  "biome": "monastery",
+  "region_level": 5,
+  "climate": {
+    "temperature_offset": -3,
+    "preferred_weather": "fog",
+    "indoors": false
+  },
+  "props": [
+    {
+      "id": "monastery_prop_0",
+      "kind": "house",
+      "position": [
+        -800,
+        -700
+      ]
+    },
+    {
+      "id": "monastery_prop_1",
+      "kind": "house",
+      "position": [
+        -400,
+        -700
+      ]
+    },
+    {
+      "id": "monastery_prop_2",
+      "kind": "house",
+      "position": [
+        400,
+        -700
+      ]
+    },
+    {
+      "id": "monastery_prop_3",
+      "kind": "house",
+      "position": [
+        800,
+        -700
+      ]
+    },
+    {
+      "id": "monastery_prop_4",
+      "kind": "house",
+      "position": [
+        -800,
+        700
+      ]
+    },
+    {
+      "id": "monastery_prop_5",
+      "kind": "house",
+      "position": [
+        -400,
+        700
+      ]
+    },
+    {
+      "id": "monastery_prop_6",
+      "kind": "house",
+      "position": [
+        400,
+        700
+      ]
+    },
+    {
+      "id": "monastery_prop_7",
+      "kind": "house",
+      "position": [
+        800,
+        700
+      ]
+    },
+    {
+      "id": "monastery_prop_8",
+      "kind": "house",
+      "position": [
+        -1000,
+        0
+      ]
+    },
+    {
+      "id": "monastery_prop_9",
+      "kind": "house",
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "id": "monastery_prop_10",
+      "kind": "grave",
+      "position": [
+        -450,
+        -200
+      ]
+    },
+    {
+      "id": "monastery_prop_11",
+      "kind": "grave",
+      "position": [
+        0,
+        -200
+      ]
+    },
+    {
+      "id": "monastery_prop_12",
+      "kind": "grave",
+      "position": [
+        450,
+        -200
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "monastery_enemy_0",
+      "definition": "res://data/enemies/vowbreaker.tres",
+      "position": [
+        -800,
+        -300
+      ]
+    },
+    {
+      "id": "monastery_enemy_1",
+      "definition": "res://data/enemies/grave_cantor.tres",
+      "position": [
+        -450,
+        50
+      ]
+    },
+    {
+      "id": "monastery_enemy_2",
+      "definition": "res://data/enemies/vowbreaker.tres",
+      "position": [
+        -150,
+        -300
+      ]
+    },
+    {
+      "id": "monastery_enemy_3",
+      "definition": "res://data/enemies/grave_cantor.tres",
+      "position": [
+        200,
+        250
+      ]
+    },
+    {
+      "id": "monastery_enemy_4",
+      "definition": "res://data/enemies/vowbreaker.tres",
+      "position": [
+        550,
+        -300
+      ]
+    },
+    {
+      "id": "monastery_enemy_5",
+      "definition": "res://data/enemies/grave_cantor.tres",
+      "position": [
+        800,
+        150
+      ]
+    },
+    {
+      "id": "monastery_boss",
+      "definition": "res://data/enemies/hollow_abbess.tres",
+      "position": [
+        0,
+        -300
+      ]
+    }
+  ],
+  "portals": [
+    {
+      "id": "monastery_to_cemetery",
+      "source": [
+        -1500,
+        0
+      ],
+      "target": [
+        1290.0,
+        0.0
+      ],
+      "target_map": "res://data/maps/cemetery.json",
+      "radius": 70
+    },
+    {
+      "id": "monastery_to_ruined_castle",
+      "source": [
+        1500,
+        0
+      ],
+      "target": [
+        -1290.0,
+        0.0
+      ],
+      "target_map": "res://data/maps/ruined_castle.json",
+      "radius": 70
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "monastery_refuge",
+      "title": "GÜVENLİ DURAK",
+      "service": "altar",
+      "position": [
+        -1450,
+        350
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "monastery_npc",
+      "title": "Rahibe Lale",
+      "service": "recruit",
+      "companion_kind": "priest",
+      "home": [
+        -1400,
+        -150
+      ],
+      "work": [
+        -1300,
+        100
+      ],
+      "work_start": 7,
+      "work_end": 21,
+      "stock_gold": 60,
+      "awareness": 15
+    }
+  ],
+  "containers": [
+    {
+      "id": "monastery_cache",
+      "title": "Sessiz Yemin Manastırı Sandığı",
+      "position": [
+        1150,
+        750
+      ],
+      "locked": true,
+      "lock_difficulty": 13,
+      "trap_damage": 10,
+      "hidden": false,
+      "reward": {
+        "gold": 75,
+        "items": {
+          "bandage": 2,
+          "potion": 1
+        }
+      }
+    }
+  ],
+  "animals": [],
+  "terrain": [
+    {
+      "id": "monastery_ground_0",
+      "kind": "stone",
+      "position": [
+        0,
+        0
+      ],
+      "size": [
+        1000,
+        1000
+      ],
+      "layer": -2
+    },
+    {
+      "id": "monastery_ground_1",
+      "kind": "grass",
+      "position": [
+        0,
+        0
+      ],
+      "size": [
+        400,
+        300
+      ],
+      "layer": -2
+    }
+  ],
+  "walls": [
+    {
+      "id": "monastery_wall_0",
+      "position": [
+        -650,
+        0
+      ],
+      "length": 900,
+      "thickness": 24,
+      "rotation": 90
+    },
+    {
+      "id": "monastery_wall_1",
+      "position": [
+        650,
+        0
+      ],
+      "length": 900,
+      "thickness": 24,
+      "rotation": 90
+    },
+    {
+      "id": "monastery_wall_2",
+      "position": [
+        0,
+        -500
+      ],
+      "length": 1000,
+      "thickness": 24,
+      "rotation": 0
+    },
+    {
+      "id": "monastery_wall_3",
+      "position": [
+        -375,
+        500
+      ],
+      "length": 500,
+      "thickness": 24,
+      "rotation": 0
+    },
+    {
+      "id": "monastery_wall_4",
+      "position": [
+        375,
+        500
+      ],
+      "length": 500,
+      "thickness": 24,
+      "rotation": 0
+    }
+  ],
+  "lights": [
+    {
+      "id": "monastery_light_0",
+      "position": [
+        -1000,
+        -50
+      ],
+      "color": [
+        1,
+        0.45,
+        0.15
+      ],
+      "energy": 1.2,
+      "radius": 180
+    },
+    {
+      "id": "monastery_light_1",
+      "position": [
+        0,
+        500
+      ],
+      "color": [
+        1,
+        0.45,
+        0.15
+      ],
+      "energy": 1.2,
+      "radius": 180
+    },
+    {
+      "id": "monastery_light_2",
+      "position": [
+        1000,
+        350
+      ],
+      "color": [
+        1,
+        0.45,
+        0.15
+      ],
+      "energy": 1.2,
+      "radius": 180
+    }
+  ]
+}

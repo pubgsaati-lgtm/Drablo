@@ -3,12 +3,15 @@ const Catalog = preload("res://data/skills/warrior_catalog.gd")
 var catalog: Dictionary = Catalog.build()
 var ranks: Dictionary = {}
 var cooldowns: Dictionary = {}
+var resources: Dictionary = {"rage":0.0,"focus":0.0,"spirit":0.0}
 
 func _init(class_id: String = "warrior") -> void:
 	match class_id:
 		"necromancer": catalog = preload("res://data/skills/necromancer_catalog.gd").build()
 		"hunter": catalog = preload("res://data/skills/hunter_catalog.gd").build()
-		_: catalog = Catalog.build()
+		"warrior": catalog = Catalog.build()
+		_: catalog = preload("res://data/skills/extended_catalog.gd").build(class_id)
+	load_custom(class_id)
 
 func learn(id: String, level: int, available_points: int) -> Dictionary:
 	var error := learning_error(id, level, available_points)
@@ -64,7 +67,7 @@ func respec() -> int:
 	return refund
 
 func to_dict() -> Dictionary:
-	return {"ranks":ranks.duplicate(), "cooldowns":cooldowns.duplicate()}
+	return {"ranks":ranks.duplicate(), "cooldowns":cooldowns.duplicate(), "resources":resources.duplicate()}
 
 func restore(data: Dictionary, level: int, earned_points: int) -> bool:
 	if not data.get("ranks") is Dictionary: return false
@@ -88,9 +91,41 @@ func restore(data: Dictionary, level: int, earned_points: int) -> bool:
 		var remaining = saved_cooldowns[id]
 		if not (remaining is int or remaining is float) or not is_finite(float(remaining)): return false
 		if remaining < 0 or remaining > catalog[id].cooldown: return false
+	var saved_resources = data.get("resources", {"rage":0.0,"focus":0.0,"spirit":0.0})
+	if not saved_resources is Dictionary: return false
+	for key in saved_resources:
+		if not resources.has(key): return false
+		var value = saved_resources[key]
+		if not (value is int or value is float) or not is_finite(float(value)) or value < 0 or value > 100: return false
+	resources = {"rage":0.0,"focus":0.0,"spirit":0.0}
+	for key in saved_resources: resources[key] = float(saved_resources[key])
 	ranks = {}
 	for id in candidate: ranks[id] = int(candidate[id])
 	cooldowns.clear()
 	for id in saved_cooldowns:
 		if saved_cooldowns[id] > 0: cooldowns[id] = float(saved_cooldowns[id])
+	return true
+
+
+
+func load_custom(class_id: String) -> void:
+	var definition_script=preload("res://systems/skills/skill_definition.gd")
+	if not definition_script.safe_id(class_id): return
+	var directory="res://data/skills/custom/"+class_id
+	if not DirAccess.dir_exists_absolute(directory): return
+	var candidates: Dictionary=catalog.duplicate()
+	for file in DirAccess.get_files_at(directory):
+		if not file.ends_with(".tres") or not definition_script.safe_id(file.get_basename()): continue
+		var definition=load(directory+"/"+file)
+		if definition is Resource and definition.get_script()==definition_script and definition.validate() and definition.id==file.get_basename(): candidates[definition.id]=definition
+	# Do not activate dangling requirements or cycles, including overridden baseline skills.
+	for id in candidates:
+		if not valid_dependency(id,candidates,[]): return
+	catalog=candidates
+func valid_dependency(id: String,definitions: Dictionary,visiting: Array) -> bool:
+	if visiting.has(id) or not definitions.has(id): return false
+	var path=visiting.duplicate(); path.append(id)
+	for prerequisite in definitions[id].prerequisites:
+		if not definitions.has(prerequisite) or definitions[id].prerequisites[prerequisite]>definitions[prerequisite].max_rank: return false
+		if not valid_dependency(prerequisite,definitions,path): return false
 	return true

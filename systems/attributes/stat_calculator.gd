@@ -20,6 +20,9 @@ static func calculate(attributes: Dictionary = {}, level: int = 1, modifiers: Ar
 		"casting_speed": 1.0 + a.wisdom * 0.005,
 		"movement_speed": 190.0 + a.dexterity,
 		"dodge": a.dexterity * 0.002,
+		"life_steal": 0.0,
+		"mana_steal": 0.0,
+		"armor_penetration": 0.0,
 		"fire_resistance": a.willpower * 0.002,
 		"cold_resistance": a.endurance * 0.002,
 		"lightning_resistance": a.wisdom * 0.002,
@@ -33,7 +36,7 @@ static func calculate(attributes: Dictionary = {}, level: int = 1, modifiers: Ar
 			flat += float(modifier.get("flat", {}).get(key, 0.0))
 			percent += float(modifier.get("percent", {}).get(key, 0.0))
 		stats[key] = maxf(0.0, (float(stats[key]) + flat) * (1.0 + percent))
-	for key in RESISTANCES + ["block_chance", "critical_chance", "dodge"]:
+	for key in RESISTANCES + ["block_chance", "critical_chance", "dodge", "life_steal", "mana_steal", "armor_penetration"]:
 		stats[key] = clampf(stats[key], 0.0, 0.75)
 	stats.max_hp = maxf(1.0, stats.max_hp)
 	return stats

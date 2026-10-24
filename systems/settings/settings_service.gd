@@ -1,19 +1,22 @@
 extends RefCounted
 signal changed
-const DEFAULTS = {"resolution": Vector2i(1280, 720), "fullscreen": false, "vsync": true, "effects": 1.0, "ui_scale": 1.0, "master": 0.8, "music": 0.7, "sfx": 0.8, "ambience": 0.7}
+const DEFAULTS = {"enemy_info": true,"resolution": Vector2i(1280, 720), "fullscreen": false, "vsync": true, "effects": 1.0, "ui_scale": 1.0, "master": 0.8, "music": 0.7, "sfx": 0.8, "ambience": 0.7}
 const DEFAULT_BINDINGS = {"move_left": KEY_A, "move_right": KEY_D, "move_up": KEY_W, "move_down": KEY_S, "attack": KEY_SPACE, "power": KEY_Q, "interact": KEY_E}
 const RESOLUTIONS = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+const DEFAULT_HUD = {"hp":{"x":0.19,"y":0.82,"scale":1.0,"visible":true},"mana":{"x":0.76,"y":0.82,"scale":1.0,"visible":true},"hotbar":{"x":0.29,"y":0.81,"scale":1.0,"visible":true},"minimap":{"x":0.8,"y":0.14,"scale":1.0,"visible":true}}
+var hud_layout: Dictionary = DEFAULT_HUD.duplicate(true)
 var values: Dictionary = DEFAULTS.duplicate()
 var bindings: Dictionary = DEFAULT_BINDINGS.duplicate()
 var path: String = "user://settings.cfg"
 func reset_defaults() -> void:
 	values = DEFAULTS.duplicate()
 	bindings = DEFAULT_BINDINGS.duplicate()
+	hud_layout = DEFAULT_HUD.duplicate(true)
 	changed.emit()
 func valid_value(key: String, value: Variant) -> bool:
 	if not DEFAULTS.has(key): return false
 	if key == "resolution": return value is Vector2i and value in RESOLUTIONS
-	if key in ["fullscreen", "vsync"]: return value is bool
+	if key in ["fullscreen", "vsync", "enemy_info"]: return value is bool
 	if not (value is float or value is int) or not is_finite(float(value)): return false
 	return value >= (0.75 if key == "ui_scale" else 0.0) and value <= (1.5 if key == "ui_scale" else 1.0)
 func set_value(key: String, value: Variant) -> bool:
@@ -55,6 +58,7 @@ func apply(window: Window = null) -> void:
 func save_settings() -> Error:
 	var config := ConfigFile.new()
 	config.set_value("meta", "version", 1)
+	config.set_value("hud", "layout", hud_layout)
 	for key in values: config.set_value("settings", key, values[key])
 	for key in bindings: config.set_value("bindings", key, bindings[key])
 	var error := config.save(path + ".tmp")
@@ -69,14 +73,37 @@ func load_settings() -> Error:
 	var candidate: Dictionary = {}
 	var candidate_bindings: Dictionary = {}
 	for key in DEFAULTS:
-		var value = config.get_value("settings", key, null)
+		var value = config.get_value("settings", key, true if key == "enemy_info" else null)
 		if not valid_value(key, value): return ERR_INVALID_DATA
 		candidate[key] = value
 	for action in DEFAULT_BINDINGS:
 		var value = config.get_value("bindings", action, null)
 		if not value is int or value <= 0 or value > KEY_UNKNOWN - 1 or value in [KEY_ESCAPE, KEY_TAB] or value in candidate_bindings.values(): return ERR_INVALID_DATA
 		candidate_bindings[action] = value
+	var layout = config.get_value("hud", "layout", DEFAULT_HUD.duplicate(true))
+	if not valid_hud_layout(layout): return ERR_INVALID_DATA
+	hud_layout = layout.duplicate(true)
 	values = candidate
 	bindings = candidate_bindings
 	changed.emit()
 	return OK
+
+func valid_hud_layout(layout: Variant) -> bool:
+	if not layout is Dictionary or layout.size() != DEFAULT_HUD.size(): return false
+	for id in DEFAULT_HUD:
+		if not layout.get(id) is Dictionary: return false
+		var entry: Dictionary = layout[id]
+		if not entry.get("visible") is bool: return false
+		for key in ["x", "y", "scale"]:
+			var value = entry.get(key)
+			if not (value is float or value is int) or not is_finite(float(value)): return false
+		if entry.x < 0 or entry.x > 1 or entry.y < 0 or entry.y > 1 or entry.scale < 0.5 or entry.scale > 1.8: return false
+	return true
+func set_hud_widget(id: String, entry: Dictionary) -> bool:
+	if not DEFAULT_HUD.has(id): return false
+	var candidate := hud_layout.duplicate(true); candidate[id] = entry.duplicate(true)
+	if not valid_hud_layout(candidate): return false
+	hud_layout = candidate
+	return true
+func reset_hud() -> void:
+	hud_layout = DEFAULT_HUD.duplicate(true)

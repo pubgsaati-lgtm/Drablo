@@ -27,7 +27,7 @@ func build() -> void:
 		if size_value == service.values.resolution: resolution.select(index)
 	resolution.item_selected.connect(func(index): change("resolution", service.RESOLUTIONS[index]))
 	row("Çözünürlük", resolution)
-	for pair in [["fullscreen", "Tam ekran"], ["vsync", "Dikey eşitleme"]]:
+	for pair in [["fullscreen", "Tam ekran"], ["vsync", "Dikey eşitleme"], ["enemy_info", "Düşman bilgisi (O)"]]:
 		var toggle := CheckButton.new(); toggle.button_pressed = service.values[pair[0]]
 		toggle.toggled.connect(func(value): change(pair[0], value))
 		row(pair[1], toggle)

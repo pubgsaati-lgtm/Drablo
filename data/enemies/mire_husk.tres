@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/ai/enemy_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "mire_husk"
+title = "Bataklık Çürüğü"
+hp = 115.0
+damage = 14.0
+speed = 58.0
+aggro_range = 440.0
+attack_range = 58.0
+attack_cooldown = 1.4
+corpse_kind = "skeleton"
+boss = false
+phase2_threshold = 0.5
+loot_table = "grave_guard"
+behavior = "melee"
+attack_element = "poison"

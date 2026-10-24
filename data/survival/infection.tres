@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/survival/condition_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "infection"
+title = "Yara enfeksiyonu"
+duration = 2400.0
+initial_severity = 0.25
+progression_rate = 0.001
+recovery_rate = 0.0008
+trigger = "injury"
+trigger_threshold = 35.0
+trigger_after = 120.0
+treatment = "medicine"
+damage_per_second = 0.12
+modifiers = {"percent": {"armor": -0.25}}
+icon = "!"
+vfx_color = Color(0.5,0.75,0.4,1)

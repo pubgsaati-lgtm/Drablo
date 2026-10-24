@@ -1,5 +1,8 @@
 extends CharacterBody2D
 
+var is_player := true # Friendly projectile faction.
+var hp: float:
+	get: return member.hp
 var world: Node2D
 var member: Dictionary
 var slot := 0
@@ -22,21 +25,28 @@ func _ready() -> void:
 	add_child(collider)
 
 func take_damage(amount: float, _direction: Vector2) -> void:
-	world.state.party.damage_member(member.id, amount)
-	world.show_damage(amount, position)
+	var armor: float=world.state.party.combat_profile(member).armor
+	var dealt: float=maxf(0,amount)*100.0/(100.0+armor)
+	world.state.party.damage_member(member.id, dealt)
+	world.show_damage(dealt, position)
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
 	if dead:
 		queue_redraw()
 		return
+	var profile: Dictionary = world.state.party.combat_profile(member)
 	phase += delta
 	cooldown = maxf(0, cooldown - delta)
 	if windup > 0:
 		windup -= delta
-		if windup <= 0 and is_instance_valid(target) and not target.dead and position.distance_to(target.position) < 65:
-			target.take_damage((12 + member.level * 2) * (1 + member.get("damage_bonus", 0)), (target.position - position).normalized())
-	var order: String = world.state.party.order
+		if windup <= 0 and is_instance_valid(target) and not target.dead and position.distance_to(target.position) <= profile.range:
+			if profile.role == "ranged":
+				var shot = load("res://systems/combat/projectile.gd").new()
+				world.add_child(shot)
+				shot.initialize(world,self,position.direction_to(target.position),profile.damage,420.0,400.0,{"element":"bone" if member.kind == "skeleton_mage" else "physical"})
+			else: target.take_damage(profile.damage,(target.position-position).normalized())
+	var order: String = world.state.party.order if member.loyalty >= 15 else "passive"
 	if order == "wait":
 		velocity = Vector2.ZERO
 		queue_redraw()
@@ -51,24 +61,24 @@ func _physics_process(delta: float) -> void:
 			if distance < closest:
 				target = enemy
 				closest = distance
-	if member.kind == "priest" and world.state.hp < world.state.max_hp() * 0.7 and cooldown <= 0:
-		world.state.hp = minf(world.state.max_hp(), world.state.hp + 14)
+	if profile.role == "healer" and cooldown <= 0 and heal_nearby(profile.heal):
 		cooldown = 4.0
 	elif target != null:
 		destination = target.position
-		if position.distance_to(destination) < 44 and cooldown <= 0:
+		if profile.role == "tank" and order == "defend": destination = world.player.position.lerp(target.position,0.25)
+		if position.distance_to(target.position) < profile.range and cooldown <= 0:
 			windup = 0.2
-			cooldown = 0.9
+			cooldown = profile.cooldown
 	if position.distance_to(world.player.position) > 850:
 		position = world.navigation.safe_position(world.player.position + Vector2(-48, 48))
-	if position.distance_to(destination) > (38 if target != null else 24):
+	if position.distance_to(destination) > (profile.range * 0.75 if target != null else 24):
 		route_timer -= delta
 		if route_timer <= 0:
 			path = world.navigation.path(position, destination)
 			route_timer = 0.4 + slot * 0.05
 		while path.size() > 0 and position.distance_to(path[0]) < 18: path.remove_at(0)
 		var heading: Vector2 = path[0] if not path.is_empty() else destination
-		velocity = position.direction_to(heading) * (170 if target == null else 120)
+		velocity = position.direction_to(heading) * profile.speed
 	else:
 		velocity = Vector2.ZERO
 	move_and_slide()
@@ -83,12 +93,16 @@ func _draw() -> void:
 	if dead:
 		draw_line(Vector2(-14, 0), Vector2(14, -3), color.darkened(0.5), 9)
 		return
-	if member.kind == "wolf":
-		draw_line(Vector2(-14, -13), Vector2(13, -13), color, 13)
+	if member.kind in ["wolf","bear","boar"]:
+		draw_line(Vector2(-14, -13), Vector2(13, -13), color, 22 if member.kind == "bear" else 13)
 		draw_circle(Vector2(17, -20), 8, color.lightened(0.1))
 		draw_line(Vector2(-12, -12), Vector2(-14, 0), color, 4)
 		draw_line(Vector2(10, -12), Vector2(12, 0), color, 4)
 		draw_line(Vector2(-16, -13), Vector2(-24, -24), color, 4)
+	elif member.kind == "raven":
+		draw_line(Vector2(-18,-18-sin(phase*8)*7),Vector2(0,-25),color,5)
+		draw_line(Vector2(0,-25),Vector2(18,-18-sin(phase*8)*7),color,5)
+		draw_circle(Vector2(0,-25),5,color)
 	else:
 		draw_line(Vector2(0, -30), Vector2(0, -11), color, 13)
 		draw_circle(Vector2(0, -39), 7, color)
@@ -97,3 +111,17 @@ func _draw() -> void:
 		draw_line(Vector2(8, -22), Vector2(23, -34 if windup > 0 else -11), Color(0.7, 0.8, 0.8), 3)
 	draw_rect(Rect2(-20, -55, 40, 4), Color(0.08, 0.1, 0.08))
 	draw_rect(Rect2(-20, -55, 40 * member.hp / member.max_hp, 4), Color(0.15, 0.7, 0.45))
+
+func heal_nearby(amount: float) -> bool:
+	if position.distance_to(world.player.position) < 300 and world.state.hp < world.state.max_hp()*0.7:
+		world.state.hp = minf(world.state.max_hp(),world.state.hp+amount)
+		world.player.hp = world.state.hp
+		world.state.changed.emit()
+		world.show_damage(-amount,world.player.position)
+		return true
+	for ally in world.companions:
+		if not ally.dead and position.distance_to(ally.position) < 250 and ally.member.hp < ally.member.max_hp*0.7:
+			world.state.party.heal_member(ally.member.id,amount)
+			world.show_damage(-amount,ally.position)
+			return true
+	return false

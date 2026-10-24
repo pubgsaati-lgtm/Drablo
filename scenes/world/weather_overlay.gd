@@ -4,6 +4,7 @@ extends Control
 signal lightning(at: Vector2)
 var model: RefCounted
 var sheltered: bool = false
+var local_exposure: Dictionary = {}
 var intensity: float = 1.0
 const MAX_PARTICLES: int = 360
 var particles: Array[Dictionary] = []
@@ -36,7 +37,7 @@ func advance(delta: float) -> void:
 		_spawn_budget = 0
 		queue_redraw()
 		return
-	var exposure: Dictionary = model.exposure(false)
+	var exposure: Dictionary = local_exposure if not local_exposure.is_empty() else model.exposure(false)
 	var state: String = exposure.state
 	if state != _last_state:
 		particles.clear()

@@ -1,0 +1,65 @@
+{
+  "field_dressing": {
+    "title": "Yara pansumanı",
+    "knowledge": "field_medicine",
+    "inputs": {
+      "cloth": 1,
+      "herb": 1,
+      "water": 1
+    },
+    "outputs": {
+      "medicine": 1
+    }
+  },
+  "herbal_tea": {
+    "title": "Sıcak bitki çayı",
+    "knowledge": "frost_care",
+    "inputs": {
+      "herb": 1,
+      "water": 1
+    },
+    "outputs": {
+      "tea": 1
+    }
+  },
+  "fish_stew": {
+    "title": "Balık çorbası",
+    "inputs": {
+      "fish": 1,
+      "water": 1,
+      "wood": 1
+    },
+    "outputs": {
+      "soup": 1
+    }
+  },
+  "purify_water": {
+    "title": "Su kaynat",
+    "inputs": {
+      "dirty_water": 1,
+      "wood": 1
+    },
+    "outputs": {
+      "water": 1
+    }
+  },
+  "lockpick": {
+    "title": "Maymuncuk",
+    "inputs": {
+      "iron_sword": 1
+    },
+    "outputs": {
+      "lockpick": 3
+    }
+  },
+  "torch": {
+    "title": "Meşale yap",
+    "inputs": {
+      "wood": 1,
+      "cloth": 1
+    },
+    "outputs": {
+      "torch": 1
+    }
+  }
+}

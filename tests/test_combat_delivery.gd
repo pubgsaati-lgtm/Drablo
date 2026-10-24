@@ -18,6 +18,7 @@ class ElementalTarget extends Fighter:
 		last_element = element
 		if not absorb_all: take_damage(amount*0.5,direction)
 class Model extends RefCounted:
+	var hp := 100.0
 	var class_id := "necromancer"
 	func damage() -> float: return 10.0
 class Arena extends Node2D:

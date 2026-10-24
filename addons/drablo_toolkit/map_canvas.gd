@@ -3,6 +3,25 @@ extends Control
 signal edited(message: String)
 var document: RefCounted
 var mode := "select"
+var zone_state := "fog"
+var zone_radius := 300.0
+var zone_temperature := 0.0
+var zone_priority := 0
+var preview_textures: Dictionary = {}
+var wall_length := 200.0
+var wall_thickness := 20.0
+var portal_target := Vector2.ZERO
+var portal_map := ""
+var landmark_title := "Yeni konum"
+var landmark_service := "shelter"
+var brush_size := Vector2(200,200)
+var brush_layer := -1
+var prop_rotation := 0.0
+var prop_scale := 1.0
+var prop_layer := 0
+var light_color := Color(1,0.7,0.4)
+var light_energy := 1.0
+var light_radius := 200.0
 var enemy_path := "res://data/enemies/grave_guard.tres"
 var selected_category := ""
 var selected_index := -1
@@ -37,8 +56,8 @@ func _draw():
 	for x in range(-1600,1700,200): draw_line(to_screen(Vector2(x,-1100)),to_screen(Vector2(x,1100)),Color("3e483b"))
 	for y in range(-1000,1100,200): draw_line(to_screen(Vector2(-1700,y)),to_screen(Vector2(1700,y)),Color("3e483b"))
 	if document == null or document.data.is_empty(): return
-	for category in ["props","spawns","landmarks","portals"]:
-		for index in range(document.data[category].size()):
+	for category in ["terrain","walls","props","spawns","landmarks","portals","lights","weather_zones"]:
+		for index in range(document.data.get(category,[]).size()):
 			var entry: Dictionary = document.data[category][index]
 			var coords: Array = entry.source if category == "portals" else entry.position
 			var point = Vector2(coords[0],coords[1])
@@ -46,7 +65,26 @@ func _draw():
 			if selected and dragging: point = drag_position
 			var at = to_screen(point)
 			var color = Color("e0695b") if category == "spawns" else Color("c4ae76")
-			if category == "props":
+			if category == "weather_zones":
+				draw_circle(at,float(entry.radius)/3400*area().size.x,Color(0.6,0.7,0.9,0.18))
+				draw_arc(at,float(entry.radius)/3400*area().size.x,0,TAU,32,Color(0.6,0.8,1),1)
+			elif category == "walls":
+				var offset = Vector2.RIGHT.rotated(deg_to_rad(float(entry.get("rotation",0)))) * float(entry.length)*0.5
+				draw_line(to_screen(point-offset),to_screen(point+offset),Color("b2b0b0"),maxf(2,float(entry.thickness)/3400*area().size.x))
+			elif category == "terrain":
+				var extent = Vector2(entry.size[0],entry.size[1]) / Vector2(3400,2200) * area().size
+				draw_rect(Rect2(at-extent*0.5,extent),preload("res://scenes/world/map_decoration.gd").COLORS[entry.kind])
+			elif category == "lights":
+				draw_circle(at,5,Color(entry.color[0],entry.color[1],entry.color[2]))
+				draw_arc(at,float(entry.radius)/3400*area().size.x,0,TAU,24,Color(1,1,0.6,0.5))
+			elif category == "props":
+				draw_line(at,at+Vector2.RIGHT.rotated(deg_to_rad(float(entry.get("rotation",0))))*10,Color.WHITE)
+				var texture = prop_texture(entry.kind)
+				if texture != null:
+					var extent=Vector2(28,36)*float(entry.get("scale",1))
+					draw_set_transform(at,deg_to_rad(float(entry.get("rotation",0))))
+					draw_texture_rect(texture,Rect2(Vector2(-extent.x*0.5,-extent.y),extent),false)
+					draw_set_transform(Vector2.ZERO)
 				match entry.kind:
 					"tree": draw_circle(at,3,Color("65a36c"))
 					"house": draw_rect(Rect2(at-Vector2(5,4),Vector2(10,8)),Color("c5a184"))
@@ -78,9 +116,9 @@ func _gui_input(event: InputEvent):
 	if mode == "select":
 		clear_selection()
 		var closest := 9.0
-		for category in ["props","spawns"]:
-			for index in range(document.data[category].size()):
-				var coordinates: Array = document.data[category][index].position
+		for category in ["props","spawns","terrain","lights","walls","portals","landmarks","weather_zones"]:
+			for index in range(document.data.get(category,[]).size()):
+				var coordinates: Array = document.data[category][index].source if category == "portals" else document.data[category][index].position
 				var at = Vector2(coordinates[0],coordinates[1])
 				var distance = to_screen(at).distance_to(event.position)
 				if distance <= closest:
@@ -88,15 +126,35 @@ func _gui_input(event: InputEvent):
 		dragging = selected_index >= 0
 		if dragging: edited.emit("Selected " + document.data[selected_category][selected_index].id + ". Drag to move; Delete to remove.")
 	else:
-		var category = "spawns" if mode == "enemy" else "props"
+		var category = "spawns" if mode == "enemy" else ("lights" if mode == "light" else ("terrain" if mode in ["grass","dirt","stone","water"] else "props"))
+		if mode == "zone": category="weather_zones"
+		if mode == "wall": category="walls"
+		if mode == "portal": category="portals"
+		if mode == "landmark": category="landmarks"
 		var ids: Array = []
-		for group in ["props","spawns","landmarks","portals"]:
-			for entry in document.data[group]: ids.append(entry.id)
+		for group in ["props","spawns","landmarks","portals","terrain","lights","animals","npcs","containers","walls","weather_zones"]:
+			for entry in document.data.get(group,[]): ids.append(entry.id)
 		var serial := 0
 		while ids.has(mode + "_" + str(serial)): serial += 1
 		var entry = {"id":mode + "_" + str(serial),"position":[point.x,point.y]}
 		if mode == "enemy": entry.definition = enemy_path
-		else: entry.kind = mode
+		elif mode == "zone": entry.merge({"state":zone_state,"radius":zone_radius,"temperature_offset":zone_temperature,"priority":zone_priority})
+		elif mode == "wall": entry.merge({"length":wall_length,"thickness":wall_thickness,"rotation":prop_rotation})
+		elif mode == "portal":
+			entry.erase("position"); entry.merge({"source":[point.x,point.y],"target":[portal_target.x,portal_target.y],"radius":50})
+			if not portal_map.is_empty(): entry.target_map=portal_map
+		elif mode == "landmark": entry.merge({"title":landmark_title,"service":landmark_service})
+		elif category == "terrain": entry.merge({"kind":mode,"size":[brush_size.x,brush_size.y],"layer":brush_layer})
+		elif category == "lights": entry.merge({"color":[light_color.r,light_color.g,light_color.b],"energy":light_energy,"radius":light_radius})
+		else: entry.merge({"kind":mode,"rotation":prop_rotation,"scale":prop_scale,"layer":prop_layer})
 		var ok = document.add_entry(category,entry)
 		edited.emit("Placed " + entry.id if ok else document.error)
 	queue_redraw(); accept_event()
+
+func prop_texture(kind: String) -> Texture2D:
+	if preview_textures.has(kind): return preview_textures[kind]
+	var path: String = {"tree":"ancient_fir.png","house":"kulkapi_cottage.png"}.get(kind,"")
+	if path.is_empty(): return null
+	var texture=preload("res://systems/animation/asset_cache.gd").texture("res://assets/environment/"+path)
+	preview_textures[kind]=texture
+	return texture

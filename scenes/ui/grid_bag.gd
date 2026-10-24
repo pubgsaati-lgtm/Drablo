@@ -69,6 +69,11 @@ func refresh() -> void:
 		if item.location != "bag": continue
 		var button = ItemButton.new()
 		button.bag = self
+		var icon: Variant = _value(item.definition_id, "icon", null)
+		if icon is Texture2D:
+			button.icon = icon
+			button.expand_icon = true
+			button.add_theme_constant_override("icon_max_width", 32)
 		button.name = "Item_" + id
 		var title: String = str(_value(item.definition_id, "title", item.definition_id))
 		var tint: Color = _value(item.definition_id, "tint", Color("b4aba0"))

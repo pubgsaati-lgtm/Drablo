@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/ai/enemy_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "ash_archon"
+title = "Kül Hükümdarı"
+hp = 480.0
+damage = 20.0
+speed = 62.0
+aggro_range = 440.0
+attack_range = 58.0
+attack_cooldown = 1.4
+corpse_kind = "skeleton"
+boss = true
+phase2_threshold = 0.5
+loot_table = "crypt_warden"
+behavior = "caster"
+attack_element = "fire"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/survival/condition_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "flu"
+title = "Grip"
+duration = 1800.0
+initial_severity = 0.25
+progression_rate = 0.0005
+recovery_rate = 0.001
+trigger = "cold_exposure"
+trigger_threshold = 600.0
+trigger_after = 30.0
+treatment = "medicine"
+damage_per_second = 0.025
+modifiers = {"percent": {"casting_speed": -0.2}}
+icon = "+"
+vfx_color = Color(0.5,0.75,0.4,1)

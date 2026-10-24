@@ -1,0 +1,303 @@
+{
+  "containers": [
+    {
+      "position": [
+        850.0,
+        -650.0
+      ],
+      "title": "Mühürlü yol sandığı",
+      "id": "crypt_depths_cache",
+      "lock_difficulty": 12,
+      "reward": {
+        "items": {
+          "potion": 1,
+          "cloth": 2
+        },
+        "gold": 24
+      },
+      "trap_damage": 18,
+      "locked": true
+    }
+  ],
+  "portals": [
+    {
+      "target_map": "res://data/maps/old_ruins.json",
+      "source": [
+        -1450.0,
+        0.0
+      ],
+      "target": [
+        1300.0,
+        650.0
+      ],
+      "id": "depths_ruins",
+      "radius": 90
+    },
+    {
+      "id": "crypt_depths_to_deep_mine",
+      "source": [
+        0,
+        -1000
+      ],
+      "target": [
+        1290.0,
+        0.0
+      ],
+      "target_map": "res://data/maps/deep_mine.json",
+      "radius": 70
+    }
+  ],
+  "spawns": [
+    {
+      "position": [
+        -400.0,
+        -250.0
+      ],
+      "id": "crypt_depths_enemy_0",
+      "definition": "res://data/enemies/ruin_sentinel.tres"
+    },
+    {
+      "position": [
+        -40.0,
+        -250.0
+      ],
+      "id": "crypt_depths_enemy_1",
+      "definition": "res://data/enemies/mire_husk.tres"
+    },
+    {
+      "position": [
+        320.0,
+        -250.0
+      ],
+      "id": "crypt_depths_enemy_2",
+      "definition": "res://data/enemies/ruin_sentinel.tres"
+    },
+    {
+      "position": [
+        -400.0,
+        150.0
+      ],
+      "id": "crypt_depths_enemy_3",
+      "definition": "res://data/enemies/mire_husk.tres"
+    },
+    {
+      "position": [
+        -40.0,
+        150.0
+      ],
+      "id": "crypt_depths_enemy_4",
+      "definition": "res://data/enemies/ruin_sentinel.tres"
+    },
+    {
+      "position": [
+        320.0,
+        150.0
+      ],
+      "id": "crypt_depths_enemy_5",
+      "definition": "res://data/enemies/mire_husk.tres"
+    },
+    {
+      "position": [
+        1050.0,
+        550.0
+      ],
+      "id": "crypt_depths_boss",
+      "definition": "res://data/enemies/crypt_binder.tres"
+    }
+  ],
+  "props": [
+    {
+      "position": [
+        -1100.0,
+        -800.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_0"
+    },
+    {
+      "position": [
+        -700.0,
+        -800.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_1"
+    },
+    {
+      "position": [
+        -300.0,
+        -800.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_2"
+    },
+    {
+      "position": [
+        100.0,
+        -800.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_3"
+    },
+    {
+      "position": [
+        500.0,
+        -800.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_4"
+    },
+    {
+      "position": [
+        900.0,
+        -800.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_5"
+    },
+    {
+      "position": [
+        -1100.0,
+        -400.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_6"
+    },
+    {
+      "position": [
+        -700.0,
+        -400.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_7"
+    },
+    {
+      "position": [
+        -300.0,
+        -400.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_8"
+    },
+    {
+      "position": [
+        100.0,
+        -400.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_9"
+    },
+    {
+      "position": [
+        500.0,
+        -400.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_10"
+    },
+    {
+      "position": [
+        900.0,
+        -400.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_11"
+    },
+    {
+      "position": [
+        -1100.0,
+        0.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_12"
+    },
+    {
+      "position": [
+        -700.0,
+        0.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_13"
+    },
+    {
+      "position": [
+        -300.0,
+        0.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_14"
+    },
+    {
+      "position": [
+        100.0,
+        0.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_15"
+    },
+    {
+      "position": [
+        500.0,
+        0.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_16"
+    },
+    {
+      "position": [
+        900.0,
+        0.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_17"
+    },
+    {
+      "position": [
+        -1100.0,
+        400.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_18"
+    },
+    {
+      "position": [
+        -700.0,
+        400.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_19"
+    },
+    {
+      "position": [
+        -300.0,
+        400.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_20"
+    },
+    {
+      "position": [
+        100.0,
+        400.0
+      ],
+      "kind": "grave",
+      "id": "crypt_depths_prop_21"
+    }
+  ],
+  "id": "crypt_depths",
+  "npcs": [],
+  "version": 1,
+  "title": "Derin Kripta",
+  "theme": "crypt",
+  "landmarks": [
+    {
+      "position": [
+        -1100.0,
+        150.0
+      ],
+      "service": "altar",
+      "id": "depths_altar",
+      "title": "UNUTULMUŞ SUNAK"
+    }
+  ],
+  "animals": []
+}

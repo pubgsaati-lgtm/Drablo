@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/ai/enemy_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "restless_mourner"
+title = "Huzursuz Yasçı"
+hp = 85.0
+damage = 12.0
+speed = 82.0
+aggro_range = 420.0
+attack_range = 65.0
+attack_cooldown = 1.3
+corpse_kind = "skeleton"
+behavior = "melee"
+attack_element = "shadow"
+boss = false
+loot_table = "grave_guard"
+phases = []
+ai = {}

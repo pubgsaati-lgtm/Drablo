@@ -1,0 +1,415 @@
+{
+  "version": 1,
+  "id": "frost_peak",
+  "title": "Kırağı Geçidi",
+  "theme": "forest",
+  "biome": "mountain",
+  "region_level": 8,
+  "climate": {
+    "temperature_offset": -12,
+    "preferred_weather": "snow",
+    "indoors": false
+  },
+  "props": [
+    {
+      "id": "frost_peak_prop_0",
+      "kind": "tree",
+      "position": [
+        -1100,
+        -700
+      ]
+    },
+    {
+      "id": "frost_peak_prop_1",
+      "kind": "tree",
+      "position": [
+        -900,
+        400
+      ]
+    },
+    {
+      "id": "frost_peak_prop_2",
+      "kind": "tree",
+      "position": [
+        -700,
+        -400
+      ]
+    },
+    {
+      "id": "frost_peak_prop_3",
+      "kind": "tree",
+      "position": [
+        -300,
+        650
+      ]
+    },
+    {
+      "id": "frost_peak_prop_4",
+      "kind": "tree",
+      "position": [
+        0,
+        -750
+      ]
+    },
+    {
+      "id": "frost_peak_prop_5",
+      "kind": "tree",
+      "position": [
+        300,
+        450
+      ]
+    },
+    {
+      "id": "frost_peak_prop_6",
+      "kind": "tree",
+      "position": [
+        650,
+        -600
+      ]
+    },
+    {
+      "id": "frost_peak_prop_7",
+      "kind": "tree",
+      "position": [
+        900,
+        700
+      ]
+    },
+    {
+      "id": "frost_peak_prop_8",
+      "kind": "tree",
+      "position": [
+        1150,
+        -400
+      ]
+    },
+    {
+      "id": "frost_peak_prop_9",
+      "kind": "tree",
+      "position": [
+        1200,
+        350
+      ]
+    },
+    {
+      "id": "frost_peak_prop_10",
+      "kind": "tree",
+      "position": [
+        500,
+        50
+      ]
+    },
+    {
+      "id": "frost_peak_prop_11",
+      "kind": "tree",
+      "position": [
+        -1000,
+        800
+      ]
+    },
+    {
+      "id": "frost_peak_prop_12",
+      "kind": "house",
+      "position": [
+        -1200,
+        100
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "frost_peak_enemy_0",
+      "definition": "res://data/enemies/frost_wolf.tres",
+      "position": [
+        -800,
+        -300
+      ]
+    },
+    {
+      "id": "frost_peak_enemy_1",
+      "definition": "res://data/enemies/ice_oracle.tres",
+      "position": [
+        -450,
+        50
+      ]
+    },
+    {
+      "id": "frost_peak_enemy_2",
+      "definition": "res://data/enemies/frost_wolf.tres",
+      "position": [
+        -150,
+        -300
+      ]
+    },
+    {
+      "id": "frost_peak_enemy_3",
+      "definition": "res://data/enemies/ice_oracle.tres",
+      "position": [
+        200,
+        250
+      ]
+    },
+    {
+      "id": "frost_peak_enemy_4",
+      "definition": "res://data/enemies/frost_wolf.tres",
+      "position": [
+        550,
+        -300
+      ]
+    },
+    {
+      "id": "frost_peak_enemy_5",
+      "definition": "res://data/enemies/ice_oracle.tres",
+      "position": [
+        800,
+        150
+      ]
+    },
+    {
+      "id": "frost_peak_boss",
+      "definition": "res://data/enemies/rime_king.tres",
+      "position": [
+        1000,
+        500
+      ]
+    }
+  ],
+  "portals": [
+    {
+      "id": "frost_peak_to_ashwood",
+      "source": [
+        0,
+        1000
+      ],
+      "target": [
+        0.0,
+        -860.0
+      ],
+      "target_map": "res://data/maps/ashwood.json",
+      "radius": 70
+    },
+    {
+      "id": "frost_peak_to_deep_mine",
+      "source": [
+        1500,
+        0
+      ],
+      "target": [
+        -1290.0,
+        0.0
+      ],
+      "target_map": "res://data/maps/deep_mine.json",
+      "radius": 70
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "frost_peak_refuge",
+      "title": "GÜVENLİ DURAK",
+      "service": "stash",
+      "position": [
+        -1450,
+        350
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "frost_peak_npc",
+      "title": "Dağcı Suna",
+      "service": "trade",
+      "companion_kind": "priest",
+      "home": [
+        -1400,
+        -150
+      ],
+      "work": [
+        -1300,
+        100
+      ],
+      "work_start": 7,
+      "work_end": 21,
+      "stock_gold": 75,
+      "awareness": 18
+    }
+  ],
+  "containers": [
+    {
+      "id": "frost_peak_cache",
+      "title": "Kırağı Geçidi Sandığı",
+      "position": [
+        1150,
+        750
+      ],
+      "locked": true,
+      "lock_difficulty": 16,
+      "trap_damage": 16,
+      "hidden": false,
+      "reward": {
+        "gold": 120,
+        "items": {
+          "bandage": 2,
+          "potion": 1
+        }
+      }
+    }
+  ],
+  "animals": [
+    {
+      "id": "peak_wolf",
+      "species": "wolf",
+      "position": [
+        -1150,
+        300
+      ]
+    },
+    {
+      "id": "peak_bear",
+      "species": "bear",
+      "position": [
+        -1100,
+        650
+      ]
+    }
+  ],
+  "terrain": [
+    {
+      "id": "frost_peak_ground_0",
+      "kind": "stone",
+      "position": [
+        -750,
+        -150
+      ],
+      "size": [
+        800,
+        250
+      ],
+      "layer": -2
+    },
+    {
+      "id": "frost_peak_ground_1",
+      "kind": "stone",
+      "position": [
+        0,
+        50
+      ],
+      "size": [
+        800,
+        250
+      ],
+      "layer": -2
+    },
+    {
+      "id": "frost_peak_ground_2",
+      "kind": "stone",
+      "position": [
+        750,
+        250
+      ],
+      "size": [
+        800,
+        250
+      ],
+      "layer": -2
+    },
+    {
+      "id": "frost_peak_ground_3",
+      "kind": "water",
+      "position": [
+        0,
+        -650
+      ],
+      "size": [
+        600,
+        300
+      ],
+      "layer": -2
+    }
+  ],
+  "walls": [
+    {
+      "id": "frost_peak_wall_0",
+      "position": [
+        -550,
+        -550
+      ],
+      "length": 600,
+      "thickness": 24,
+      "rotation": 25
+    },
+    {
+      "id": "frost_peak_wall_1",
+      "position": [
+        350,
+        -150
+      ],
+      "length": 550,
+      "thickness": 24,
+      "rotation": -20
+    },
+    {
+      "id": "frost_peak_wall_2",
+      "position": [
+        -300,
+        400
+      ],
+      "length": 600,
+      "thickness": 24,
+      "rotation": 20
+    },
+    {
+      "id": "frost_peak_wall_3",
+      "position": [
+        800,
+        650
+      ],
+      "length": 350,
+      "thickness": 24,
+      "rotation": -15
+    }
+  ],
+  "lights": [
+    {
+      "id": "frost_peak_light_0",
+      "position": [
+        -1000,
+        -50
+      ],
+      "color": [
+        0.35,
+        0.55,
+        1
+      ],
+      "energy": 1.2,
+      "radius": 180
+    },
+    {
+      "id": "frost_peak_light_1",
+      "position": [
+        0,
+        500
+      ],
+      "color": [
+        0.35,
+        0.55,
+        1
+      ],
+      "energy": 1.2,
+      "radius": 180
+    },
+    {
+      "id": "frost_peak_light_2",
+      "position": [
+        1000,
+        350
+      ],
+      "color": [
+        0.35,
+        0.55,
+        1
+      ],
+      "energy": 1.2,
+      "radius": 180
+    }
+  ]
+}

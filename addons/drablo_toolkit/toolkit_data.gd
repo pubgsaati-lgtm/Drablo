@@ -11,6 +11,16 @@ static func valid_id(id: Variant) -> bool:
 	return regex.search(id) != null
 
 static func validate_item(data: Dictionary) -> String:
+	if data.has("icon") and data.icon != null and not data.icon is Texture2D: return "Icon must be a texture resource."
+	for field in ["required_level", "price", "weight"]:
+		if data.has(field):
+			var value: Variant = data[field]
+			if not (value is int or value is float) or not is_finite(float(value)) or value < 0: return "Invalid " + field
+	if data.has("required_attributes"):
+		if not data.required_attributes is Dictionary: return "Attribute requirements must be an object."
+		for key in data.required_attributes:
+			var amount: Variant = data.required_attributes[key]
+			if not key in preload("res://systems/attributes/stat_calculator.gd").ATTRIBUTES or not (amount is float or amount is int) or not is_finite(float(amount)) or amount < 0: return "Invalid attribute requirement."
 	if not valid_id(data.get("id")): return "ID must start with a-z and contain only a-z, 0-9, underscores (max 64)."
 	if not data.get("title") is String or data.title.strip_edges().is_empty(): return "Title is required."
 	if not data.get("kind") in ["weapon","consumable","armor","material"]: return "Unsupported item kind."
@@ -42,6 +52,9 @@ static func item_data(resource: Resource) -> Dictionary:
 	var result = {"id":"", "title":"", "kind":"weapon", "rarity":0, "power":0.0, "width":1,"height":1,"max_stack":1,"slots":[],"modifiers":{},"use_effect":"heal","tint":Color.WHITE}
 	for key in result:
 		if has_property(resource,key): result[key] = resource.get(key)
+	result.icon = resource.get("icon") if has_property(resource,"icon") else null
+	for key in ["required_level", "required_attributes", "price", "weight", "visual_type"]:
+		result[key] = resource.get(key)
 	return result
 
 static func save_item(data: Dictionary, overwrite: bool = false, root_path: String = "res://data/items") -> Dictionary:

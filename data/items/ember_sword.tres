@@ -8,3 +8,4 @@ rarity = 2
 kind = "weapon"
 power = 33.0
 tint = Color(0.75, 0.4, 0.95, 1)
+visual_type = "sword"

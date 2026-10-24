@@ -1,6 +1,15 @@
 extends CharacterBody2D
 
 const CombatRules = preload("res://systems/combat/combat_rules.gd")
+const Perception = preload("res://systems/ai/perception.gd")
+const Classes = preload("res://systems/character/class_registry.gd")
+var attack_stealth_bonus := 0.0
+var animation = preload("res://systems/animation/animation_state.gd").new()
+var sprinting := false
+var footstep_timer := 0.0
+var noise_level := 0.0
+var crouched := false
+var alert_time := 0.0
 var combat_rng := RandomNumberGenerator.new()
 var combat_roll: Callable
 var last_hit: Dictionary = {}
@@ -26,12 +35,18 @@ var statuses: Dictionary = {}
 var shield := 0.0
 var shield_time := 0.0
 var skill_runtime: Node2D
+var handheld_light: PointLight2D
 var route: PackedVector2Array
 var route_timer := 0.0
 var definition: Resource = preload("res://data/enemies/grave_guard.tres")
 var is_boss := false
 var boss_phase := 1
 var boss_timer := 5.0
+var home_position := Vector2.ZERO
+var help_timer := 0.0
+
+func enemy_profile() -> Dictionary:
+	return definition.combat_profile(hp / maxf(1, max_health))
 
 func _init() -> void:
 	# Stable initial stream; callers may seed/inject independently for replays.
@@ -47,10 +62,46 @@ func critical_damage(amount: float) -> float:
 func was_last_hit_dodged() -> bool:
 	return bool(last_hit.get("dodged", false))
 
+func is_hidden() -> bool:
+	return is_player and is_instance_valid(skill_runtime) and skill_runtime.get("stealthed") == true
+
+func play_animation(mode: String, duration: float) -> void:
+	animation.play(mode, duration)
+
+func wear_equipment(slot: String, amount: float) -> void:
+	if not is_player: return
+	var id: String = state.bag.equipment.get(slot, "")
+	if state.bag.items.has(id):
+		var previous: float = state.bag.items[id].durability
+		state.bag.items[id].durability = maxf(0, state.bag.items[id].durability - amount)
+		if previous > 0 and state.bag.items[id].durability <= 0:
+			var current: Dictionary = state.stats()
+			state.hp = minf(state.hp, current.max_hp)
+			state.mana = minf(state.mana, current.max_mana)
+			state.stamina = minf(state.stamina, current.max_stamina)
+			hp = state.hp
+			state.changed.emit()
+
+func break_stealth() -> void:
+	if is_instance_valid(skill_runtime) and skill_runtime.has_method("break_stealth"):
+		skill_runtime.break_stealth()
+
 func take_elemental_damage(amount: float, direction: Vector2, element: String) -> void:
 	take_damage(amount, direction, element)
 
+func take_attack_damage(amount: float, direction: Vector2, element: String, penetration: float = 0.0) -> void:
+	take_damage(amount, direction, element, penetration)
+
+func on_damage_dealt(amount: float) -> void:
+	if not is_player or dead or amount <= 0: return
+	var values: Dictionary = state.stats()
+	state.hp = minf(state.max_hp(), state.hp + amount * values.life_steal)
+	state.mana = minf(state.max_mana(), state.mana + amount * values.mana_steal)
+	hp = state.hp
+	state.changed.emit()
+
 func _ready() -> void:
+	home_position = position
 	collision_layer = 2 if is_player else 4
 	collision_mask = 1 | (4 if is_player else 2 | 4)
 	var collider := CollisionShape2D.new()
@@ -68,17 +119,22 @@ func _ready() -> void:
 		camera.zoom = Vector2(1.15, 1.15)
 		add_child(camera)
 		var light := PointLight2D.new()
+		handheld_light = light
 		light.texture = world.light_texture
 		light.color = Color(0.7, 0.78, 1.0)
-		light.energy = 0.65
+		light.energy = 0.0
 		light.texture_scale = 1.8
 		add_child(light)
 
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
+	help_timer = maxf(0, help_timer - delta)
+	noise_level = maxf(0, noise_level - delta * 0.7)
+	animation.tick(delta, facing, velocity.length() > 5, sprinting)
+	alert_time = maxf(0, alert_time - delta)
 	for effect in ["burn", "poison"]:
-		if statuses.has(effect): take_damage(statuses[effect].power * delta, Vector2.ZERO)
+		if statuses.has(effect): take_damage(statuses[effect].power * delta, Vector2.ZERO, "fire" if effect == "burn" else "poison")
 	if dead: return
 	if statuses.has("stun"):
 		velocity = Vector2.ZERO
@@ -93,6 +149,7 @@ func _physics_process(delta: float) -> void:
 			impact()
 	var movement := Vector2.ZERO
 	if is_player:
+		crouched = Input.is_physical_key_pressed(KEY_CTRL)
 		movement = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		if movement.length() > 0:
 			facing = movement.normalized()
@@ -110,9 +167,20 @@ func _physics_process(delta: float) -> void:
 			if not ally.dead and position.distance_to(ally.position) < position.distance_to(target.position): target = ally
 		if is_instance_valid(target) and not target.dead:
 			var offset: Vector2 = target.position - position
-			if offset.length() < definition.aggro_range:
+			var light := 0.9
+			var noise := 0.4
+			var concealed := false
+			var sneaking := false
+			if target == world.player:
+				light = clampf(world.ambient.color.r + 0.25, 0.25, 1.0)
+				noise = target.noise_level
+				concealed = target.is_hidden()
+				sneaking = target.crouched
+			var detected := Perception.detects(position, facing, target.position, definition.aggro_range, light, noise, sneaking, concealed)
+			if detected: alert_time = 2.5
+			if detected or (alert_time > 0 and not concealed):
 				facing = offset.normalized()
-				if offset.length() > definition.attack_range * 0.69:
+				if offset.length() > enemy_profile().attack_range * 0.69:
 					route_timer -= delta
 					if route_timer <= 0:
 						route = world.navigation.path(position, target.position)
@@ -121,6 +189,15 @@ func _physics_process(delta: float) -> void:
 					movement = position.direction_to(route[0]) if not route.is_empty() else facing
 				else:
 					attack(false)
+			var tactic := preload("res://systems/ai/enemy_tactics.gd").decide(definition, position, home_position, target.position, hp / maxf(1, max_health))
+			if tactic.mode == "return" or ((detected or alert_time > 0) and tactic.mode in ["flee", "kite"]):
+				movement = tactic.direction
+				windup = 0; attack_time = 0
+				if tactic.mode == "return": alert_time = 0
+			if detected and help_timer <= 0 and tactic.call_help > 0:
+				help_timer = 3.0
+				for ally in world.enemies:
+					if ally != self and not ally.dead and position.distance_to(ally.position) <= tactic.call_help: ally.alert_time = 3.0
 			if statuses.has("fear"):
 				movement = -facing
 				windup = 0; attack_time = 0
@@ -132,17 +209,34 @@ func _physics_process(delta: float) -> void:
 						movement += away.normalized() * (30 - away.length()) / 30.0
 	if is_boss:
 		boss_timer -= delta
-		boss_phase = 2 if hp < max_health * definition.phase2_threshold else 1
+		boss_phase = int(enemy_profile().phase)
 		if boss_timer <= 0:
-			boss_timer = 4.5 if boss_phase == 1 else 2.8
+			boss_timer = enemy_profile().special_cooldown
 			empowered = true
 			windup = 0.8
 			attack_time = 1.2
-	var speed: float = state.stats().movement_speed * state.survival.effects().speed_multiplier if is_player else definition.speed
+	elif not is_player and enemy_profile().behavior == "summoner":
+		boss_timer -= delta
+		if boss_timer <= 0 and alert_time > 0:
+			boss_timer = enemy_profile().special_cooldown
+			if world.has_method("enemy_special"): world.enemy_special(self)
+	var speed: float = state.stats().movement_speed * state.survival.effects().speed_multiplier if is_player else enemy_profile().speed
+	if is_player and crouched: speed *= 0.5
+	if is_player:
+		sprinting = Input.is_physical_key_pressed(KEY_SHIFT) and not crouched and movement.length() > 0 and state.stamina > 1
+		if sprinting:
+			speed *= 1.5
+			state.stamina = maxf(0, state.stamina - delta * 18)
+			noise_level = maxf(noise_level, 0.5)
 	if statuses.has("freeze"): speed *= 1 - clampf(statuses.freeze.power, 0, 0.9)
 	velocity = movement.limit_length() * speed * (0.25 if attack_time > 0 else 1.0) + knockback
 	knockback = knockback.move_toward(Vector2.ZERO, 700 * delta)
 	move_and_slide()
+	if is_player and velocity.length() > 10:
+		footstep_timer -= delta
+		if footstep_timer <= 0:
+			footstep_timer = 0.24 if sprinting else 0.38
+			if world.has_method("play_footstep"): world.play_footstep(position)
 	position = position.clamp(Vector2(-1700, -1100), Vector2(1700, 1100))
 	walk_phase += velocity.length() * delta * 0.07
 	if is_player:
@@ -158,53 +252,82 @@ func attack(power: bool) -> void:
 			return
 		state.mana -= 18
 	empowered = power
-	cooldown = 0.85 if power else (0.48 if is_player else definition.attack_cooldown)
-	windup = 0.15 if is_player else 0.38
+	noise_level = 1.0
+	attack_stealth_bonus = float(skill_runtime.get("stealth_power")) if is_hidden() else 0.0
+	break_stealth()
+	cooldown = 0.85 if power else (0.48 if is_player else enemy_profile().attack_cooldown)
+	if is_player: cooldown /= maxf(0.2, state.stats().attack_speed)
+	windup = 0.15 if is_player else enemy_profile().windup
 	attack_time = 0.38 if is_player else 0.6
+	play_animation("attack", attack_time)
 	queue_redraw()
 
 func impact() -> void:
 	if dead:
 		return
-	if is_player and state.class_id in ["hunter", "necromancer"] and not empowered:
+	if is_player: wear_equipment("main_hand", 0.12)
+	var class_info: Dictionary = Classes.get_definition(state.class_id) if is_player else {}
+	if (is_player and class_info.get("attack_type") == "ranged" and not empowered) or (not is_player and enemy_profile().behavior == "caster"):
 		var projectile = load("res://systems/combat/projectile.gd").new()
 		world.add_child(projectile)
-		projectile.initialize(world, self, facing, critical_damage(state.damage()), 600.0, 600.0, {"element": "bone" if state.class_id == "necromancer" else "physical"})
+		var amount: float = critical_damage(state.damage() * (1 + attack_stealth_bonus)) if is_player else enemy_profile().damage
+		if statuses.has("weaken"): amount *= 1 - statuses.weaken.power
+		var element: String = {"necromancer":"bone","mage":"fire","elementalist":"lightning","plague_doctor":"poison","witch":"shadow","blood_mage":"blood","spirit_caller":"shadow","priest":"holy"}.get(state.class_id,"physical") if is_player else enemy_profile().attack_element
+		projectile.initialize(world, self, facing, amount, 600.0 if is_player else enemy_profile().projectile_speed, 600.0 if is_player else enemy_profile().projectile_range, {"element": element})
 		return
+	if not is_player and enemy_profile().behavior == "charger": move_and_collide(facing * enemy_profile().charge_distance)
+	if not is_player and empowered and world.has_method("enemy_special") and world.enemy_special(self): return
 	var targets: Array = world.enemies if is_player else [world.player] + world.companions
 	for target in targets:
 		if target.dead:
 			continue
 		var offset: Vector2 = target.position - position
-		var reach: float = 108.0 if empowered else (72.0 if is_player else definition.attack_range)
+		var reach: float = 108.0 if empowered else (72.0 if is_player else enemy_profile().attack_range)
 		if offset.length() <= reach and (empowered or facing.dot(offset.normalized()) > 0.25):
-			var amount: float = state.damage() * (1.8 if empowered else 1.0) if is_player else definition.damage
-			if is_player: amount = critical_damage(amount)
+			var amount: float = state.damage() * (1.8 if empowered else 1.0) if is_player else enemy_profile().damage
+			if is_player: amount = critical_damage(amount * (1 + attack_stealth_bonus))
 			if statuses.has("weaken"): amount *= 1 - statuses.weaken.power
-			if is_boss and boss_phase == 2: amount *= 4.0 / 3.0
-			target.take_damage(amount, offset.normalized())
+			var before: float = target.hp
+			var element: String = "physical" if is_player else enemy_profile().attack_element
+			if target.has_method("take_attack_damage"):
+				target.take_attack_damage(amount, offset.normalized(), element, state.stats().armor_penetration if is_player else 0.0)
+			elif target.has_method("take_elemental_damage"): target.take_elemental_damage(amount, offset.normalized(), element)
+			else: target.take_damage(amount, offset.normalized())
+			on_damage_dealt(maxf(0, before - target.hp))
 
-func take_damage(amount: float, direction: Vector2, element: String = "physical") -> void:
+func take_damage(amount: float, direction: Vector2, element: String = "physical", penetration: float = 0.0) -> void:
 	last_hit = {}
 	if dead:
 		return
 	if not is_finite(amount) or amount <= 0: return
+	alert_time = 4.0
 	if element != "true" and statuses.has("vulnerable"): amount *= 1 + statuses.vulnerable.power
+	if element != "true" and statuses.has("shock"): amount *= 1.15
+	if not is_player and element != "true":
+		if element == "physical": amount *= 100.0 / (100.0 + definition.armor * (1.0 - clampf(penetration, 0, 1)))
+		else: amount *= 1.0 - float(definition.resistances.get("curse" if element in ["shadow","bone","blood"] else element, 0))
 	if is_player:
 		last_hit = CombatRules.defend(amount, state.stats(), element, roll_combat(), roll_combat())
 		if last_hit.dodged:
+			play_animation("dodge", 0.25)
 			queue_redraw()
 			return
 		amount = last_hit.damage
+		if last_hit.blocked: play_animation("block", 0.3)
 		if element != "true":
 			var absorbed := minf(shield, amount)
 			shield -= absorbed
 			amount = maxf(0, amount - absorbed)
 	if world.audio != null: world.audio.cue("hit")
 	hurt_flash = 0.15
+	if amount > 0 and not last_hit.get("blocked", false): play_animation("hurt", 0.15)
 	knockback = direction * 110
 	if is_player:
+		if amount > 0 and element == "physical":
+			if world.has_method("intercept_damage"): amount = world.intercept_damage(amount)
+			wear_equipment("chest", 0.2)
 		state.hp = maxf(0, state.hp - amount)
+		if amount > 0: break_stealth()
 		if amount >= 12: state.survival.injury = minf(100, state.survival.injury + amount * 0.15)
 		hp = state.hp
 		state.changed.emit()
@@ -213,46 +336,14 @@ func take_damage(amount: float, direction: Vector2, element: String = "physical"
 	struck.emit(amount, global_position)
 	if hp <= 0:
 		dead = true
+		play_animation("death", 1.0)
 		collision_layer = 0
 		collision_mask = 0
 		died.emit(self)
 	queue_redraw()
 
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.48))
-	draw_circle(Vector2(0, 2), 19, Color(0, 0, 0, 0.4))
-	draw_set_transform(Vector2.ZERO)
-	if dead:
-		draw_line(Vector2(-16, -3), Vector2(16, 2), Color(0.25, 0.18, 0.16), 12)
-		draw_circle(Vector2(13, -3), 6, Color(0.52, 0.48, 0.39))
-		return
-	var bob := sin(walk_phase) * 2.0 if velocity.length() > 5 else 0.0
-	var armor := Color(0.42, 0.47, 0.5) if is_player else Color(0.36, 0.38, 0.3)
-	if hurt_flash > 0:
-		armor = Color(1, 0.75, 0.6)
-	var stride := sin(walk_phase) * 5
-	draw_line(Vector2(-6, -13), Vector2(-7 + stride, 0), armor.darkened(0.4), 7)
-	draw_line(Vector2(6, -13), Vector2(7 - stride, 0), armor.darkened(0.4), 7)
-	if is_player:
-		draw_colored_polygon(PackedVector2Array([Vector2(-10, -32), Vector2(11, -30), Vector2(16, -3), Vector2(-14, -6)]), Color(0.3, 0.07, 0.09))
-		if not state.bag.equipment.get("cloak", "").is_empty():
-			draw_colored_polygon(PackedVector2Array([Vector2(-13, -32), Vector2(13, -32), Vector2(19, -1), Vector2(-18, -2)]), Color(0.35, 0.4, 0.29))
-	draw_colored_polygon(PackedVector2Array([Vector2(-11, -32 + bob), Vector2(10, -32 + bob), Vector2(8, -12), Vector2(-7, -12)]), armor)
-	draw_line(Vector2(-9, -29 + bob), Vector2(7, -16), armor.lightened(0.25), 2)
-	draw_circle(Vector2(0, -40 + bob), 8, Color(0.55, 0.58, 0.56) if is_player else Color(0.67, 0.67, 0.52))
-	draw_line(Vector2(-5, -40 + bob), Vector2(6, -40 + bob), Color(0.08, 0.1, 0.11), 3)
-	if not is_player:
-		draw_circle(Vector2(-3, -40 + bob), 1.4, Color(1, 0.3, 0.13))
-		draw_circle(Vector2(4, -40 + bob), 1.4, Color(1, 0.3, 0.13))
-	var hand := Vector2(12, -22 + bob)
-	var aim := facing
-	if attack_time > 0:
-		aim = facing.rotated((attack_time / 0.4 - 0.5) * 2)
-	var blade_color: Color = state.ITEMS[state.equipment].tint if is_player else Color(0.5, 0.42, 0.32)
-	draw_line(hand, hand + aim * 31, blade_color, 4)
-	draw_line(hand - aim.orthogonal() * 6, hand + aim.orthogonal() * 6, Color(0.6, 0.43, 0.23), 3)
-	if attack_time > 0 and windup <= 0:
-		draw_arc(Vector2(0, -18), 85 if empowered else 49, facing.angle() - 0.9, facing.angle() + 0.9, 16, Color(1, 0.7, 0.3, attack_time * 2), 4)
+	preload("res://systems/animation/character_visual.gd").draw_body(self)
 	if not is_player and show_health:
 		draw_rect(Rect2(-23, -59, 46, 5), Color(0.08, 0.06, 0.06))
 		draw_rect(Rect2(-22, -58, 44 * hp / max_health, 3), Color(0.75, 0.15, 0.12))

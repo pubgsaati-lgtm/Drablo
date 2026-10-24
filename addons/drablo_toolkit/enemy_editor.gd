@@ -14,15 +14,20 @@ func _ready():
 	var defaults = Enemy.defaults()
 	for key in defaults:
 		var label = Label.new(); label.text = key; add_child(label)
-		if defaults[key] is bool:
+		if defaults[key] is Dictionary or defaults[key] is Array:
+			var json = TextEdit.new(); json.custom_minimum_size=Vector2(260,100); fields[key]=json; add_child(json)
+		elif defaults[key] is bool:
 			var checkbox = CheckBox.new(); fields[key] = checkbox; add_child(checkbox)
 		elif defaults[key] is float:
 			var number = SpinBox.new(); number.min_value = 0; number.max_value = 100000; number.step = 0.05; fields[key] = number; add_child(number)
-		elif key == "corpse_kind":
-			var choice = OptionButton.new(); choice.add_item("skeleton"); choice.add_item("none"); fields[key] = choice; add_child(choice)
+		elif key in ["corpse_kind","behavior","attack_element"]:
+			var choice = OptionButton.new()
+			var options = {"corpse_kind":["skeleton","mage","beast","none"],"behavior":["melee","charger","caster","summoner"],"attack_element":["physical","fire","cold","lightning","poison","shadow","bone"]}
+			for option in options[key]: choice.add_item(option)
+			fields[key] = choice; add_child(choice)
 		else:
 			var line = LineEdit.new(); fields[key] = line; add_child(line)
-	var note = Label.new(); note.text = "loot_table references a runtime loot table ID.\nNew enemies can be placed in the Map tab."; note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; add_child(note)
+	var note = Label.new(); note.text = "loot_table references a runtime loot table ID.\nNew enemies can be placed in the Map tab.\nphases JSON: [{\"hp_below\":0.5,\"behavior\":\"caster\",\"damage_multiplier\":1.5}]\nai JSON: {\"leash_range\":700,\"retreat_below\":0.2,\"preferred_range\":150,\"help_radius\":200}"; note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; add_child(note)
 	overwrite = CheckBox.new(); overwrite.text = "Overwrite existing enemy (keep .bak)"; add_child(overwrite)
 	_button("Validate and save enemy .tres",_save)
 	status = Label.new(); status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; add_child(status)
@@ -36,9 +41,12 @@ func _refresh():
 func _fill(data: Dictionary):
 	for key in fields:
 		var control = fields[key]
-		if control is SpinBox: control.value = data[key]
+		if control is TextEdit: control.text=JSON.stringify(data[key],"  ")
+		elif control is SpinBox: control.value = data[key]
 		elif control is CheckBox: control.button_pressed = data[key]
-		elif control is OptionButton: control.select(0 if data[key] == "skeleton" else 1)
+		elif control is OptionButton:
+			for i in range(control.item_count):
+				if control.get_item_text(i) == data[key]: control.select(i); break
 		else: control.text = data[key]
 	overwrite.button_pressed = false
 func _load_enemy(index: int):
@@ -48,7 +56,11 @@ func _save():
 	var data = {}
 	for key in fields:
 		var control = fields[key]
-		if control is SpinBox: data[key] = control.value
+		if control is TextEdit:
+			var parsed=JSON.parse_string(control.text)
+			if parsed == null: status.text="Invalid JSON in " + key; return
+			data[key]=parsed
+		elif control is SpinBox: data[key] = control.value
 		elif control is CheckBox: data[key] = control.button_pressed
 		elif control is OptionButton: data[key] = control.get_item_text(control.selected)
 		else: data[key] = control.text.strip_edges()

@@ -77,7 +77,7 @@ func run():
 	root.add_child(map_panel)
 	root.add_child(enemy_panel)
 	await process_frame
-	check(map_panel.document.data.id == "kulkapi" and enemy_panel.fields.has("loot_table"),"headless editor panels load runtime map and enemy form")
+	check(map_panel.document.data.id + ".json" == map_panel.maps.get_item_text(map_panel.maps.selected) and enemy_panel.fields.has("loot_table"),"headless editor panels load runtime map and enemy form")
 	map_panel.queue_free()
 	enemy_panel.queue_free()
 	await process_frame

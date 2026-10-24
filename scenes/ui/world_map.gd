@@ -2,6 +2,10 @@ extends Control
 ## Persistent visited-cell map. Assign world before adding to the tree.
 signal close_requested
 signal marker_selected(title: String)
+signal travel_requested(destination: String)
+var travel_destinations: OptionButton
+var travel_status: Label
+const Waypoints=preload("res://systems/world/waypoints.gd")
 const FOG_CELL := 160.0
 # Extents match AStarGrid2D region (-54,-35,109,71), 32-unit cell centers.
 var world_bounds := Rect2(-1744,-1136,3488,2272)
@@ -32,13 +36,15 @@ func _ready():
 		close_button.pressed.connect(func(): close_requested.emit())
 		add_child(close_button)
 		resized.connect(func(): close_button.position = Vector2(size.x - 85,5))
+	if not compact and is_instance_valid(world) and world.get("map_definition")!=null and not world.map_definition.data.is_empty():
+		build_travel_controls()
 	resized.connect(queue_redraw)
 	queue_redraw()
 
 func map_rect() -> Rect2:
 	var padding := 8.0 if compact else 16.0
 	var top := 22.0 if compact else 40.0
-	var bottom := 20.0 if compact else 42.0
+	var bottom := 20.0 if compact else (104.0 if travel_destinations!=null else 42.0)
 	var available = Vector2(maxf(1,size.x - 2 * padding),maxf(1,size.y - top - bottom))
 	var scale_factor = minf(available.x / world_bounds.size.x,available.y / world_bounds.size.y)
 	var extent = world_bounds.size * scale_factor
@@ -79,7 +85,7 @@ func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("121318"))
 	draw_rect(Rect2(Vector2.ONE,size - Vector2(2,2)),Color("716346"),false,2)
 	var font = ThemeDB.fallback_font
-	draw_string(font,Vector2(10,17 if compact else 25),"BÖLGE HARİTASI",HORIZONTAL_ALIGNMENT_LEFT,-1,11 if compact else 18,Color("d0b477"))
+	draw_string(font,Vector2(10,17 if compact else 25),region_title(),HORIZONTAL_ALIGNMENT_LEFT,-1,11 if compact else 18,Color("d0b477"))
 	var rect = map_rect()
 	draw_rect(rect,Color("090b10"))
 	var count = Vector2i(ceili(world_bounds.size.x / FOG_CELL),ceili(world_bounds.size.y / FOG_CELL))
@@ -91,10 +97,11 @@ func _draw():
 			var cell_rect = Rect2(world_to_screen(at),world_to_screen(end) - world_to_screen(at))
 			draw_rect(cell_rect,Color("33382e"))
 			draw_rect(cell_rect,Color("424735"),false,0.5)
-	for marker in LANDMARKS:
+	for marker in current_markers():
 		if not is_explored(marker.position): continue
 		var at = world_to_screen(marker.position)
-		draw_circle(at,3 if compact else 5,Color("d8b66b"))
+		var marker_color: Color={"portal":Color("a98ce0"),"npc":Color("7ac9b0"),"treasure":Color("e6ca65"),"waypoint":Color("61cee7")}.get(marker.kind,Color("d8b66b"))
+		draw_circle(at,3 if compact else 5,marker_color)
 		if not compact:
 			draw_string(font,at + Vector2(8,-6),marker.title,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("e8d6a0"))
 	if is_instance_valid(world):
@@ -109,14 +116,14 @@ func _draw():
 			draw_circle(at,4 if compact else 6,Color("f3edcf"))
 			draw_arc(at,7 if compact else 10,0,TAU,24,Color("cfb776"),1.0)
 	var footer = selected_marker if not selected_marker.is_empty() else ("● Sen  ● Dost  ● Düşman" if compact else "Beyaz: sen  ·  Mavi: dost  ·  Kırmızı: düşman  ·  Altın: yer işareti")
-	draw_string(font,Vector2(10,size.y - 8),footer,HORIZONTAL_ALIGNMENT_LEFT,size.x - 20,10 if compact else 13,Color("c3bcaa"))
+	draw_string(font,Vector2(10,size.y - (76 if travel_destinations!=null else 8)),footer,HORIZONTAL_ALIGNMENT_LEFT,size.x - 20,10 if compact else 13,Color("c3bcaa"))
 	if not compact:
-		draw_string(font,Vector2(10,size.y - 26),"Yalnızca ziyaret edilen bölgeler görünür. İşaretleri seçerek incele.",HORIZONTAL_ALIGNMENT_LEFT,size.x - 20,12,Color("918d81"))
+		draw_string(font,Vector2(10,size.y - (94 if travel_destinations!=null else 26)),"Yalnızca ziyaret edilen bölgeler görünür. İşaretleri seçerek incele.",HORIZONTAL_ALIGNMENT_LEFT,size.x - 20,12,Color("918d81"))
 
 func _gui_input(event: InputEvent):
 	if compact or not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT: return
 	if not map_rect().has_point(event.position): return
-	for marker in LANDMARKS:
+	for marker in current_markers():
 		if is_explored(marker.position) and world_to_screen(marker.position).distance_to(event.position) <= 12:
 			selected_marker = marker.title
 			marker_selected.emit(marker.title)
@@ -127,3 +134,44 @@ func _gui_input(event: InputEvent):
 	selected_marker = "Konum: %d, %d" % [point.x,point.y] if is_explored(point) else "Keşfedilmemiş bölge"
 	queue_redraw()
 	if is_inside_tree(): accept_event()
+
+func region_title() -> String:
+	if is_instance_valid(world) and world.get("map_definition")!=null: return world.map_definition.data.get("title","BÖLGE HARİTASI")
+	return "BÖLGE HARİTASI"
+func current_markers() -> Array:
+	if not is_instance_valid(world) or world.get("map_definition")==null or world.map_definition.data.is_empty():
+		var fallback=LANDMARKS.duplicate(true)
+		for marker in fallback: marker.kind="landmark"
+		return fallback
+	var result=[]
+	var data: Dictionary=world.map_definition.data
+	for landmark in data.landmarks:
+		result.append({"position":Vector2(landmark.position[0],landmark.position[1]),"title":landmark.title,"kind":"landmark"})
+	for portal in data.portals:
+		var title="Geçit: "+portal.get("target_map",portal.id).get_file().get_basename().capitalize()
+		result.append({"position":Vector2(portal.source[0],portal.source[1]),"title":title,"kind":"portal"})
+	if world.get("living")!=null:
+		for npc in data.get("npcs",[]): result.append({"position":world.living.npc_position(npc.id),"title":npc.title,"kind":"npc"})
+	if world.get("treasure")!=null:
+		for cache in world.treasure.markers(data.id):
+			if not cache.opened: result.append({"position":Vector2(cache.position[0],cache.position[1]),"title":cache.title,"kind":"treasure"})
+	for waypoint in Waypoints.points(data):
+		result.append({"position":Vector2(waypoint.position[0],waypoint.position[1]),"title":waypoint.title,"kind":"waypoint"})
+	return result
+
+func build_travel_controls() -> void:
+	var box=VBoxContainer.new(); add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	box.offset_left=12; box.offset_right=-12; box.offset_top=-66; box.offset_bottom=-8
+	var row=HBoxContainer.new(); box.add_child(row)
+	travel_destinations=OptionButton.new(); travel_destinations.size_flags_horizontal=Control.SIZE_EXPAND_FILL; row.add_child(travel_destinations)
+	for destination in Waypoints.destinations(world):
+		travel_destinations.add_item(destination.title)
+		travel_destinations.set_item_metadata(travel_destinations.item_count-1,destination.id)
+	var button=Button.new(); button.text="Yolculuk · 10 dayanıklılık"; row.add_child(button)
+	button.disabled=travel_destinations.item_count==0
+	button.pressed.connect(func():
+		if travel_destinations.selected>=0: travel_requested.emit(travel_destinations.get_item_metadata(travel_destinations.selected)))
+	travel_status=Label.new(); travel_status.add_theme_font_size_override("font_size",12); box.add_child(travel_status)
+	var reason=Waypoints.departure_error(world)
+	travel_status.text=reason if not reason.is_empty() else ("Yeni bölgeleri keşfederek yol taşlarını aç." if travel_destinations.item_count==0 else "Güvenli yolculuk hazır.")

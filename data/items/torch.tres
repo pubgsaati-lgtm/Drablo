@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/inventory/item_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "torch"
+title = "Reçineli Meşale"
+kind = "material"
+use_effect = ""
+width = 1
+height = 2
+max_stack = 5
+price = 8
+weight = 0.6

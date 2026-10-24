@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "id": "deep_mine",
+  "title": "Kör Cevher Madeni",
+  "theme": "crypt",
+  "biome": "mine",
+  "region_level": 9,
+  "climate": {
+    "temperature_offset": -5,
+    "preferred_weather": "clear",
+    "indoors": true
+  },
+  "props": [
+    {
+      "id": "deep_mine_prop_0",
+      "kind": "grave",
+      "position": [
+        -1200,
+        -700
+      ]
+    },
+    {
+      "id": "deep_mine_prop_1",
+      "kind": "grave",
+      "position": [
+        -900,
+        -650
+      ]
+    },
+    {
+      "id": "deep_mine_prop_2",
+      "kind": "grave",
+      "position": [
+        -600,
+        -700
+      ]
+    },
+    {
+      "id": "deep_mine_prop_3",
+      "kind": "grave",
+      "position": [
+        -250,
+        -650
+      ]
+    },
+    {
+      "id": "deep_mine_prop_4",
+      "kind": "grave",
+      "position": [
+        200,
+        -700
+      ]
+    },
+    {
+      "id": "deep_mine_prop_5",
+      "kind": "grave",
+      "position": [
+        550,
+        -650
+      ]
+    },
+    {
+      "id": "deep_mine_prop_6",
+      "kind": "grave",
+      "position": [
+        850,
+        -700
+      ]
+    },
+    {
+      "id": "deep_mine_prop_7",
+      "kind": "grave",
+      "position": [
+        1100,
+        -650
+      ]
+    },
+    {
+      "id": "deep_mine_prop_8",
+      "kind": "grave",
+      "position": [
+        -1100,
+        700
+      ]
+    },
+    {
+      "id": "deep_mine_prop_9",
+      "kind": "grave",
+      "position": [
+        -650,
+        650
+      ]
+    },
+    {
+      "id": "deep_mine_prop_10",
+      "kind": "grave",
+      "position": [
+        -200,
+        700
+      ]
+    },
+    {
+      "id": "deep_mine_prop_11",
+      "kind": "grave",
+      "position": [
+        500,
+        700
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "deep_mine_enemy_0",
+      "definition": "res://data/enemies/mine_thrall.tres",
+      "position": [
+        -600,
+        -450
+      ]
+    },
+    {
+      "id": "deep_mine_enemy_1",
+      "definition": "res://data/enemies/crystal_seer.tres",
+      "position": [
+        -600,
+        300
+      ]
+    },
+    {
+      "id": "deep_mine_enemy_2",
+      "definition": "res://data/enemies/mine_thrall.tres",
+      "position": [
+        0,
+        -200
+      ]
+    },
+    {
+      "id": "deep_mine_enemy_3",
+      "definition": "res://data/enemies/crystal_seer.tres",
+      "position": [
+        0,
+        450
+      ]
+    },
+    {
+      "id": "deep_mine_enemy_4",
+      "definition": "res://data/enemies/mine_thrall.tres",
+      "position": [
+        550,
+        -350
+      ]
+    },
+    {
+      "id": "deep_mine_enemy_5",
+      "definition": "res://data/enemies/crystal_seer.tres",
+      "position": [
+        550,
+        350
+      ]
+    },
+    {
+      "id": "deep_mine_boss",
+      "definition": "res://data/enemies/ore_colossus.tres",
+      "position": [
+        1000,
+        500
+      ]
+    }
+  ],
+  "portals": [
+    {
+      "id": "deep_mine_to_frost_peak",
+      "source": [
+        -1500,
+        0
+      ],
+      "target": [
+        1290.0,
+        0.0
+      ],
+      "target_map": "res://data/maps/frost_peak.json",
+      "radius": 70
+    },
+    {
+      "id": "deep_mine_to_crypt_depths",
+      "source": [
+        1500,
+        0
+      ],
+      "target": [
+        0.0,
+        -860.0
+      ],
+      "target_map": "res://data/maps/crypt_depths.json",
+      "radius": 70
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "deep_mine_refuge",
+      "title": "GÜVENLİ DURAK",
+      "service": "stash",
+      "position": [
+        -1450,
+        350
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "deep_mine_npc",
+      "title": "Madenci Yusuf",
+      "service": "trade",
+      "companion_kind": "priest",
+      "home": [
+        -1400,
+        -150
+      ],
+      "work": [
+        -1300,
+        100
+      ],
+      "work_start": 7,
+      "work_end": 21,
+      "stock_gold": 80,
+      "awareness": 19
+    }
+  ],
+  "containers": [
+    {
+      "id": "deep_mine_cache",
+      "title": "Kör Cevher Madeni Sandığı",
+      "position": [
+        1150,
+        750
+      ],
+      "locked": true,
+      "lock_difficulty": 17,
+      "trap_damage": 18,
+      "hidden": true,
+      "reward": {
+        "gold": 135,
+        "items": {
+          "bandage": 2,
+          "potion": 1
+        }
+      }
+    }
+  ],
+  "animals": [],
+  "terrain": [
+    {
+      "id": "deep_mine_ground_0",
+      "kind": "stone",
+      "position": [
+        -600,
+        0
+      ],
+      "size": [
+        300,
+        1000
+      ],
+      "layer": -2
+    },
+    {
+      "id": "deep_mine_ground_1",
+      "kind": "stone",
+      "position": [
+        0,
+        0
+      ],
+      "size": [
+        300,
+        1000
+      ],
+      "layer": -2
+    },
+    {
+      "id": "deep_mine_ground_2",
+      "kind": "stone",
+      "position": [
+        550,
+        0
+      ],
+      "size": [
+        300,
+        1000
+      ],
+      "layer": -2
+    },
+    {
+      "id": "deep_mine_ground_3",
+      "kind": "dirt",
+      "position": [
+        0,
+        -650
+      ],
+      "size": [
+        1000,
+        250
+      ],
+      "layer": -2
+    }
+  ],
+  "walls": [
+    {
+      "id": "deep_mine_wall_0",
+      "position": [
+        -850,
+        200
+      ],
+      "length": 900,
+      "thickness": 24,
+      "rotation": 90
+    },
+    {
+      "id": "deep_mine_wall_1",
+      "position": [
+        -350,
+        -200
+      ],
+      "length": 800,
+      "thickness": 24,
+      "rotation": 90
+    },
+    {
+      "id": "deep_mine_wall_2",
+      "position": [
+        250,
+        200
+      ],
+      "length": 800,
+      "thickness": 24,
+      "rotation": 90
+    },
+    {
+      "id": "deep_mine_wall_3",
+      "position": [
+        800,
+        -200
+      ],
+      "length": 800,
+      "thickness": 24,
+      "rotation": 90
+    },
+    {
+      "id": "deep_mine_wall_4",
+      "position": [
+        -1100,
+        -850
+      ],
+      "length": 650,
+      "thickness": 24,
+      "rotation": 0
+    },
+    {
+      "id": "deep_mine_wall_5",
+      "position": [
+        1050,
+        850
+      ],
+      "length": 600,
+      "thickness": 24,
+      "rotation": 0
+    }
+  ],
+  "lights": [
+    {
+      "id": "deep_mine_light_0",
+      "position": [
+        -1000,
+        -50
+      ],
+      "color": [
+        0.4,
+        0.8,
+        0.7
+      ],
+      "energy": 1.2,
+      "radius": 180
+    },
+    {
+      "id": "deep_mine_light_1",
+      "position": [
+        0,
+        500
+      ],
+      "color": [
+        0.4,
+        0.8,
+        0.7
+      ],
+      "energy": 1.2,
+      "radius": 180
+    },
+    {
+      "id": "deep_mine_light_2",
+      "position": [
+        1000,
+        350
+      ],
+      "color": [
+        0.4,
+        0.8,
+        0.7
+      ],
+      "energy": 1.2,
+      "radius": 180
+    }
+  ]
+}

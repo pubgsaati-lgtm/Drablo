@@ -55,17 +55,19 @@ func _commit(candidate: Dictionary) -> bool:
 	data = candidate
 	return true
 func add_entry(category: String,entry: Dictionary) -> bool:
-	if not category in ["props","spawns"] or data.is_empty(): return false
+	if not category in ["props","spawns","terrain","lights","walls","portals","landmarks","weather_zones"] or data.is_empty(): return false
 	var candidate = data.duplicate(true)
+	if not candidate.has(category): candidate[category] = []
 	candidate[category].append(entry.duplicate(true))
 	return _commit(candidate)
 func move_entry(category: String,index: int,at: Vector2) -> bool:
-	if not category in ["props","spawns"] or data.is_empty() or index < 0 or index >= data[category].size(): return false
+	if not category in ["props","spawns","terrain","lights","walls","portals","landmarks","weather_zones"] or data.is_empty() or index < 0 or index >= data[category].size(): return false
 	var candidate = data.duplicate(true)
-	candidate[category][index].position = [at.x,at.y]
+	if category == "portals": candidate[category][index].source = [at.x,at.y]
+	else: candidate[category][index].position = [at.x,at.y]
 	return _commit(candidate)
 func remove_entry(category: String,index: int) -> bool:
-	if not category in ["props","spawns"] or data.is_empty() or index < 0 or index >= data[category].size(): return false
+	if not category in ["props","spawns","terrain","lights","walls","portals","landmarks","weather_zones"] or data.is_empty() or index < 0 or index >= data[category].size(): return false
 	var candidate = data.duplicate(true)
 	candidate[category].remove_at(index)
 	return _commit(candidate)
@@ -91,3 +93,10 @@ func save_to(folder: String = "res://data/maps",overwrite: bool = false) -> Stri
 	file.close()
 	if FileAccess.file_exists(path) and DirAccess.copy_absolute(path,path + ".bak") != OK: return "Cannot preserve original map."
 	return "" if DirAccess.rename_absolute(path + ".pending",path) == OK else "Cannot replace map."
+
+func update_entry(category: String,index: int,values: Dictionary) -> bool:
+	if not category in ["props","spawns","terrain","lights","walls","portals","landmarks","weather_zones"] or index < 0 or index >= data.get(category,[]).size(): return false
+	var candidate = data.duplicate(true)
+	candidate[category][index].merge(values,true)
+	if category == "portals" and candidate[category][index].get("target_map", "") == "": candidate[category][index].erase("target_map")
+	return _commit(candidate)

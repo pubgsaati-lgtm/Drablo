@@ -1,3 +1,4 @@
+@tool
 extends Resource
 class_name ItemDefinition
 
@@ -13,3 +14,9 @@ class_name ItemDefinition
 @export var slots: Array[String] = []
 @export var use_effect: String = "heal"
 @export var modifiers: Dictionary = {}
+@export var icon: Texture2D
+@export var required_level: int = 1
+@export var required_attributes: Dictionary = {}
+@export var price: int = 0
+@export var weight: float = 0.0
+@export var visual_type: String = ""

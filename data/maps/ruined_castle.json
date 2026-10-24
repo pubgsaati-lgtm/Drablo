@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "id": "ruined_castle",
+  "title": "Kül Tacı Kalesi",
+  "theme": "ruins",
+  "biome": "castle",
+  "region_level": 7,
+  "climate": {
+    "temperature_offset": -4,
+    "preferred_weather": "storm",
+    "indoors": false
+  },
+  "props": [
+    {
+      "id": "ruined_castle_prop_0",
+      "kind": "house",
+      "position": [
+        -1100,
+        -650
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_1",
+      "kind": "house",
+      "position": [
+        -700,
+        -650
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_2",
+      "kind": "house",
+      "position": [
+        700,
+        -650
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_3",
+      "kind": "house",
+      "position": [
+        1100,
+        -650
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_4",
+      "kind": "house",
+      "position": [
+        -1100,
+        650
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_5",
+      "kind": "house",
+      "position": [
+        1100,
+        650
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_6",
+      "kind": "house",
+      "position": [
+        -900,
+        200
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_7",
+      "kind": "house",
+      "position": [
+        900,
+        200
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_8",
+      "kind": "house",
+      "position": [
+        -500,
+        650
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_9",
+      "kind": "house",
+      "position": [
+        500,
+        650
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_10",
+      "kind": "grave",
+      "position": [
+        200,
+        -750
+      ]
+    },
+    {
+      "id": "ruined_castle_prop_11",
+      "kind": "grave",
+      "position": [
+        450,
+        -750
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "id": "ruined_castle_enemy_0",
+      "definition": "res://data/enemies/vowbreaker.tres",
+      "position": [
+        -800,
+        -300
+      ]
+    },
+    {
+      "id": "ruined_castle_enemy_1",
+      "definition": "res://data/enemies/castle_arbalist.tres",
+      "position": [
+        -450,
+        50
+      ]
+    },
+    {
+      "id": "ruined_castle_enemy_2",
+      "definition": "res://data/enemies/vowbreaker.tres",
+      "position": [
+        -150,
+        -300
+      ]
+    },
+    {
+      "id": "ruined_castle_enemy_3",
+      "definition": "res://data/enemies/castle_arbalist.tres",
+      "position": [
+        200,
+        250
+      ]
+    },
+    {
+      "id": "ruined_castle_enemy_4",
+      "definition": "res://data/enemies/vowbreaker.tres",
+      "position": [
+        550,
+        -300
+      ]
+    },
+    {
+      "id": "ruined_castle_enemy_5",
+      "definition": "res://data/enemies/castle_arbalist.tres",
+      "position": [
+        800,
+        150
+      ]
+    },
+    {
+      "id": "ruined_castle_boss",
+      "definition": "res://data/enemies/cinder_regent.tres",
+      "position": [
+        1000,
+        500
+      ]
+    }
+  ],
+  "portals": [
+    {
+      "id": "ruined_castle_to_monastery",
+      "source": [
+        -1500,
+        0
+      ],
+      "target": [
+        1290.0,
+        0.0
+      ],
+      "target_map": "res://data/maps/monastery.json",
+      "radius": 70
+    },
+    {
+      "id": "ruined_castle_to_old_ruins",
+      "source": [
+        0,
+        1000
+      ],
+      "target": [
+        1290.0,
+        0.0
+      ],
+      "target_map": "res://data/maps/old_ruins.json",
+      "radius": 70
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "ruined_castle_refuge",
+      "title": "GÜVENLİ DURAK",
+      "service": "stash",
+      "position": [
+        -1450,
+        350
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "ruined_castle_npc",
+      "title": "Sürgün Levazımcı",
+      "service": "trade",
+      "companion_kind": "priest",
+      "home": [
+        -1400,
+        -150
+      ],
+      "work": [
+        -1300,
+        100
+      ],
+      "work_start": 7,
+      "work_end": 21,
+      "stock_gold": 70,
+      "awareness": 17
+    }
+  ],
+  "containers": [
+    {
+      "id": "ruined_castle_cache",
+      "title": "Kül Tacı Kalesi Sandığı",
+      "position": [
+        1150,
+        750
+      ],
+      "locked": true,
+      "lock_difficulty": 15,
+      "trap_damage": 14,
+      "hidden": false,
+      "reward": {
+        "gold": 105,
+        "items": {
+          "bandage": 2,
+          "potion": 1
+        }
+      }
+    }
+  ],
+  "animals": [],
+  "terrain": [
+    {
+      "id": "ruined_castle_ground_0",
+      "kind": "stone",
+      "position": [
+        0,
+        0
+      ],
+      "size": [
+        1000,
+        1000
+      ],
+      "layer": -2
+    },
+    {
+      "id": "ruined_castle_ground_1",
+      "kind": "dirt",
+      "position": [
+        0,
+        700
+      ],
+      "size": [
+        250,
+        400
+      ],
+      "layer": -2
+    }
+  ],
+  "walls": [
+    {
+      "id": "ruined_castle_wall_0",
+      "position": [
+        -1200,
+        0
+      ],
+      "length": 1000,
+      "thickness": 24,
+      "rotation": 90
+    },
+    {
+      "id": "ruined_castle_wall_1",
+      "position": [
+        1200,
+        0
+      ],
+      "length": 1000,
+      "thickness": 24,
+      "rotation": 90
+    },
+    {
+      "id": "ruined_castle_wall_2",
+      "position": [
+        0,
+        -850
+      ],
+      "length": 1000,
+      "thickness": 24,
+      "rotation": 0
+    },
+    {
+      "id": "ruined_castle_wall_3",
+      "position": [
+        -700,
+        -850
+      ],
+      "length": 400,
+      "thickness": 24,
+      "rotation": 0
+    },
+    {
+      "id": "ruined_castle_wall_4",
+      "position": [
+        700,
+        -850
+      ],
+      "length": 400,
+      "thickness": 24,
+      "rotation": 0
+    },
+    {
+      "id": "ruined_castle_wall_5",
+      "position": [
+        -700,
+        850
+      ],
+      "length": 700,
+      "thickness": 24,
+      "rotation": 0
+    },
+    {
+      "id": "ruined_castle_wall_6",
+      "position": [
+        700,
+        850
+      ],
+      "length": 700,
+      "thickness": 24,
+      "rotation": 0
+    }
+  ],
+  "lights": [
+    {
+      "id": "ruined_castle_light_0",
+      "position": [
+        -1000,
+        -50
+      ],
+      "color": [
+        1,
+        0.45,
+        0.15
+      ],
+      "energy": 1.2,
+      "radius": 180
+    },
+    {
+      "id": "ruined_castle_light_1",
+      "position": [
+        0,
+        500
+      ],
+      "color": [
+        1,
+        0.45,
+        0.15
+      ],
+      "energy": 1.2,
+      "radius": 180
+    },
+    {
+      "id": "ruined_castle_light_2",
+      "position": [
+        1000,
+        350
+      ],
+      "color": [
+        1,
+        0.45,
+        0.15
+      ],
+      "energy": 1.2,
+      "radius": 180
+    }
+  ]
+}

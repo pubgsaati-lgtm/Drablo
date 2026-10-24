@@ -1,0 +1,6 @@
+{
+ "wolf":{"title":"Külkurdu","hp":85,"damage":14,"speed":180,"role":"striker","diet":["raw_meat","cooked_meat"],"trust_gain":35,"required_level":1},
+ "bear":{"title":"Boz Ayı","hp":185,"damage":20,"speed":120,"role":"tank","diet":["raw_meat","cooked_meat"],"trust_gain":25,"required_level":3},
+ "boar":{"title":"Diken Domuzu","hp":140,"damage":17,"speed":150,"role":"tank","diet":["bread","cooked_meat"],"trust_gain":30,"required_level":2},
+ "raven":{"title":"Gece Kuzgunu","hp":60,"damage":10,"speed":215,"role":"ranged","diet":["raw_meat","bread"],"trust_gain":30,"required_level":2}
+}

@@ -2,6 +2,7 @@ extends StaticBody2D
 
 var kind := "tree"
 var variant := 0
+var art: Texture2D
 
 func _ready() -> void:
 	collision_layer = 1
@@ -11,11 +12,22 @@ func _ready() -> void:
 	shape.radius = 19 if kind == "tree" else (48 if kind == "house" else 15)
 	collider.shape = shape
 	add_child(collider)
+	var asset: String = {"tree":"ancient_fir.png", "house":"kulkapi_cottage.png"}.get(kind, "")
+	if not asset.is_empty(): art = preload("res://systems/animation/asset_cache.gd").texture("res://assets/environment/" + asset)
+	if kind == "tree":
+		var wind := ShaderMaterial.new()
+		wind.shader = preload("res://assets/environment/tree_wind.gdshader")
+		wind.set_shader_parameter("phase", position.x * 0.02)
+		material = wind
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.5))
 	draw_circle(Vector2.ZERO, 34 if kind == "tree" else 55, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO)
+	if art != null:
+		var rect := Rect2(-66, -153, 132, 158) if kind == "tree" else Rect2(-150, -189, 300, 200)
+		draw_texture_rect(art, rect, false)
+		return
 	if kind == "tree":
 		draw_line(Vector2.ZERO, Vector2(4, -90), Color(0.19, 0.16, 0.13), 12)
 		for i in range(4):

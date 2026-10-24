@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://systems/inventory/item_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "leather_belt"
+title = "Sağlam kemer"
+kind = "armor"
+width = 1
+height = 2
+slots = Array[String](["waist"])
+modifiers = {"flat": {"armor": 2.0}}
+price = 22
+weight = 2.0
+visual_type = "waist"
+tint = Color(0.48, 0.55, 0.6, 1)

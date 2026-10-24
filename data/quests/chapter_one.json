@@ -1,10 +1,149 @@
 {
   "quests": {
-    "grave_watch": {"title":"Mezarlığın Nöbeti", "kind":"kill", "prefix":"grave_guard_", "target":9, "reward":{"gold":75}},
-    "crypt_path": {"title":"Kriptanın Eşiği", "kind":"explore", "match":"crypt", "target":1, "reward":{"gold":25}},
-    "lost_cache": {"title":"Kayıp Nöbetçinin Sandığı", "kind":"treasure", "match":"crypt_cache", "target":1, "reward":{"gold":50}}
+    "grave_watch": {
+      "title": "Mezarlığın Nöbeti",
+      "kind": "kill",
+      "prefix": "grave_guard_",
+      "target": 9,
+      "reward": {
+        "gold": 75
+      }
+    },
+    "crypt_path": {
+      "title": "Kriptanın Eşiği",
+      "kind": "explore",
+      "match": "crypt",
+      "target": 1,
+      "reward": {
+        "gold": 25
+      }
+    },
+    "lost_cache": {
+      "title": "Kayıp Nöbetçinin Sandığı",
+      "kind": "treasure",
+      "match": "crypt_cache",
+      "target": 1,
+      "reward": {
+        "gold": 50
+      }
+    },
+    "explore_cemetery": {
+      "title": "Çanlı Mezarlık Yolculuğu",
+      "kind": "explore",
+      "match": "cemetery",
+      "target": 1,
+      "reward": {
+        "gold": 30
+      }
+    },
+    "clear_cemetery": {
+      "title": "Çanlı Mezarlık Tehdidi",
+      "kind": "kill",
+      "match": "cemetery_boss",
+      "target": 1,
+      "reward": {
+        "gold": 60,
+        "items": {
+          "potion": 2
+        }
+      }
+    },
+    "explore_monastery": {
+      "title": "Sessiz Yemin Manastırı Yolculuğu",
+      "kind": "explore",
+      "match": "monastery",
+      "target": 1,
+      "reward": {
+        "gold": 50
+      }
+    },
+    "clear_monastery": {
+      "title": "Sessiz Yemin Manastırı Tehdidi",
+      "kind": "kill",
+      "match": "monastery_boss",
+      "target": 1,
+      "reward": {
+        "gold": 100,
+        "items": {
+          "potion": 2
+        }
+      }
+    },
+    "explore_ruined_castle": {
+      "title": "Kül Tacı Kalesi Yolculuğu",
+      "kind": "explore",
+      "match": "ruined_castle",
+      "target": 1,
+      "reward": {
+        "gold": 70
+      }
+    },
+    "clear_ruined_castle": {
+      "title": "Kül Tacı Kalesi Tehdidi",
+      "kind": "kill",
+      "match": "ruined_castle_boss",
+      "target": 1,
+      "reward": {
+        "gold": 140,
+        "items": {
+          "potion": 2
+        }
+      }
+    },
+    "explore_frost_peak": {
+      "title": "Kırağı Geçidi Yolculuğu",
+      "kind": "explore",
+      "match": "frost_peak",
+      "target": 1,
+      "reward": {
+        "gold": 80
+      }
+    },
+    "clear_frost_peak": {
+      "title": "Kırağı Geçidi Tehdidi",
+      "kind": "kill",
+      "match": "frost_peak_boss",
+      "target": 1,
+      "reward": {
+        "gold": 160,
+        "items": {
+          "potion": 2
+        }
+      }
+    },
+    "explore_deep_mine": {
+      "title": "Kör Cevher Madeni Yolculuğu",
+      "kind": "explore",
+      "match": "deep_mine",
+      "target": 1,
+      "reward": {
+        "gold": 90
+      }
+    },
+    "clear_deep_mine": {
+      "title": "Kör Cevher Madeni Tehdidi",
+      "kind": "kill",
+      "match": "deep_mine_boss",
+      "target": 1,
+      "reward": {
+        "gold": 180,
+        "items": {
+          "potion": 2
+        }
+      }
+    }
   },
   "treasures": {
-    "crypt_cache": {"title":"Kripta Sandığı", "region":"crypt", "clue":"Kırık mezarın ardında, kriptanın doğu duvarında.", "reward":{"gold":80,"items":{"bandage":1}}}
+    "crypt_cache": {
+      "title": "Kripta Sandığı",
+      "region": "crypt",
+      "clue": "Kırık mezarın ardında, kriptanın doğu duvarında.",
+      "reward": {
+        "gold": 80,
+        "items": {
+          "bandage": 1
+        }
+      }
+    }
   }
 }

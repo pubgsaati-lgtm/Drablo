@@ -22,6 +22,14 @@ func _ready():
 	map_tab.add_child(preload("res://addons/drablo_toolkit/map_editor.gd").new())
 	var enemy_tab = _tab(tabs,"Enemies")
 	enemy_tab.add_child(preload("res://addons/drablo_toolkit/enemy_editor.gd").new())
+	var loot_tab = _tab(tabs,"Loot")
+	loot_tab.add_child(preload("res://addons/drablo_toolkit/loot_editor.gd").new())
+	var skill_maker_tab = _tab(tabs,"Skill Maker")
+	skill_maker_tab.add_child(preload("res://addons/drablo_toolkit/skill_editor.gd").new())
+	var class_tab = _tab(tabs,"Classes")
+	class_tab.add_child(preload("res://addons/drablo_toolkit/class_editor.gd").new())
+	var survival_tab = _tab(tabs,"Survival")
+	survival_tab.add_child(preload("res://addons/drablo_toolkit/survival_editor.gd").new())
 	var item_tab = _tab(tabs,"Items")
 	item_list = OptionButton.new()
 	item_tab.add_child(item_list)
@@ -31,11 +39,11 @@ func _ready():
 	item_tab.add_child(row)
 	_button(row,"New",_new_item)
 	_button(row,"Duplicate",_duplicate_item)
-	for key in ["id","title","kind","rarity","power","width","height","max_stack","slots","modifiers","use_effect"]:
+	for key in ["id","title","kind","rarity","power","width","height","max_stack","slots","modifiers","use_effect","required_level","required_attributes","price","weight","visual_type"]:
 		var label = Label.new()
-		label.text = key + (" (JSON)" if key in ["slots","modifiers"] else "")
+		label.text = key + (" (JSON)" if key in ["slots","modifiers","required_attributes"] else "")
 		item_tab.add_child(label)
-		if key in ["slots","modifiers"]:
+		if key in ["slots","modifiers","required_attributes"]:
 			var edit = TextEdit.new()
 			edit.custom_minimum_size.y = 65
 			fields[key] = edit
@@ -45,7 +53,7 @@ func _ready():
 			for kind in ["weapon","consumable","armor","material"]: option.add_item(kind)
 			fields[key] = option
 			item_tab.add_child(option)
-		elif key in ["rarity","power","width","height","max_stack"]:
+		elif key in ["rarity","power","width","height","max_stack","required_level","price","weight"]:
 			var number = SpinBox.new()
 			number.min_value = 0
 			number.max_value = 999999
@@ -77,7 +85,7 @@ func _ready():
 	image_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	item_tab.add_child(image_preview)
 	var preview_note = Label.new()
-	preview_note.text = "Texture preview only; ItemDefinition has no icon field."
+	preview_note.text = "Görsel eşya Resource dosyasına kaydedilir; çantada aynı görsel kullanılır."
 	preview_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	item_tab.add_child(preview_note)
 	texture_dialog = EditorFileDialog.new()
@@ -89,12 +97,9 @@ func _ready():
 		if texture is Texture2D: image_preview.texture = texture
 		else: status.text = "Selected resource is not a Texture2D.")
 	add_child(texture_dialog)
-	var weather_tab = _tab(tabs,"Weather")
-	weather = TextEdit.new()
-	weather.custom_minimum_size = Vector2(280,420)
-	weather_tab.add_child(weather)
-	_button(weather_tab,"Reload states.json",_load_weather)
-	_button(weather_tab,"Validate and save weather",_save_weather)
+	var weather_form = preload("res://addons/drablo_toolkit/weather_editor.gd").new()
+	weather_form.name = "Weather"
+	tabs.add_child(weather_form)
 	var skill_tab = _tab(tabs,"Skills")
 	skills = OptionButton.new()
 	for id in Data.skill_ids(): skills.add_item(id)
@@ -114,7 +119,6 @@ func _ready():
 	add_child(status)
 	_reload_items()
 	_new_item()
-	_load_weather()
 	_preview_skill()
 
 func _tab(tabs: TabContainer,title: String) -> VBoxContainer:
@@ -142,6 +146,7 @@ func _reload_items():
 			item_list.set_item_metadata(item_list.item_count - 1,"res://data/items/" + file)
 
 func _fill(data: Dictionary):
+	image_preview.texture = data.get("icon")
 	for key in fields:
 		var control = fields[key]
 		if control is SpinBox: control.value = data.get(key,0)
@@ -149,11 +154,11 @@ func _fill(data: Dictionary):
 			for index in range(control.item_count):
 				if control.get_item_text(index) == data.get(key,"weapon"): control.select(index)
 		elif control is ColorPickerButton: control.color = data.get(key,Color.WHITE)
-		else: control.text = JSON.stringify(data.get(key,[] if key == "slots" else {}),"\t") if key in ["slots","modifiers"] else str(data.get(key,""))
+		else: control.text = JSON.stringify(data.get(key,[] if key == "slots" else {}),"\t") if key in ["slots","modifiers","required_attributes"] else str(data.get(key,""))
 	overwrite.button_pressed = false
 
 func _new_item():
-	_fill({"id":"new_item","title":"New item","kind":"weapon","rarity":0,"power":1,"width":1,"height":1,"max_stack":1,"slots":[],"modifiers":{},"use_effect":"heal"})
+	_fill({"id":"new_item","title":"New item","kind":"weapon","rarity":0,"power":1,"width":1,"height":1,"max_stack":1,"slots":[],"modifiers":{},"use_effect":"heal","required_level":1,"required_attributes":{},"price":0,"weight":0,"visual_type":"sword"})
 
 func _duplicate_item():
 	fields.id.text += "_copy"
@@ -169,12 +174,13 @@ func _load_selected(index: int):
 
 func _save_item():
 	var data = {}
+	data.icon = image_preview.texture
 	for key in fields:
 		var control = fields[key]
 		if control is SpinBox: data[key] = control.value
 		elif control is OptionButton: data[key] = control.get_item_text(control.selected)
 		elif control is ColorPickerButton: data[key] = control.color
-		elif key in ["slots","modifiers"]:
+		elif key in ["slots","modifiers","required_attributes"]:
 			var parser = JSON.new()
 			if parser.parse(control.text) != OK:
 				status.text = key + ": " + parser.get_error_message()

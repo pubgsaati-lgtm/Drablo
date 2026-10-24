@@ -31,6 +31,8 @@ func inventory_menu() -> void:
 		var definition = main.state.ITEMS[item.definition_id]
 		detail.text = "%s · Güç %.0f · Dayanıklılık %.0f · Adet %d" % [definition.title, definition.power, item.durability, item.quantity])
 	grid.item_activated.connect(func(id):
+		if main.state.ITEMS[main.state.bag.items[id].definition_id].use_effect == "read":
+			read_book(main.state.bag.items[id].definition_id); return
 		if main.state.ITEMS[main.state.bag.items[id].definition_id].kind == "consumable": main.state.consume_instance(id)
 		else: main.state.equip_instance(id)
 		inventory_menu())
@@ -54,13 +56,28 @@ func inventory_menu() -> void:
 				main.state.bag.items.erase(selected_id); main.world.sync_loot()
 		inventory_menu())
 	main.label_in(left, "Altın: %d    Hasar: %.1f    Zırh: %.1f" % [main.state.gold, main.state.damage(), main.state.stats().armor])
+	var filters := HBoxContainer.new(); left.add_child(filters)
+	main.label_in(filters, "Yerdeki ganimet:", 13)
+	var minimum := OptionButton.new(); filters.add_child(minimum)
+	for rarity in ["Tümü", "Nadir+", "Epik+", "Efsanevi+", "Mitik"]: minimum.add_item(rarity)
+	var filter: Dictionary = main.state.quest_flags.get("loot_filter", {"minimum":0,"own_class":false})
+	minimum.select(int(filter.minimum))
+	var own := CheckButton.new(); own.text = "Sınıfıma uygun"; own.button_pressed = filter.own_class; filters.add_child(own)
+	minimum.item_selected.connect(func(index):
+		main.state.quest_flags.loot_filter = {"minimum":index,"own_class":own.button_pressed})
+	own.toggled.connect(func(enabled):
+		main.state.quest_flags.loot_filter = {"minimum":minimum.selected,"own_class":enabled})
+	main.label_in(left, "Alt tuşu: filtrelenen ganimetleri de göster", 12)
 	var equipment := GridContainer.new()
 	equipment.columns = 2
 	row.add_child(equipment)
 	for slot in main.state.bag.equipment:
 		var id: String = main.state.bag.equipment[slot]
 		var title: String = main.state.ITEMS[main.state.bag.items[id].definition_id].title if not id.is_empty() else "—"
-		var button: Button = main.button_in(equipment, SLOT_LABELS.get(slot, slot) + "\n" + title, func(): main.state.unequip_slot(slot); inventory_menu())
+		var button: Button = main.button_in(equipment, SLOT_LABELS.get(slot, slot) + "\n" + title, func():
+			if main.state.bag.items.has(selected_id): main.state.equip_instance(selected_id, slot)
+			else: main.state.unequip_slot(slot)
+			inventory_menu())
 		button.custom_minimum_size = Vector2(205, 50)
 		button.add_theme_font_size_override("font_size", 13)
 	main.button_in(box, "Oyuna Dön", main.resume_game)
@@ -82,6 +99,7 @@ func stash_menu() -> void:
 		main.state.bag.transfer_to(selected_id, main.state.stash); stash_menu())
 	main.button_in(actions, "Kasadan çantaya", func():
 		main.state.stash.transfer_to(selected_stash_id, main.state.bag); stash_menu())
+	main.button_in(actions, "Bekleyen ganimet", overflow_menu)
 	main.button_in(box, "Oyuna Dön", main.resume_game)
 
 func skills_menu() -> void:
@@ -107,7 +125,11 @@ func skills_menu() -> void:
 			var row := HBoxContainer.new(); column.add_child(row)
 			var button: Button = main.button_in(row, "%s [%d/%d]\nSv %d · %d puan" % [skill.title, rank, skill.max_rank, skill.required_level, skill.point_cost], func(): main.state.learn_skill(id); skills_menu())
 			button.custom_minimum_size = Vector2(245, 58); button.add_theme_font_size_override("font_size", 13)
-			button.tooltip_text = "Mana %.0f · Bekleme %.1f sn\n%s\nÖn koşul: %s" % [skill.mana_cost, skill.cooldown, skill.description, str(skill.prerequisites)]
+			if not skill.icon_path.is_empty():
+				button.icon = load(skill.icon_path); button.expand_icon = true; button.add_theme_constant_override("icon_max_width", 32)
+			var prerequisites: Array[String] = []
+			for required in skill.prerequisites: prerequisites.append(main.state.skills.catalog[required].title + " " + str(skill.prerequisites[required]))
+			button.tooltip_text = "Mana %.0f · Can %.0f · Bekleme %.1f sn\n%s\nÖn koşul: %s\nÖzel kaynak: %s\nBiçim: %s%s" % [skill.mana_cost, skill.health_cost, skill.cooldown, skill.description, ", ".join(prerequisites), str(skill.resource_cost), skill.required_form, " · Gizlilik gerekli" if skill.requires_stealth else ""]
 			if rank > 0 and not skill.passive:
 				main.button_in(row, "Ata", func(): main.state.hotbar[slots.selected] = id; skills_menu())
 	var actions := HBoxContainer.new(); box.add_child(actions)
@@ -117,6 +139,11 @@ func skills_menu() -> void:
 func camp_menu() -> void:
 	var box := panel("HAYATTA KALMA / KAMP", 680, 560)
 	var s = main.state.survival
+	var conditions: Array[String] = []
+	for effect in s.status_labels(): conditions.append("%s · %s" % [effect.title, effect.stage])
+	if not conditions.is_empty():
+		var condition_label: Label = main.label_in(box, ", ".join(conditions), 14)
+		condition_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	main.label_in(box, "Açlık %.0f · Susuzluk %.0f · Yorgunluk %.0f\nIslaklık %.0f · Vücut ısısı %.1f °C\nHastalık %.0f · Yaralanma %.0f\n%s · Ateş yakıtı %.0f sn" % [s.hunger, s.thirst, s.fatigue, s.wetness, s.body_temperature, s.disease, s.injury, "İç mekân" if main.world.indoors else "Açık alan", main.state.camp.fuel], 19)
 	main.button_in(box, "Ateş yak / besle (1 odun)", func(): main.world.build_fire(); camp_menu())
 	main.button_in(box, "Uyu (güvenli barınak/ateş)", func(): main.world.rest_at_camp(); camp_menu())
@@ -125,17 +152,27 @@ func camp_menu() -> void:
 		camp_menu())
 	main.button_in(box, "Bandaj yap (2 kumaş)", func(): main.world.economy.craft("bandage"); camp_menu())
 	main.button_in(box, "Çantadan ye / iç / tedavi ol", inventory_menu)
+	main.button_in(box, "Öğrenilen tarifler ve üretim", crafting_menu)
+	main.button_in(box, "Meşale ve fener", lighting_menu)
 	main.button_in(box, "Oyuna Dön", main.resume_game)
 
 func party_menu() -> void:
-	var box := panel("EKİP · %d / 3" % main.state.party.members.size(), 820, 560)
+	var box := panel("EKİP · %d / 3" % main.state.party.members.size(), 820, 680)
 	main.label_in(box, "Emir: " + {"follow": "Takip", "wait": "Bekle", "defend": "Koru", "attack": "Saldır", "retreat": "Geri çekil", "passive": "Pasif", "search": "Araştır"}[main.state.party.order])
 	var orders := GridContainer.new(); orders.columns = 4; box.add_child(orders)
 	for pair in [["follow", "Takip"], ["wait", "Bekle"], ["defend", "Koru"], ["attack", "Saldır"], ["retreat", "Geri çekil"], ["passive", "Pasif"], ["search", "Araştır"]]:
 		main.button_in(orders, pair[1], func(): main.state.party.command(pair[0]); party_menu())
 	for member in main.state.party.members:
 		main.label_in(box, "%s · %s · Sv %d · HP %.0f/%.0f" % [member.id, member.kind, member.level, member.hp, member.max_hp])
+		main.label_in(box, "Sadakat %.0f · Bağ %.0f · Eğitim %d" % [member.get("loyalty", 100), member.get("bond", 0), member.get("training", 0)], 13)
 		var row := HBoxContainer.new(); box.add_child(row)
+		main.button_in(row, "Ekipman / Çanta", func(): companion_inventory(member.id))
+		main.button_in(row, "Besle", func():
+			if main.world.has_method("feed_companion"): main.world.feed_companion(member.id)
+			party_menu())
+		main.button_in(row, "Eğit", func():
+			if main.world.has_method("train_companion"): main.world.train_companion(member.id)
+			party_menu())
 		main.button_in(row, "İyileştir (1 iksir)", func():
 			if member.hp > 0 and member.hp < member.max_hp and main.state.remove_material("potion"):
 				main.state.party.heal_member(member.id, 40)
@@ -166,10 +203,104 @@ func trade_menu() -> void:
 
 func quests_menu() -> void:
 	var box := panel("GÖREVLER / DEFINE", 800, 570)
-	for id in ["grave_watch", "crypt_path", "lost_cache"]:
+	var scroll := ScrollContainer.new(); scroll.custom_minimum_size = Vector2(740, 380); box.add_child(scroll)
+	var list := VBoxContainer.new(); scroll.add_child(list)
+	for id in main.world.journal.catalog:
 		var progress: Dictionary = main.world.journal.progress(id)
-		main.label_in(box, "%s · %d / %d%s" % [main.world.journal.catalog[id].title, progress.current, progress.target, " · Ödül alındı" if progress.claimed else ""], 19)
-		var button: Button = main.button_in(box, "Ödülü al", func(): main.world.journal.claim(id); quests_menu())
+		main.label_in(list, "%s · %d / %d%s" % [main.world.journal.catalog[id].title, progress.current, progress.target, " · Ödül alındı" if progress.claimed else ""], 19)
+		var button: Button = main.button_in(list, "Ödülü al", func(): main.world.journal.claim(id); quests_menu())
 		button.disabled = not progress.complete or progress.claimed
 	main.label_in(box, "Eski taş yazıt: Doğudaki mezarlığı geç.\nKripta kapısı yolun sonunda (900, 450).\nMuhafızın ardındaki sandıkta kayıp hazine saklı.", 16)
 	main.button_in(box, "Oyuna Dön", main.resume_game)
+
+func read_book(id: String, page: int = 0) -> void:
+	if not main.world.economy.read_book(id): return
+	var pages: Array = main.world.economy.book_pages(id)
+	var box := panel(main.state.ITEMS[id].title, 740, 530)
+	var body: Label = main.label_in(box, pages[clampi(page, 0, pages.size() - 1)], 22)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(680, 280)
+	main.label_in(box, "Sayfa %d / %d · Bilgi karaktere işlendi" % [page + 1, pages.size()])
+	var row := HBoxContainer.new(); box.add_child(row)
+	if page > 0: main.button_in(row, "Önceki", func(): read_book(id, page - 1))
+	if page + 1 < pages.size(): main.button_in(row, "Sonraki", func(): read_book(id, page + 1))
+	main.button_in(box, "Çantaya dön", inventory_menu)
+
+func crafting_menu() -> void:
+	var box := panel("ÜRETİM VE ÖĞRENİLEN BİLGİ", 830, 620)
+	for id in main.world.economy.recipes:
+		var recipe: Dictionary = main.world.economy.recipes[id]
+		var known: bool = recipe.get("knowledge", "").is_empty() or main.state.quest_flags.get("knowledge", {}).get(recipe.get("knowledge", ""), false)
+		var materials: Array[String] = []
+		for item in recipe.inputs: materials.append("%s ×%d" % [main.state.ITEMS[item].title, recipe.inputs[item]])
+		var needs_fire: bool = id in ["cook", "herbal_tea", "fish_stew", "purify_water"]
+		var available: bool = known and (not needs_fire or main.world.near_fire())
+		var button: Button = main.button_in(box, str(recipe.get("title", {"cook":"Et pişir", "bandage":"Bandaj"}.get(id,id))) + " · " + ", ".join(materials) + ("" if known else " · Kitap bilgisi gerekli") + (" · Ateş gerekli" if needs_fire else ""), func():
+			if not needs_fire or main.world.near_fire(): main.world.economy.craft(id)
+			crafting_menu())
+		button.disabled = not available
+	main.button_in(box, "Kampa dön", camp_menu)
+
+func companion_inventory(member_id: String) -> void:
+	var member = main.state.party.find_member(member_id)
+	if member == null: return
+	var equipment = preload('res://systems/party/party_equipment.gd').new(); equipment.configure(main.state)
+	var pack = equipment.inventory(member_id)
+	var box := panel('YOLDAŞ · '+member_id, 1060, 650)
+	main.label_in(box,'Yaralanma %.0f · Seçilen eşyayı ver, kuşan veya geri al.' % member.get('injury',0),15)
+	var row := HBoxContainer.new(); box.add_child(row)
+	var player_scroll := ScrollContainer.new(); player_scroll.custom_minimum_size = Vector2(430,380); row.add_child(player_scroll)
+	var player_list := VBoxContainer.new(); player_scroll.add_child(player_list)
+	main.label_in(player_list,'SENİN ÇANTAN',18)
+	for id in main.state.bag_ids():
+		var item: Dictionary = main.state.bag.items[id]
+		var line := HBoxContainer.new(); player_list.add_child(line)
+		main.button_in(line,'Ver: '+main.state.ITEMS[item.definition_id].title,func(): equipment.give(member_id,id); companion_inventory(member_id))
+		if main.state.ITEMS[item.definition_id].use_effect in ['heal','bandage','medicine']:
+			main.button_in(line,'Tedavi',func(): equipment.treat(member_id,id); companion_inventory(member_id))
+	var companion_scroll := ScrollContainer.new(); companion_scroll.custom_minimum_size = Vector2(510,380); row.add_child(companion_scroll)
+	var companion_list := VBoxContainer.new(); companion_scroll.add_child(companion_list)
+	main.label_in(companion_list,'YOLDAŞIN ÇANTASI / EKİPMANI',18)
+	for id in pack.items:
+		var item: Dictionary = pack.items[id]
+		var definition = main.state.ITEMS[item.definition_id]
+		var line := HBoxContainer.new(); companion_list.add_child(line)
+		main.button_in(line,definition.title+' · '+item.location,func():
+			if item.location == 'equipment':
+				for slot in pack.equipment:
+					if pack.equipment[slot] == id: equipment.unequip(member_id,slot); break
+			else: equipment.take(member_id,id)
+			companion_inventory(member_id))
+		if item.location == 'bag':
+			for slot in main.state.definitions[item.definition_id].slots:
+				main.button_in(line,SLOT_LABELS.get(slot,slot),func(): equipment.equip(member_id,id,slot); companion_inventory(member_id))
+	main.label_in(box,'Yoldaş eşyasına tıkla: çantadaysa geri al, kuşanılmışsa çıkar. Hayvanlar ekipman kuşanamaz.',13)
+	main.button_in(box,'Ekibe dön',party_menu)
+
+func lighting_menu() -> void:
+	var light = main.world.portable_light
+	var current: Dictionary = light.status()
+	var box := panel('TAŞINABİLİR IŞIK', 700, 470)
+	main.label_in(box,'Meşale: %.0f sn · Fener: %.0f sn\nIşık: %s' % [current.torch_fuel,current.lantern_fuel,'Yanıyor' if current.lit else 'Sönük'],20)
+	main.label_in(box,'Meşale yağmurda söner. Fener için çantada sağlam fener ve yağ gerekir.',15)
+	main.button_in(box,'Meşaleyi yak / söndür',func(): light.toggle('torch'); lighting_menu())
+	main.button_in(box,'Meşale yükle (1 meşale)',func(): light.refuel('torch'); lighting_menu())
+	main.button_in(box,'Feneri yak / söndür',func(): light.toggle('lantern'); lighting_menu())
+	main.button_in(box,'Fener doldur (1 yağ)',func(): light.refuel('lantern'); lighting_menu())
+	main.button_in(box,'Kampa dön',camp_menu)
+
+func overflow_menu(page: int = 0) -> void:
+	var items: Array = main.state.quest_flags.get('overflow_loot',[])
+	var store = preload('res://systems/loot/overflow_store.gd').new(); store.configure(main.state)
+	var box := panel('BEKLEYEN GANİMET · %d eşya' % items.size(), 780, 600)
+	main.label_in(box,'Yer veya kasa dolduğunda korunan eşyalar. Tıkla: çantaya, yer yoksa kasaya al.',14)
+	var scroll := ScrollContainer.new(); scroll.custom_minimum_size = Vector2(730,400); box.add_child(scroll)
+	var list := VBoxContainer.new(); scroll.add_child(list)
+	page = clampi(page,0,maxi(0,(items.size()-1)/50))
+	for item in items.slice(page*50,mini(items.size(),(page+1)*50)):
+		main.button_in(list,main.state.ITEMS[item.definition_id].title+' · Nadirlik '+str(item.get('rarity',0)),func():
+			store.claim(item.id); overflow_menu(page))
+	var row := HBoxContainer.new(); box.add_child(row)
+	if page > 0: main.button_in(row,'Önceki',func(): overflow_menu(page-1))
+	if (page+1)*50 < items.size(): main.button_in(row,'Sonraki',func(): overflow_menu(page+1))
+	main.button_in(row,'Kasaya dön',stash_menu)
