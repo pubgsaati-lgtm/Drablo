@@ -42,5 +42,10 @@ func draw_on(node: CanvasItem, destination: Rect2 = Rect2(-32,-64,64,64)) -> boo
  if requested_mode in ['attack','cast'] and not definition.clips.has(requested_mode): offset=Vector2.from_angle(direction*PI/4)*sin(minf(1,pose_elapsed/.4)*PI)*8
  if requested_mode=='hurt' and not definition.clips.has('hurt'): offset=-Vector2.from_angle(direction*PI/4)*4
  destination.position+=offset
+ # Quadrupeds need a wider, higher drawing rectangle than humanoids.
+ # Keep their feet at the actor origin instead of burying the body in ground.
+ if definition != null and "wolf" in str(definition.id):
+  destination=Rect2(-52,-86,104,90)
+  destination.position+=offset
  node.draw_texture_rect_region(texture,destination,region())
  return true

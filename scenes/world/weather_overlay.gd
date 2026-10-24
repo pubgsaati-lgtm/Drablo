@@ -83,10 +83,8 @@ func advance(delta: float) -> void:
 func _draw() -> void:
 	if size.x <= 0 or size.y <= 0: return
 	if post_processing and fog_alpha > 0:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.33, 0.39, 0.41, fog_alpha))
-		for band in range(5):
-			var center := Vector2(size.x * (0.15 + band * 0.20), size.y * (0.3 + sin(Time.get_ticks_msec() * 0.00015 + band) * 0.2))
-			draw_circle(center, size.x * 0.23, Color(0.49, 0.54, 0.55, fog_alpha * 0.12))
+		# Broad translucent atmospheric veil; no hard-edged giant circles.
+		draw_rect(Rect2(Vector2.ZERO,size),Color(0.33,0.39,0.41,fog_alpha*0.75))
 	for particle in particles:
 		var pos: Vector2 = particle.position * size
 		if particle.snow:

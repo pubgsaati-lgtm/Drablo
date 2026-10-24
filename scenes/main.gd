@@ -465,7 +465,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func cast_slot(index: int) -> void:
 	if not is_instance_valid(world) or get_tree().paused: return
-	world.player.facing = world.player.position.direction_to(world.player.get_global_mouse_position())
+	world.player.facing = world.player.global_position.direction_to(world.combat_aim_point(world.player.get_global_mouse_position()))
 	if not world.player.skill_runtime.cast(state.hotbar[index]): notify("Yetenek öğrenilmedi, kaynak eksik veya bekleme sürüyor.")
 
 func apply_settings() -> void:

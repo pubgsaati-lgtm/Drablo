@@ -172,10 +172,10 @@ func _physics_process(delta: float) -> void:
 		if movement.length() > 0:
 			facing = movement.normalized()
 		if Input.is_action_pressed("attack") and get_viewport().gui_get_hovered_control() == null:
-			facing = (get_global_mouse_position() - global_position).normalized()
+			facing = (world.combat_aim_point(get_global_mouse_position()) - global_position).normalized()
 			attack(false)
 		if Input.is_action_just_pressed("power"):
-			facing = (get_global_mouse_position() - global_position).normalized()
+			facing = (world.combat_aim_point(get_global_mouse_position()) - global_position).normalized()
 			attack(true)
 		state.mana = minf(state.max_mana(), state.mana + delta * 3)
 		state.stamina = minf(state.stats().max_stamina, state.stamina + delta * 9 * state.survival.effects().stamina_multiplier)
@@ -346,10 +346,14 @@ func take_damage(amount: float, direction: Vector2, element: String = "physical"
 			var absorbed := minf(shield, amount)
 			shield -= absorbed
 			amount = maxf(0, amount - absorbed)
-	if world.audio != null: world.audio.cue("hit")
-	hurt_flash = 0.15
-	if amount > 0 and not last_hit.get("blocked", false): play_animation("hurt", 0.15)
-	knockback = direction * 110
+	# Small continuous environmental damage changes HP but must not retrigger
+	# hit audio, animation and knockback four times a second.
+	var reactive_hit: bool = amount >= 0.5
+	if reactive_hit and world.audio != null: world.audio.cue("hit")
+	if reactive_hit:
+		hurt_flash = 0.15
+		if not last_hit.get("blocked", false): play_animation("hurt", 0.15)
+		knockback = direction * 110
 	if is_player:
 		if amount > 0 and element == "physical":
 			if world.has_method("intercept_damage"): amount = world.intercept_damage(amount)

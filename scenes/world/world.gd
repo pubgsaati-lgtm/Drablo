@@ -69,6 +69,8 @@ func _ready() -> void:
 	light_texture.height = 256
 	var decoration = preload("res://scenes/world/map_decoration.gd").new()
 	add_child(decoration)
+	# Geometry and collision should never cover actors in an upper-screen room.
+	decoration.z_index = -15
 	decoration.configure(map_definition.data, light_texture)
 	for obstacle in decoration.navigation_obstacles(map_definition.data): navigation.block_circle(obstacle.position, obstacle.radius)
 	preload("res://systems/world/map_geometry.gd").block_navigation(map_definition.data,navigation)
@@ -294,8 +296,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			enemy.show_health = not enemy.show_health
 
 func show_damage(amount: float, at: Vector2) -> void:
+	if not is_finite(amount) or absf(amount) < 0.5: return
 	floating_pool.add(amount,at)
 	floating=floating_pool.active
+
+func combat_aim_point(cursor: Vector2) -> Vector2:
+	# Selection tolerance includes the drawn upper body, not just foot collision.
+	var best := 64.0
+	var result := cursor
+	for enemy in enemies:
+		if not is_instance_valid(enemy) or enemy.dead or not enemy.visible: continue
+		if player.global_position.distance_to(enemy.global_position) > 750: continue
+		var foot: Vector2 = enemy.global_position
+		var distance := minf(cursor.distance_to(foot),cursor.distance_to(foot + Vector2(0,-34)))
+		if distance < best:
+			best = distance
+			result = foot
+	return result
 
 func _process(delta: float) -> void:
 	clock += delta
@@ -353,8 +370,12 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, at + Vector2(-40,-22), marker.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("e8d7a1"))
 	if living.world != null: living.draw_nodes()
 	for room in ([Rect2(-1450, -1000, 500, 350), Rect2(-1450, 400, 500, 500)] if map_definition.data.id == "kulkapi" else []):
-		draw_rect(room, Color(0.2, 0.2, 0.19))
-		draw_rect(room, Color(0.4, 0.38, 0.32), false, 18)
+		draw_rect(room, Color(0.17,0.145,0.115))
+		for py in range(int(room.position.y)+18,int(room.end.y)-16,32):
+			draw_line(Vector2(room.position.x+18,py),Vector2(room.end.x-18,py),Color(0.28,0.23,0.18,0.8),2)
+		for px in range(int(room.position.x)+20,int(room.end.x)-16,90):
+			draw_line(Vector2(px,room.position.y+18),Vector2(px,room.end.y-18),Color(0.21,0.18,0.14,0.6),1)
+		draw_rect(room, Color(0.46,0.33,0.19), false, 12)
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.5))
 	draw_circle(Vector2.ZERO, 65, Color(0.26, 0.25, 0.23))
 	draw_arc(Vector2.ZERO, 58, 0, TAU, 64, Color(0.62, 0.45, 0.25), 2)
@@ -375,9 +396,19 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, point + Vector2(-35, -25), "E · " + landmark.title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.9, 0.78, 0.5))
 	draw_wildlife()
 	if state.camp.fuel > 0:
-		var at := Vector2(state.camp.x, state.camp.y)
-		draw_arc(at, 22, 0, TAU, 16, Color(0.4, 0.35, 0.3), 5)
-		draw_circle(at + Vector2(sin(clock * 6) * 2, -6), 12, Color(1, 0.4, 0.08))
+		var at := Vector2(state.camp.x,state.camp.y)
+		var flicker := sin(clock*13)*4.0 + sin(clock*7)*2.0
+		draw_set_transform(at,0,Vector2.ONE)
+		draw_line(Vector2(-23,-2),Vector2(20,7),Color(0.30,0.18,0.10),8,true)
+		draw_line(Vector2(22,-2),Vector2(-19,8),Color(0.39,0.22,0.12),8,true)
+		draw_circle(Vector2(0,2),14,Color(0.95,0.26,0.04,0.30))
+		draw_colored_polygon(PackedVector2Array([Vector2(-16,2),Vector2(-8,-23-flicker),Vector2(-2,-12),Vector2(3,-36-flicker),Vector2(15,2)]),Color(0.98,0.38,0.08,0.87))
+		draw_colored_polygon(PackedVector2Array([Vector2(-7,1),Vector2(-3,-10),Vector2(1,-21-flicker*.5),Vector2(8,1)]),Color(1.0,0.82,0.24,0.95))
+		for i in range(5):
+			var t := fmod(clock*(17.0+i*2)+float(i)*5.7,31.0)
+			var spark := Vector2(sin(float(i)*2.1+t*.12)*10,-10-t)
+			draw_circle(spark,1.4,Color(1.0,0.67,0.22,1.0-t/34.0))
+		draw_set_transform(Vector2.ZERO)
 
 func near_fire() -> bool:
 	return state.camp.fuel > 0 and player.position.distance_to(Vector2(state.camp.x, state.camp.y)) < 110
