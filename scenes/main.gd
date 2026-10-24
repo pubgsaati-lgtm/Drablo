@@ -4,6 +4,8 @@ const State = preload("res://systems/character/game_state.gd")
 const Store = preload("res://systems/saving/save_store.gd")
 const World = preload("res://scenes/world/world.tscn")
 const Orb = preload("res://scenes/ui/orb.gd")
+const IconFactory = preload("res://scenes/ui/icon_factory.gd")
+const SkillPresentation = preload("res://systems/skills/skill_presentation.gd")
 var state = State.new()
 var store = Store.new()
 var world: Node2D
@@ -253,7 +255,7 @@ func build_hud() -> void:
 	stats_label = label_in(top_box, "")
 	label_in(top_box, "O: Düşman bilgisi · F4: Görev günlüğü", 14)
 	survival_label = label_in(top_box, "", 13)
-	var help := label_in(ui, "WASD hareket  •  E etkileşim  •  K yetenek  •  TAB çanta\nP ekip  •  M harita  •  F3 HUD  •  1–9 büyü", 12)
+	var help := label_in(ui, "WASD hareket  •  Q güçlü darbe  •  E etkileşim  •  K yetenek\nTAB çanta  •  F5 kayıt  •  P ekip  •  M harita  •  F3 HUD  •  1–9 büyü", 12)
 	help.modulate.a = 0.68
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	help.offset_left = -520
@@ -290,23 +292,27 @@ func build_hud() -> void:
 	hotbar_frame.add_child(middle)
 	var class_label := label_in(middle,state.class_id.to_upper()+"  ·  SEVİYE "+str(state.level),13)
 	class_label.add_theme_color_override("font_color",Color("#dfbd85"))
-	var actions := HBoxContainer.new()
-	middle.add_child(actions)
-	var action_q := button_in(actions, "Q · Güçlü saldırı", func(): world.player.attack(true))
-	var action_bag := button_in(actions, "TAB · Çanta", inventory_menu)
-	var action_save := button_in(actions, "F5 · Kaydet", save_game)
-	for action_button in [action_q,action_bag,action_save]:
-		action_button.add_theme_font_size_override("font_size",11)
-		action_button.custom_minimum_size.y=23
+	# All large action buttons are removed from the combat HUD; the actual
+	# Q/TAB/F5 shortcuts and menu actions remain unchanged.
 	hotbar_row = HBoxContainer.new()
+	hotbar_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	hotbar_row.add_theme_constant_override("separation",4)
 	middle.add_child(hotbar_row)
 	for i in range(9):
 		var slot: Button = button_in(hotbar_row, str(i + 1), cast_slot.bind(i))
 		slot.custom_minimum_size = Vector2(47, 38)
 		slot.add_theme_font_size_override("font_size", 13)
 	xp_bar = ProgressBar.new()
-	xp_bar.custom_minimum_size.y = 10
+	xp_bar.custom_minimum_size.y = 9
 	xp_bar.show_percentage = false
+	var xp_fill:=StyleBoxFlat.new()
+	xp_fill.bg_color=Color("#bd8b48")
+	var xp_back:=StyleBoxFlat.new()
+	xp_back.bg_color=Color("#211b1b")
+	xp_back.border_color=Color("#735333")
+	xp_back.set_border_width_all(1)
+	xp_bar.add_theme_stylebox_override("fill",xp_fill)
+	xp_bar.add_theme_stylebox_override("background",xp_back)
 	middle.add_child(xp_bar)
 	var mana_box := VBoxContainer.new()
 	mana_box.add_theme_constant_override("separation",0)
@@ -433,12 +439,20 @@ func _process(delta: float) -> void:
 				var id: String = state.hotbar[i]
 				var slot: Button = hotbar_row.get_child(i)
 				var icon_path: String = state.skills.catalog[id].icon_path if state.skills.catalog.has(id) else ""
-				if slot.get_meta("skill_icon_path", "") != icon_path:
-					slot.set_meta("skill_icon_path",icon_path)
-					slot.icon = null
-					if not icon_path.is_empty():
-						slot.icon = load(icon_path) if ResourceLoader.exists(icon_path) else preload("res://systems/animation/asset_cache.gd").texture(icon_path)
-					slot.add_theme_constant_override("icon_max_width",24); slot.expand_icon=true
+				var icon_key:String=id+":"+icon_path
+				if slot.get_meta("skill_icon_path","")!=icon_key:
+					slot.set_meta("skill_icon_path",icon_key)
+					slot.icon=null
+					if not id.is_empty() and state.skills.catalog.has(id):
+						if not icon_path.is_empty():
+							slot.icon=load(icon_path) if ResourceLoader.exists(icon_path) else preload("res://systems/animation/asset_cache.gd").texture(icon_path)
+						else:
+							var skill=state.skills.catalog[id]
+							var effect=skill.effects[0] if not skill.effects.is_empty() else {}
+							var profile=SkillPresentation.profile(state.class_id,id,effect)
+							slot.icon=IconFactory.icon(id,"skill",str(effect.get("type","passive")),profile.color)
+					slot.add_theme_constant_override("icon_max_width",30)
+					slot.expand_icon=true
 				var remaining: float = state.skills.cooldowns.get(id, 0)
 				slot.text = "%.0f" % ceilf(remaining) if remaining > 0 else str(i + 1)
 				slot.tooltip_text = state.skills.catalog[id].title if state.skills.catalog.has(id) else "Boş yuva"
