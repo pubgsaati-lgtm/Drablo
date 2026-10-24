@@ -17,6 +17,17 @@ static func draw_body(a: Node2D) -> void:
  var skin: Color = SKIN[clampi(int(appearance.get('skin',0)),0,4)] if a.is_player else Color('#96987d')
  var cloth: Color = CLOAK[clampi(int(appearance.get('cloak',0)),0,5)] if a.is_player else Color('#383e36')
  var steel := Color('#606c74') if a.is_player else Color('#4c5045')
+ var class_id: String = a.state.class_id if a.is_player else ""
+ if a.is_player:
+  var palette := {
+   "warrior":Color("#5a6573"),"barbarian":Color("#794d3c"),"paladin":Color("#d6b46a"),
+   "dark_knight":Color("#302e42"),"assassin":Color("#272e38"),"rogue":Color("#56623e"),
+   "archer":Color("#3e6047"),"hunter":Color("#3e674e"),"mage":Color("#38547e"),
+   "elementalist":Color("#477682"),"necromancer":Color("#624965"),"shaman":Color("#6d6a47"),
+   "druid":Color("#4d693d"),"priest":Color("#a0a099"),"plague_doctor":Color("#626a49"),
+   "blood_mage":Color("#8b2e35"),"monk":Color("#a18b65"),"witch":Color("#503a61"),
+   "guardian":Color("#6d7279"),"spirit_caller":Color("#547c86")}
+  cloth=cloth.lerp(palette.get(class_id,cloth),0.72)
  if a.is_player:
   var chest=gear(a,'chest')
   if chest!=null: steel=chest.tint.darkened(0.2)
@@ -57,6 +68,17 @@ static func draw_body(a: Node2D) -> void:
   a.draw_colored_polygon(PackedVector2Array([shoulder+Vector2(-11,-1),shoulder+Vector2(10,-1),Vector2(16+sin(phase)*2,-4),Vector2(-16,-5)]),cloth)
   for i in range(4): a.draw_line(shoulder+Vector2(-7+i*4,1),Vector2(-11+i*7,-6),cloth.lightened(0.06),1)
  a.draw_colored_polygon(PackedVector2Array([shoulder+Vector2(-10,0),shoulder+Vector2(10,0),hip+Vector2(8,0),hip+Vector2(-8,0)]),steel)
+ if a.is_player:
+  if class_id in ["warrior","paladin","dark_knight","guardian"]:
+   for side in [-1,1]:
+    a.draw_colored_polygon(PackedVector2Array([shoulder+Vector2(side*8,-7),shoulder+Vector2(side*18,-2),shoulder+Vector2(side*15,9),shoulder+Vector2(side*8,4)]),steel.lightened(0.23))
+    a.draw_circle(shoulder+Vector2(side*13,1),2,Color("#bd9960"))
+  elif class_id in ["barbarian","druid","hunter","shaman"]:
+   for side in [-1,1]:
+    a.draw_line(shoulder+Vector2(side*8,-3),shoulder+Vector2(side*18,5),cloth.lightened(0.28),8)
+    a.draw_circle(shoulder+Vector2(side*12,-2),2.5,Color("#b7a27d"))
+  elif class_id in ["mage","elementalist","necromancer","witch","blood_mage","spirit_caller"]:
+   a.draw_arc(shoulder+Vector2(0,-3),16,PI,TAU,20,cloth.lightened(0.36),2)
  a.draw_line(shoulder+Vector2(-7,3),hip+Vector2(-5,-1),steel.lightened(0.28),2)
  for i in range(3): a.draw_line(hip+Vector2(-7,-2-i*4),hip+Vector2(7,-2-i*4),steel.darkened(0.3),1)
  a.draw_line(hip+Vector2(-9,-1),hip+Vector2(9,-1),Color('#352b24'),4)
@@ -65,6 +87,25 @@ static func draw_body(a: Node2D) -> void:
  a.draw_circle(head,7.5,skin)
  var hair: Color = HAIR[clampi(int(appearance.get('hair',0)),0,4)]
  a.draw_arc(head,7,-PI,0,12,hair,5)
+ if a.is_player:
+  if class_id in ["necromancer","witch","mage","priest","spirit_caller","blood_mage"]:
+   var hood := PackedVector2Array([head+Vector2(-11,3),head+Vector2(-10,-9),head+Vector2(0,-17),head+Vector2(10,-9),head+Vector2(11,3),head+Vector2(6,-8),head+Vector2(-6,-8)])
+   a.draw_colored_polygon(hood,cloth.darkened(0.30))
+   a.draw_arc(head,10,0,PI,16,cloth.lightened(0.3),2)
+  elif class_id in ["warrior","paladin","dark_knight","guardian"]:
+   a.draw_arc(head+Vector2(0,-2),10,PI,TAU,16,steel.lightened(0.20),7)
+   a.draw_line(head+Vector2(0,-12),head+Vector2(0,4),steel.lightened(0.45),2)
+  elif class_id in ["hunter","archer","rogue","assassin"]:
+   a.draw_line(head+Vector2(-10,-6),head+Vector2(9,-6),cloth.lightened(0.18),5)
+   a.draw_line(head+Vector2(7,-8),head+Vector2(15,-16),cloth,3)
+  elif class_id == "plague_doctor":
+   a.draw_colored_polygon(PackedVector2Array([head+Vector2(-5,0),head+Vector2(15,3),head+Vector2(-5,7)]),Color("#b5b09b"))
+   a.draw_circle(head+Vector2(-2,-1),3,Color("#9cc9a3"))
+  elif class_id in ["barbarian","shaman"]:
+   for side in [-1,1]:
+    a.draw_line(head+Vector2(side*6,-7),head+Vector2(side*13,-16),Color("#e4d1a1"),4)
+  elif class_id == "monk":
+   a.draw_arc(head,8,PI,TAU,18,Color("#b89c65"),2)
  if a.is_player and gear(a,'head')!=null:
   var helmet=gear(a,'head').tint.darkened(0.2)
   a.draw_arc(head,9,-PI,0,12,helmet,7)
@@ -84,7 +125,6 @@ static func draw_body(a: Node2D) -> void:
  var hand := shoulder+Vector2(11,10)+lean
  a.draw_line(shoulder+Vector2(9,2),hand,steel.darkened(0.1),6)
  a.draw_circle(hand,3,skin)
- var class_id: String = a.state.class_id if a.is_player else ''
  var swing: float = (a.attack_time / 0.4 - 0.5) * 2.4 if a.attack_time > 0 else 0
  var weapon_aim := aim.rotated(swing)
  var weapon_type: String = a.state.ITEMS[a.state.equipment].visual_type if a.is_player else 'sword'
@@ -118,8 +158,13 @@ static func draw_body(a: Node2D) -> void:
   a.draw_arc(Vector2(0,-18),85 if a.empowered else 49,aim.angle()-0.9,aim.angle()+0.9,18,Color(1,0.72,0.35,a.attack_time*2),3)
  if pose == 'cast':
   var pulse := sin(Time.get_ticks_msec()*0.012)
-  a.draw_arc(hand,11+pulse*2,0,TAU,20,Color(0.5,0.8,1,0.75),2)
-  a.draw_circle(hand,3,Color(0.85,0.94,1))
+  var cast_color:Color={"necromancer":Color("#91d6ba"),"mage":Color("#71b3ff"),"blood_mage":Color("#e55a61"),"paladin":Color("#ffe4a3"),"elementalist":Color("#86cbec"),"druid":Color("#a5e694")}.get(class_id,Color("#aab9fa"))
+  a.draw_circle(hand,8+pulse*2,Color(cast_color,0.2))
+  a.draw_arc(hand,11+pulse*2,0,TAU,20,Color(cast_color,0.72),2)
+  for i in range(5):
+   var ray := Vector2.from_angle(TAU*i/5+Time.get_ticks_msec()*0.001)*15
+   a.draw_circle(hand+ray,1.4,cast_color)
+  a.draw_circle(hand,3,Color(0.92,0.97,1))
 static func gear(actor: Node2D,slot: String):
  var id: String=actor.state.bag.equipment.get(slot,'')
  if id.is_empty() or not actor.state.bag.items.has(id): return null
