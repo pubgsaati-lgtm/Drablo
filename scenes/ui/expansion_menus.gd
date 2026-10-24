@@ -43,7 +43,7 @@ func inventory_menu() -> void:
 		selected_id = id
 		var item: Dictionary = main.state.bag.items[id]
 		var definition = main.state.ITEMS[item.definition_id]
-		detail.text = "%s   ·   %s\nGüç %.0f   •   Dayanıklılık %.0f   •   Adet %d\n%s" % [definition.title,["COMMON","RARE","EPIC","LEGENDARY","MYTHIC"][clampi(int(item.get("rarity",0)),0,4)],definition.power,item.durability,item.quantity,preload("res://scenes/ui/item_text.gd").describe(item,definition).replace("\n","  •  ").substr(0,260)])
+		detail.text = "%s   ·   %s\nGüç %.0f   •   Dayanıklılık %.0f   •   Adet %d\n%s" % [definition.title,["Sıradan","Nadir","Epik","Efsanevi","Mitik"][clampi(int(item.get("rarity",definition.rarity)),0,4)],definition.power,item.durability,item.quantity,preload("res://scenes/ui/item_text.gd").describe(item,definition).replace("\n","  •  ").substr(0,260)])
 	grid.item_activated.connect(func(id):
 		if main.state.ITEMS[main.state.bag.items[id].definition_id].use_effect == "read":
 			read_book(main.state.bag.items[id].definition_id); return
