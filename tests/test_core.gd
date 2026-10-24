@@ -43,6 +43,13 @@ func _initialize() -> void:
 	check(store.write(model), "atomic save")
 	check(store.read_into(restored), "load saved character")
 	check(restored.to_dict() == model.to_dict(), "disk round trip")
+	model.gold = 123
+	check(store.write(model), "second save replaces primary and creates backup")
+	check(store.read_into(restored) and restored.gold == 123, "updated save loaded")
+	var corrupt := FileAccess.open(store.path, FileAccess.WRITE)
+	corrupt.store_string("{broken")
+	corrupt.close()
+	check(store.read_into(restored) and restored.gold == 0, "corrupt primary recovers previous backup")
 	for suffix in ["", ".bak", ".tmp"]:
 		DirAccess.remove_absolute(store.path + suffix)
 	print("Core failures: ", failures)

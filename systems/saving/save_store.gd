@@ -33,7 +33,10 @@ func read_into(state: RefCounted) -> bool:
 		var file := FileAccess.open(candidate, FileAccess.READ)
 		if file == null or file.get_length() > 1000000:
 			continue
-		var data: Variant = JSON.parse_string(file.get_as_text())
+		var parser := JSON.new()
+		if parser.parse(file.get_as_text()) != OK:
+			continue
+		var data: Variant = parser.data
 		if data is Dictionary and state.restore(data):
 			last_error = "Yedekten kurtarıldı." if candidate.ends_with(".bak") else ""
 			return true
