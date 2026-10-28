@@ -43,3 +43,11 @@ evin elektrik sigortası, ses sistemi, optimize Godot collision, görev/kanıt t
 Not: Godot CSG işlemi kaynak mesh manifold olduğunda çalışır ve prototip düzeyindedir.
 Üstte GLB DELIK BULUNAMADI veya Delik 0 yazarsa house.glb yüklenerek
 Blender export geometrisi üzerinde kesin düzeltme yapılmalı.
+
+## V0.5 kapı kanadı / gereksiz beyaz plaka
+- [ ] "GERCEK KAPI" > 0; "PARCA" değeri tanınan kanatların sayısını gösteriyor.
+- [ ] E basınca "KAPI ACILIYOR (N PARCA)" yazıyor; beyaz plaka değil **6 panelli gerçek kapı** dönüyor.
+- [ ] Aynı kapıya ait çoklu kapı kanadı ve kolu birlikte dönüyor.
+- [ ] İkinci E kapıyı kapatıyor, geçiş collision kontrol ediliyor.
+- [ ] Farklı kapılar ayrı ayrı açılıyor.
+- [ ] Bazı camlarda açıklık hâlâ kapalıysa `house.glb` yüklenerek model geometrisi inceleniyor.

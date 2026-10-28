@@ -64,3 +64,12 @@ Geliştirme dalı: main. GitHub Desktop'ta Fetch origin / Pull origin ile günce
 - E ile kapı menzili artırıldı (5.6m); kapı mesh adı veya cam yüzeyleri farklıysa sayaç 0 olabilir.
 - **Uyarı:** Bu sadece ilk oynanabilir model testi için çözüm. Nihai oyunda delikleri Blender'da düzgün uygulanmış mesh olarak export etmek daha hızlı ve güvenilirdir.
 - Modelin gerçek mesh hiyerarşisini görebilmek için `house.glb` dosyası konuşmaya yüklenebilir.
+
+## V0.5 - Gerçek kapı kanadı gruplama
+- Önceki algoritma içinde `door` geçen her uygun objeyi hareketli kabul ediyordu; kapının önündeki boş plaka yerine gerçek kanat açılmayabiliyordu.
+- Artık yalnız Home Builder'ın **Door Slab / Door Leaf** türündeki gerçek kanat parçaları tanınır.
+- Aynı yerdeki kapı parçaları tek kapı grubuna alınır, hepsi aynı menteşeden döner. Kapı kolu da yakınsa beraber hareket eder.
+- Tanı göstergesi: **GERCEK KAPI: N | PARCA: N | CAM: N**. `E` basınca **KAPI ACILIYOR (N PARCA)** görülür.
+- Cam ve duvar açıklıkları ayrı sorundur: `GLB Duvar / Delik / Duvar onarim` sayacı ile kontrol edilmelidir.
+- Bu prototip kapı yönü/menteşeyi modelin dünya sınırlarından tahmin eder. Özel menteşe exportu henüz yoktur.
+- Bu sürüm gerçek `house.glb` ile yerel QA PASS almamıştır. Hâlâ kapı hareket etmiyorsa modeli paylaşmak gerekir.
