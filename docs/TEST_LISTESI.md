@@ -31,3 +31,15 @@ evin elektrik sigortası, ses sistemi, optimize Godot collision, görev/kanıt t
 - [ ] Pencere camlarının ardından ev içi görünür; duvarlar/cam çerçeveleri opak kalır.
 - [ ] Godot Output'ta DRABLO Home Builder kaç kanat/cam buldu yazıyor.
 - [ ] R ve 0–4 hava sistemi; F el feneri hâlâ çalışıyor.
+
+## GLB otomatik açıklık testi (deneysel V0.4)
+- [ ] Üstte "GLB KAPI / CAM" sayaçları sıfır değil.
+- [ ] "GLB: Duvar ... Delik ... Duvar onarim ..." sayacı yer alıyor.
+- [ ] Pencere arkasında artık gerçek iç mekân görülüyor.
+- [ ] E basınca yalnız kapı kanadı yaklaşık 84 derece döner, içeri girilebilir.
+- [ ] Başarısız CSG işlemi orijinal duvarları ortadan kaldırmıyor.
+- [ ] Büyük GLB sahnesinde FPS düşüşü kontrol edildi.
+
+Not: Godot CSG işlemi kaynak mesh manifold olduğunda çalışır ve prototip düzeyindedir.
+Üstte GLB DELIK BULUNAMADI veya Delik 0 yazarsa house.glb yüklenerek
+Blender export geometrisi üzerinde kesin düzeltme yapılmalı.

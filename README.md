@@ -56,3 +56,11 @@ Geliştirme dalı: main. GitHub Desktop'ta Fetch origin / Pull origin ile günce
 - Kapı kanadı adlandırması veya cam malzeme isimleri farklıysa Godot Output'ta bulunamayan yüzey uyarısı gösterilir; gerekirse gerçek house.glb dosyasına göre uyarlanır.
 - Basit otomatik menteşe kenarı şimdilik yatay AABB'den hesaplanır; karmaşık/döndürülmüş kapılar için Blender özel hinge metadata ileride eklenecek.
 - **Kapı açılmıyorsa** Import edilen GLB'nin mesh ağaç isimlerini kontrol et. **Cam hâlâ kapalıysa** Blender'da duvarın pencere arkasında kalmadığından ve cam yüzeyinin ayrı olduğundan emin ol.
+
+## V0.4 - Katı duvarların arkasındaki kapı/pencere açıklıkları
+- Bazı Home Builder exportlarında kapı ve pencere kasası var ancak duvarın kendisi delinmemiş. Bu nedenle camı şeffaflaştırmak tek başına çözmüyordu.
+- `scripts/house_portals.gd`, duvarları ve kapı/pencere parçalarını isimlerinden bulup yalnız uyumlu (manifold) duvarlarda geçici CSG boşluğu açar; sonucunu kontrol edemezse orijinal duvarı korur.
+- Godot ekranında `GLB KAPI / CAM` ve `GLB Duvar / Delik / Duvar onarim` sayacı görüntülenir.
+- E ile kapı menzili artırıldı (5.6m); kapı mesh adı veya cam yüzeyleri farklıysa sayaç 0 olabilir.
+- **Uyarı:** Bu sadece ilk oynanabilir model testi için çözüm. Nihai oyunda delikleri Blender'da düzgün uygulanmış mesh olarak export etmek daha hızlı ve güvenilirdir.
+- Modelin gerçek mesh hiyerarşisini görebilmek için `house.glb` dosyası konuşmaya yüklenebilir.

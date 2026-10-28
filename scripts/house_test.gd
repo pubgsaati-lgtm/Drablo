@@ -15,12 +15,18 @@ var custom_roof: bool = false
 var info_label: Label
 var weather_controller: Node3D
 var house_interactions: Node3D
+var house_portals: Node3D
 
 func _ready() -> void:
     _setup_environment()
     imported_house = _load_blender_house()
     if not imported_house:
         _make_demo_house()
+    if imported_house:
+        house_portals = preload("res://scripts/house_portals.gd").new()
+        house_portals.name = "HousePortals"
+        add_child(house_portals)
+        house_portals.call("configure", house_root)
     house_interactions = preload("res://scripts/house_interactions.gd").new()
     house_interactions.name = "HouseInteractions"
     add_child(house_interactions)

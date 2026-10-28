@@ -3,7 +3,7 @@ extends Node3D
 ## Door leaf meshes rotate independently of their frames and retain their collision.
 ## Only window glass surfaces are changed, not frames or walls.
 
-const INTERACT_DISTANCE: float = 3.1
+const INTERACT_DISTANCE: float = 5.6
 const OPEN_ANGLE: float = 1.47
 const ROTATION_SPEED: float = 2.1
 
@@ -24,12 +24,21 @@ func configure(house: Node3D, active_player: CharacterBody3D) -> void:
         var object_name: String = _clean(mesh_node.name)
         if "door slab" in object_name or "door leaf" in object_name or "pocket leaf" in object_name:
             _register_door(mesh_node)
+        elif "door" in object_name and not "frame" in object_name and not "handle" in object_name and not "knob" in object_name and not "casing" in object_name and not "swing" in object_name:
+            if _is_plausible_door(mesh_node):
+                _register_door(mesh_node)
     _make_prompt()
     print("[DRABLO] Home Builder: ", doors.size(), " door leaves; ", glass_surfaces, " glass surfaces repaired")
     if doors.is_empty():
         push_warning("Door leaf not found. Check Blender GLB object names: Door Slab / Door Leaf.")
     if glass_surfaces == 0:
         push_warning("No glazing surface recognized. Check the Blender material name: Door Window Glass.")
+
+func _is_plausible_door(m: MeshInstance3D) -> bool:
+    var bb: AABB = m.get_aabb()
+    var tall: float = maxf(bb.size.x, maxf(bb.size.y, bb.size.z))
+    var thin: float = minf(bb.size.x, minf(bb.size.y, bb.size.z))
+    return tall > 1.4 and tall < 3.5 and thin < 0.45
 
 func _clean(value: String) -> String:
     return value.to_lower().replace("_", " ").replace("-", " ")
@@ -49,10 +58,11 @@ func _repair_glass(mesh_node: MeshInstance3D) -> void:
     for surface in range(mesh_node.mesh.get_surface_count()):
         var original: Material = mesh_node.get_active_material(surface)
         var material_name: String = _clean(original.resource_name) if original != null else ""
+        material_name += " " + _clean(mesh_node.mesh.surface_get_name(surface))
         var is_glass: bool = ("glass" in material_name or "glazing" in material_name or "window pane" in material_name)
         # Home Builder sash meshes often use trim slots 0/1 and glass slot 2.
         if not is_glass and ("sash" in mesh_name or "window pane" in mesh_name):
-            is_glass = surface == 2 and mesh_node.mesh.get_surface_count() >= 3
+            is_glass = (surface == 2 and mesh_node.mesh.get_surface_count() >= 3) or mesh_node.mesh.get_surface_count() == 1
         if not is_glass:
             continue
         var transparent: StandardMaterial3D
@@ -106,6 +116,12 @@ func _make_prompt() -> void:
     prompt_label.add_theme_font_size_override("font_size", 18)
     prompt_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.73))
     layer.add_child(prompt_label)
+    var count_label := Label.new()
+    count_label.position = Vector2(16.0, 110.0)
+    count_label.text = "GLB KAPI: %d | CAM YUZEYI: %d" % [doors.size(), glass_surfaces]
+    count_label.add_theme_font_size_override("font_size", 14)
+    count_label.add_theme_color_override("font_color", Color(0.92, 0.85, 0.63))
+    layer.add_child(count_label)
 
 func _process(delta: float) -> void:
     if player == null or camera == null:
@@ -150,12 +166,17 @@ func _get_nearest_aimed_door() -> int:
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+        aim_index = _get_nearest_aimed_door()
         if aim_index >= 0:
             var state: Dictionary = doors[aim_index]
             if absf(float(state["target"])) > 0.2:
                 state["target"] = 0.0
             else:
-                var away: Vector3 = Vector3.UP.cross(Vector3(state["center"]) - Vector3(state["hinge"]))
-                var side: float = (player.global_position - Vector3(state["center"])).dot(away)
+                var center: Vector3 = state["center"]
+                var hinge: Vector3 = state["hinge"]
+                var away: Vector3 = Vector3.UP.cross(center - hinge)
+                var side: float = (player.global_position - center).dot(away)
                 state["target"] = -OPEN_ANGLE if side >= 0.0 else OPEN_ANGLE
             doors[aim_index] = state
+            if prompt_label != null:
+                prompt_label.text = "KAPI HAREKET EDIYOR - " + str(state["mesh"].name)
