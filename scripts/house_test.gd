@@ -14,12 +14,17 @@ var imported_house: bool = false
 var custom_roof: bool = false
 var info_label: Label
 var weather_controller: Node3D
+var house_interactions: Node3D
 
 func _ready() -> void:
     _setup_environment()
     imported_house = _load_blender_house()
     if not imported_house:
         _make_demo_house()
+    house_interactions = preload("res://scripts/house_interactions.gd").new()
+    house_interactions.name = "HouseInteractions"
+    add_child(house_interactions)
+    house_interactions.call("configure", house_root, player)
     _create_temp_roof()
     weather_controller = preload("res://scripts/weather_controller.gd").new()
     weather_controller.name = "WeatherController"
@@ -182,7 +187,7 @@ func _create_ui() -> void:
     add_child(layer)
     var help := Label.new()
     help.position = Vector2(16, 14)
-    help.text = "DRABLO | WASD Walk | Shift Run | F Flashlight | R Roof | L Light | N Day/Night | 0 Clear | 1 Rain | 2 Snow | 3 Blizzard | 4 Storm | Esc Mouse"
+    help.text = "DRABLO | WASD Walk | Shift Run | F Flashlight | R Roof | L Light | N Day/Night | E Door | 0 Clear | 1 Rain | 2 Snow | 3 Blizzard | 4 Storm | Esc Mouse"
     help.add_theme_color_override("font_color", Color(0.92, 0.88, 0.79))
     help.add_theme_font_size_override("font_size", 18)
     layer.add_child(help)

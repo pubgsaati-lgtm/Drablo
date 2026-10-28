@@ -23,3 +23,11 @@ evin elektrik sigortası, ses sistemi, optimize Godot collision, görev/kanıt t
 - [ ] Oyuncu yürüdüğünde hava efekti onu takip ediyor.
 - [ ] Çatılı eve girince yakın yağış azalıyor.
 - [ ] Gece/gündüz N tuşu hava durumuna rağmen çalışıyor.
+
+## Kapı ve pencere GLB testleri
+- [ ] Gerçek Blender house.glb ile kapı kanadına yaklaşınca E yardım metni belirir.
+- [ ] E: Kapı kanadı dönerek açılır; ikinci E ile kapanır; yalnız kasa yerinde kalır.
+- [ ] Açık kapıdan geçilebilir; kapalı kapı çarpışması çalışır.
+- [ ] Pencere camlarının ardından ev içi görünür; duvarlar/cam çerçeveleri opak kalır.
+- [ ] Godot Output'ta DRABLO Home Builder kaç kanat/cam buldu yazıyor.
+- [ ] R ve 0–4 hava sistemi; F el feneri hâlâ çalışıyor.

@@ -48,3 +48,11 @@ Geliştirme dalı: main. GitHub Desktop'ta Fetch origin / Pull origin ile günce
 - Sesler geçici sentezlenmiş atmosfer örnekleridir; sonraki sürümde gerçek alan kayıtlarıyla değiştirilebilir.
 
 **Bilinen sınırlar:** Yağmur damlası çarpma/sıçrama, biriken kar, PBR ıslaklık ve duvara/zemine yapışan su yüzeyleri henüz yok. Etkileşimler test prototipi niteliğindedir. Çatı olmayan Blender modeli iç mekânı yağıştan korumaz.
+
+## Home Builder kapı / cam prototipi
+- Blender GLB'den gelen `Door Slab` / `Door Leaf` adlı hareketli kapı kanatlarına otomatik E tuşu aç/kapat etkileşimi bağlanır.
+- Kapı kasaları sabit kalır; kanatlar yaklaşık 84 derece menteşe dönüşü yapar, çarpışmalarıyla birlikte hareket eder.
+- `Door Window Glass` malzemesini kullanan pencere camları Godot'ta şeffaf yapılır; kasalar ve duvarlar aynı kalır.
+- Kapı kanadı adlandırması veya cam malzeme isimleri farklıysa Godot Output'ta bulunamayan yüzey uyarısı gösterilir; gerekirse gerçek house.glb dosyasına göre uyarlanır.
+- Basit otomatik menteşe kenarı şimdilik yatay AABB'den hesaplanır; karmaşık/döndürülmüş kapılar için Blender özel hinge metadata ileride eklenecek.
+- **Kapı açılmıyorsa** Import edilen GLB'nin mesh ağaç isimlerini kontrol et. **Cam hâlâ kapalıysa** Blender'da duvarın pencere arkasında kalmadığından ve cam yüzeyinin ayrı olduğundan emin ol.
