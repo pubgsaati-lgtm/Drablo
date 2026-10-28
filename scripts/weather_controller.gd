@@ -61,16 +61,13 @@ func get_weather_name() -> String:
         _: return "ACIK"
 
 func _unhandled_input(event: InputEvent) -> void:
-    if not (event is InputEventKey):
-        return
-    if not event.pressed or event.echo:
-        return
-    match event.physical_keycode:
-        KEY_0: change_weather(Weather.CLEAR)
-        KEY_1: change_weather(Weather.RAIN)
-        KEY_2: change_weather(Weather.SNOW)
-        KEY_3: change_weather(Weather.BLIZZARD)
-        KEY_4: change_weather(Weather.STORM)
+    if event is InputEventKey and event.pressed and not event.echo:
+        match event.physical_keycode:
+            KEY_0: change_weather(Weather.CLEAR)
+            KEY_1: change_weather(Weather.RAIN)
+            KEY_2: change_weather(Weather.SNOW)
+            KEY_3: change_weather(Weather.BLIZZARD)
+            KEY_4: change_weather(Weather.STORM)
 
 func change_weather(next_weather: int) -> void:
     if next_weather < Weather.CLEAR or next_weather > Weather.STORM:
@@ -253,7 +250,6 @@ func _build_audio(sound_type: int) -> AudioStreamWAV:
     bytes.resize(count * 2)
     var slow: float = 0.0
     var low: float = 0.0
-    var previous: float = 0.0
     for i in range(count):
         var t: float = float(i) / float(SAMPLE_RATE)
         var noise: float = rng.randf_range(-1.0, 1.0)
@@ -275,7 +271,6 @@ func _build_audio(sound_type: int) -> AudioStreamWAV:
             fade = minf(1.0, minf(float(i) / 900.0, float(count - 1 - i) / 900.0))
         value = clampf(value * fade, -0.95, 0.95)
         bytes.encode_s16(i * 2, int(value * 32767.0))
-        previous = value
     var wave := AudioStreamWAV.new()
     wave.format = AudioStreamWAV.FORMAT_16_BITS
     wave.mix_rate = SAMPLE_RATE
