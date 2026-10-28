@@ -13,3 +13,13 @@
 
 Etkileşimli kapı ve ışık anahtarları, EMF cihazı, termometre, hayalet yapay zekâsı,
 evin elektrik sigortası, ses sistemi, optimize Godot collision, görev/kanıt toplama.
+
+## Hava testi
+- [ ] 0 açık hava moduna dönüyor ve parçacıklar duruyor.
+- [ ] 1 yağmur damlaları, yağmur sesi ve sis var.
+- [ ] 2 kar parçacıkları yavaş düşüyor.
+- [ ] 3 yoğun rüzgârla savrulan tipi ve görüş kısılması var.
+- [ ] 4 şimşekler çakıyor, gök gürültüsü gecikmeli duyuluyor.
+- [ ] Oyuncu yürüdüğünde hava efekti onu takip ediyor.
+- [ ] Çatılı eve girince yakın yağış azalıyor.
+- [ ] Gece/gündüz N tuşu hava durumuna rağmen çalışıyor.

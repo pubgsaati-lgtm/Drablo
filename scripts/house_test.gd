@@ -13,6 +13,7 @@ var night: bool = true
 var imported_house: bool = false
 var custom_roof: bool = false
 var info_label: Label
+var weather_controller: Node3D
 
 func _ready() -> void:
     _setup_environment()
@@ -20,6 +21,11 @@ func _ready() -> void:
     if not imported_house:
         _make_demo_house()
     _create_temp_roof()
+    weather_controller = preload("res://scripts/weather_controller.gd").new()
+    weather_controller.name = "WeatherController"
+    add_child(weather_controller)
+    weather_controller.connect("weather_changed", _refresh_lighting)
+    weather_controller.call("configure", player, world_env, sky_light)
     _create_ui()
     _refresh_lighting()
 
@@ -176,7 +182,7 @@ func _create_ui() -> void:
     add_child(layer)
     var help := Label.new()
     help.position = Vector2(16, 14)
-    help.text = "DRABLO | WASD Walk | Shift Run | F Flashlight | R Roof | L Light | N Day/Night | Esc Mouse"
+    help.text = "DRABLO | WASD Walk | Shift Run | F Flashlight | R Roof | L Light | N Day/Night | 0 Clear | 1 Rain | 2 Snow | 3 Blizzard | 4 Storm | Esc Mouse"
     help.add_theme_color_override("font_color", Color(0.92, 0.88, 0.79))
     help.add_theme_font_size_override("font_size", 18)
     layer.add_child(help)
@@ -193,13 +199,18 @@ func _refresh_lighting() -> void:
     var environment := world_env.environment
     environment.background_color = Color(0.014, 0.020, 0.032) if night else Color(0.48, 0.64, 0.79)
     environment.ambient_light_energy = 0.30 if night else 0.72
+    if weather_controller != null:
+        weather_controller.call("apply_lighting", sky_light.light_energy, environment.ambient_light_energy)
     _refresh_status()
 
 func _refresh_status() -> void:
     if info_label == null:
         return
     var source := "BLENDER house.glb" if imported_house else "DEMO EV (house.glb yok)"
-    info_label.text = source + " | " + ("GECE" if night else "GUNDUZ") + " | CATI " + ("ACIK" if roof_root.visible else "GIZLI") + " | ISIK " + ("ACIK" if kitchen_light.visible else "KAPALI")
+    var weather_name: String = "ACIK"
+    if weather_controller != null:
+        weather_name = str(weather_controller.call("get_weather_name"))
+    info_label.text = source + " | " + ("GECE" if night else "GUNDUZ") + " | CATI " + ("ACIK" if roof_root.visible else "GIZLI") + " | ISIK " + ("ACIK" if kitchen_light.visible else "KAPALI") + " | HAVA " + weather_name
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:

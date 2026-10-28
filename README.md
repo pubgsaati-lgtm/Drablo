@@ -36,3 +36,15 @@ Not: Her içe aktarılan mesh'e şu an geçici statik üçgen collision eklenir.
 - Bu ilk commit gerçek Windows Godot ortamında henüz oynanarak QA PASS almadı. docs/TEST_LISTESI.md ile test et.
 
 Geliştirme dalı: main. GitHub Desktop'ta Fetch origin / Pull origin ile güncelleyebilirsin.
+
+## Hava efektleri (v0.2)
+- **0:** Açık hava (hava efektlerini kapat)
+- **1:** Yağmur — düşen yağmur çizgileri, yağmur sesi, nemli sis
+- **2:** Kar — ağır ağır süzülen kar taneleri ve hafif rüzgâr
+- **3:** Tipi — sert yatay rüzgârla savrulan yoğun kar, görüşü azaltan sis
+- **4:** Fırtına — yoğun ve rüzgârlı yağmur, rastgele şimşek ışığı ve gecikmeli gök gürültüsü
+- Hava parçacıkları oyuncuyu takip eder, zemin/duvar modeli değişmez.
+- Çatı/üst örtü algılandığında oyuncunun yanındaki yağış büyük ölçüde bastırılır.
+- Sesler geçici sentezlenmiş atmosfer örnekleridir; sonraki sürümde gerçek alan kayıtlarıyla değiştirilebilir.
+
+**Bilinen sınırlar:** Yağmur damlası çarpma/sıçrama, biriken kar, PBR ıslaklık ve duvara/zemine yapışan su yüzeyleri henüz yok. Etkileşimler test prototipi niteliğindedir. Çatı olmayan Blender modeli iç mekânı yağıştan korumaz.
