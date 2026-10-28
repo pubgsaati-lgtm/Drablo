@@ -73,3 +73,20 @@ Geliştirme dalı: main. GitHub Desktop'ta Fetch origin / Pull origin ile günce
 - Cam ve duvar açıklıkları ayrı sorundur: `GLB Duvar / Delik / Duvar onarim` sayacı ile kontrol edilmelidir.
 - Bu prototip kapı yönü/menteşeyi modelin dünya sınırlarından tahmin eder. Özel menteşe exportu henüz yoktur.
 - Bu sürüm gerçek `house.glb` ile yerel QA PASS almamıştır. Hâlâ kapı hareket etmiyorsa modeli paylaşmak gerekir.
+
+## DRABLO 3D Ev & Asset Toolkit V0.1
+
+**Oyunda `T` veya `F6` ile aç/kapat.** Modelin parçalarını ayrı ayrı görebilmek ve PBR denemelerini hızlandırmak için eklendi.
+
+- Sol taraftaki 3D dünyada nesneye tıkla veya sağ taraftaki **arama / parça listesi**nden seç.
+- **Color** (renk), **Roughness**, **Metallic**, **UV repeat**, **Triplanar** ve **Görünürlük** canlı değişir.
+- **Malzeme yüzeyi** seçerek aynı mesh'in birden fazla yüzeyini bağımsız düzenle.
+- **ambientCG PBR ZIP Yükle**: ZIP'deki Color/Albedo, NormalGL, Roughness, Ambient Occlusion (AO), Metalness haritalarını tanır. JPG, PNG, WebP haritaları desteklenir. NormalDX otomatik atlanır.
+- İndirilen ZIP bilgisayarından seçilir. Bulunan haritalar `assets/toolkit_pbr/<paket>/` altına kopyalanır; materyal anında seçili nesneye uygulanır. UV eksikse Triplanar seçeneğini kullan.
+- **Kaydet**: Nesne başına yüzey ayarlarını `assets/toolkit_materials.json` dosyasına yazar; bir sonraki çalıştırmada otomatik yüklenir. Dosyaları GitHub Desktop'tan **Commit / Push** yaparsan diğer bilgisayarda da korunur.
+- Kapı araması için **Door Slab**, kasa için **Door Frame**, pencere için **Sash**, duvar için **Wall** yaz.
+- Seçim sarı kenar çizgisiyle gösterilir. Godot FPS kontrolü toolkit açıkken duraklatılır, kapatınca devam eder.
+
+**Sınırlar:** Bu ilk sürüm kapı menteşesini veya penceredeki yanlış geometriyi kendiliğinden onarmaz; **görsel teşhis ve malzeme düzenleme** sunar. ZIP yükleme büyük 4K/8K paketlerde ağır olabilir; 2K tercih et. Asset listesi GLB'deki tek tek mesh'leri içerir (birleştirilmiş mesh'i yeniden parçalara ayıramaz). Kaydedilen JSON yol eşleşmesi için GLB'nin nesne isim/hiyerarşisi değiştirilmemeli. Godot Windows'ta gerçek QA henüz yapılmadı.
+
+**Önemli:** `assets/house.glb` GitHub'a ayrıca commit edilmediyse bu repo tek başına gerçek evi içermez; toolkit demo evde de açılır.

@@ -40,6 +40,10 @@ func _ready() -> void:
     weather_controller.call("configure", player, world_env, sky_light)
     _create_ui()
     _refresh_lighting()
+    var toolkit: CanvasLayer = preload("res://scripts/asset_toolkit.gd").new()
+    toolkit.name = "DrabloAssetToolkit"
+    add_child(toolkit)
+    toolkit.call("configure", house_root, player)
 
 func _setup_environment() -> void:
     if world_env.environment != null:
@@ -210,7 +214,7 @@ func _create_ui() -> void:
     add_child(layer)
     var help := Label.new()
     help.position = Vector2(16, 14)
-    help.text = "DRABLO | WASD Walk | Shift Run | F Flashlight | R Roof | L Light | N Day/Night | E Door | 0 Clear | 1 Rain | 2 Snow | 3 Blizzard | 4 Storm | Esc Mouse"
+    help.text = "DRABLO | WASD | F Flash | E Door | T TOOLKIT | 0-4 Hava | N Gece | R Cati | L Isik | Esc"
     help.add_theme_color_override("font_color", Color(0.92, 0.88, 0.79))
     help.add_theme_font_size_override("font_size", 18)
     layer.add_child(help)

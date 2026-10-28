@@ -51,3 +51,16 @@ Blender export geometrisi üzerinde kesin düzeltme yapılmalı.
 - [ ] İkinci E kapıyı kapatıyor, geçiş collision kontrol ediliyor.
 - [ ] Farklı kapılar ayrı ayrı açılıyor.
 - [ ] Bazı camlarda açıklık hâlâ kapalıysa `house.glb` yüklenerek model geometrisi inceleniyor.
+
+## Toolkit V0.1 ilk Windows testi
+- [ ] Godot F5 başlatıyor; **T** ile panel açılıyor, mouse serbest kalıyor; tekrar T ile FPS kontrollerine dönülüyor.
+- [ ] Gerçek house.glb içindeki bütün mesh'ler listede aranabiliyor; `Door Slab` ve `Sash` ayrılıyor.
+- [ ] Listeden seçilen nesnenin sarı sınır çizgisi görünür.
+- [ ] Renk, Roughness, Metallic sürgüleri oyunda canlı güncelleniyor.
+- [ ] Mevcut mesh'in farklı material surface'leri ayrı değiştirilebiliyor.
+- [ ] ambientCG **StoneWall04_MR_2K.zip** veya **DarkWoodenParquetFlooring02_MR_2K.zip** seçildiğinde Color/NormalGL/Roughness/AO haritalarından bulunanlar uygulanıyor.
+- [ ] Materyalin UV repeat ve Triplanar ayarı çalışıyor; dokular projeye kopyalanıyor.
+- [ ] Kaydet butonu `assets/toolkit_materials.json` üretiyor ve F5 yeniden başlatınca materyaller geri geliyor.
+- [ ] Üstüne CSG açıklığı açılmış duvarda canlı değişiklik mümkün.
+- [ ] Godot Output'ta GDScript parse/runtime errors yok.
+- [ ] Ağır ZIP'ler FPS/VRAM kullanımını kontrol ederek deneniyor.
