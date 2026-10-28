@@ -25,7 +25,8 @@ func configure(house: Node3D, active_player: CharacterBody3D) -> void:
     var leaf_meshes: Array[MeshInstance3D] = []
     var accessories: Array[MeshInstance3D] = []
     for m in meshes:
-        _repair_glass(m)
+        if not house.has_meta("editor_authored"):
+            _repair_glass(m)
         var n: String = _clean(m.name)
         # Never accept generic "Door": those meshes may be boolean cutters or
         # placeholder covers, while "Door Slab" is the real Home Builder leaf.
@@ -168,7 +169,8 @@ func _repair_glass(mesh_node: MeshInstance3D) -> void:
     for surf in range(mesh_node.mesh.get_surface_count()):
         var original: Material = mesh_node.get_active_material(surf)
         var mat_name: String = _clean(original.resource_name) if original != null else ""
-        mat_name += " " + _clean(mesh_node.mesh.surface_get_name(surf))
+        if mesh_node.mesh is ArrayMesh:
+            mat_name += " " + _clean(mesh_node.mesh.surface_get_name(surf))
         var is_glass: bool = ("glass" in mat_name or "glazing" in mat_name or "window pane" in mat_name)
         if not is_glass and ("sash" in n or "window pane" in n):
             # Do not turn a one-surface sash/frame into a fully transparent panel.
@@ -267,3 +269,4 @@ func _unhandled_input(event: InputEvent) -> void:
         action_text = "KAPI ACILIYOR (%d PARCA)" % moved_parts.size() if opening else "KAPI KAPANIYOR"
         action_left = 1.5
         print("[DRABLO DOORS] ", action_text, " group=", aim_index)
+

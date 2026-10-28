@@ -12,6 +12,7 @@ extends Node3D
 var night: bool = true
 var imported_house: bool = false
 var custom_roof: bool = false
+var model_has_baked_openings: bool = false
 var info_label: Label
 var weather_controller: Node3D
 var house_interactions: Node3D
@@ -22,7 +23,7 @@ func _ready() -> void:
     imported_house = _load_blender_house()
     if not imported_house:
         _make_demo_house()
-    if imported_house:
+    if imported_house and not model_has_baked_openings:
         house_portals = preload("res://scripts/house_portals.gd").new()
         house_portals.name = "HousePortals"
         add_child(house_portals)
@@ -41,8 +42,16 @@ func _ready() -> void:
     _refresh_lighting()
 
 func _setup_environment() -> void:
+    if world_env.environment != null:
+        return
     var environment := Environment.new()
-    environment.background_mode = Environment.BG_COLOR
+    var panorama := PanoramaSkyMaterial.new()
+    panorama.panorama = preload("res://assets/materials/NightSkyHDRI016A_2K_HDR.exr")
+    var sky := Sky.new()
+    sky.sky_material = panorama
+    environment.sky = sky
+    environment.background_energy_multiplier = 0.25
+    environment.background_mode = Environment.BG_SKY
     environment.background_color = Color(0.014, 0.020, 0.032)
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     environment.ambient_light_color = Color(0.38, 0.45, 0.60)
@@ -51,6 +60,10 @@ func _setup_environment() -> void:
     world_env.environment = environment
 
 func _load_blender_house() -> bool:
+    var existing := house_root.get_node_or_null("BlenderHouse")
+    if existing != null:
+        model_has_baked_openings = existing.find_child("DRABLO_BakedOpenings", true, false) != null
+        return true
     if not ResourceLoader.exists("res://assets/house.glb"):
         return false
     var packed := load("res://assets/house.glb") as PackedScene
@@ -58,8 +71,10 @@ func _load_blender_house() -> bool:
         push_warning("house.glb load failed, demo house selected")
         return false
     var model := packed.instantiate()
+    model_has_baked_openings = model.find_child("DRABLO_BakedOpenings", true, false) != null
     model.name = "BlenderHouse"
     house_root.add_child(model)
+    preload("res://scripts/house_materials.gd").apply(model)
     _attach_collision(model)
     var meshes: Array[MeshInstance3D] = []
     _find_meshes(model, meshes)
@@ -143,6 +158,8 @@ func _make_demo_house() -> void:
             _solid_box(house_root, "Table Leg", Vector3(x, 0.33, z), Vector3(0.1, 0.66, 0.1), Color(0.2, 0.12, 0.07))
 
 func _create_temp_roof() -> void:
+    if roof_root.get_child_count() > 0:
+        return
     if custom_roof:
         roof_root.visible = false
         return
@@ -208,6 +225,7 @@ func _refresh_lighting() -> void:
     sky_light.light_energy = 0.24 if night else 1.35
     sky_light.light_color = Color(0.46, 0.59, 0.84) if night else Color(1, 0.96, 0.87)
     var environment := world_env.environment
+    environment.background_mode = Environment.BG_SKY if night else Environment.BG_COLOR
     environment.background_color = Color(0.014, 0.020, 0.032) if night else Color(0.48, 0.64, 0.79)
     environment.ambient_light_energy = 0.30 if night else 0.72
     if weather_controller != null:
