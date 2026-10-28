@@ -1,20 +1,11 @@
-; DRABLO — Godot 4.7.1
+; DRABLO Paranormal Horror - Godot 4.7
 config_version=5
 
 [application]
-config/name="DRABLO"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/name="DRABLO | Paranormal House"
 run/main_scene="res://scenes/main.tscn"
 
 [display]
-window/size/viewport_width=1280
-window/size/viewport_height=720
+window/size/viewport_width=1600
+window/size/viewport_height=900
 window/stretch/mode="canvas_items"
-
-[rendering]
-renderer/rendering_method="gl_compatibility"
-textures/default_filters/use_nearest_mipmap_filter=false
-environment/defaults/default_clear_color=Color(0.025, 0.03, 0.04, 1)
-
-[editor_plugins]
-enabled=PackedStringArray("res://addons/drablo_toolkit/plugin.cfg")

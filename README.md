@@ -1,53 +1,38 @@
-# DRABLO
+# DRABLO — Paranormal House (Godot 4)
 
-Godot 4.7.1 / Windows PC için karanlık fantastik ARPG geliştirme sürümü.
-20 sınıf, 60 yetenek ağacı, 480 yetenek; on bağlı bölge, survival, hava,
-parti, ganimet ve oyun içeriğini düzenleyen DRABLO Toolkit.
-Ana şartnamenin bütün kabul kriterleri henüz karşılanmış değildir.
+Yeni 3D korku oyunumuzun ilk oynanabilir test sürümü. Eski Drablo oyununun kodu, sistemi ve assetleri bu yeni main dosya ağacında kullanılmıyor.
 
-## Çalıştırma
+## Başlangıç
 
-Godot 4.7.1 ile project.godot açıp F5 veya play.bat kullanın. Motor projeye
- dahil değildir. Yeni oyunda sınıf, görünüm, hardcore ve boş kayıt yuvası
-seçilir. K ile yetenek öğrenip 1–9 yuvalarına atayın. E ile hizmetleri,
-ganimeti ve geçitleri kullanın. Bölge adları ve geçitler M haritasındadır.
+1. Godot 4.7.1'i açıp bu klasördeki project.godot dosyasını Import et.
+2. F5 ile oyunu çalıştır.
+3. Blender modeli yokken geçici salon / mutfak test evi oluşturulur; kapı açıklığından içeri gir.
+4. Blender'daki gerçek evimizi eklemek için Blender'dan GLB dışa aktar ve assets/house.glb olarak bu repoya koy. Godot projeyi tarayınca otomatik yüklenir.
 
-| Tuş | İşlem |
-|---|---|
-| WASD / Shift / Ctrl | Hareket / koşma / gizlice ilerleme |
-| Sol fare veya Boşluk / Q | Temel saldırı / güçlü saldırı |
-| 1–9 | Öğrenilmiş atanmış yetenek |
-| E / Shift+E | Etkileşim / uygun NPC-kapta hırsızlık veya tuzak |
-| R | Necromancer için uygun yakındaki ceset |
-| TAB / U / K | Çanta / özellikler / yetenekler |
-| B / H / P | Kamp ve ışık / güvenli dinlenme / ekip |
-| M / F4 | Bölge haritası ve hızlı seyahat / görevler |
-| F3 / O | HUD yerleşimi / düşman bilgileri |
-| Alt / Fare tekerleği | Filtreli ganimeti göster / yakınlaştır |
-| F5 / ESC | Kaydet / menü |
+## Kontroller
 
-Çantadaki kitapları sağ tıkla okuyun; bilgi tarifleri veya define ipuçlarını
-açar. Yoldaş menüsünden eşya aktarın ve kuşandırın. Meşale/feneri B içindeki
-ışık menüsünden doldurun; yağmur açık meşaleyi söndürür. Menüler oyunu duraklatır.
+- WASD: yürüyüş, Shift: koşu, Space: zıpla, fare: FPS bakış
+- F: el feneri
+- L: iç ışık
+- N: gece / gündüz
+- R: geçici çatı göster / gizle (ilk açılışta gizli)
+- Esc: fareyi serbest bırak, sol tık: geri yakala
 
-## Kayıt ve araçlar
+## Blender Home Builder 5 → Godot
 
-Sekiz kayıt yuvası %APPDATA%\Godot\app_userdata\DRABLO altında tutulur.
-Dolu yuvanın üzerine yeni karakter kurulmaz. Hardcore ölüm kilidi kalıcıdır.
-V2 kayıtlar V1 geçişini, ekipman/UUID, sınıf/efekt, bölge/düşman/ganimet,
-yoldaş, görev ve iklim durumunu saklar; bozuk primary için sağlam yedek denenir.
+1. Orijinal BLEND dosyasını ayrı yerde koru. Home Builder'ın Prepare for Export işlemini yalnız düzenleme kopyasında çalıştır.
+2. Blender: File > Export > glTF 2.0; Format = glTF Binary (.glb).
+3. Üretilen dosyayı assets/house.glb olarak kaydet ve GitHub Desktop ile commit/push yap.
+4. Godot'ta yeniden içe aktarım bittikten sonra F5 ile çalıştır.
+5. Ölçek, konum, materyal, collision ve ışık/gölgeyi test et.
 
-Godot editöründeki DRABLO dock'unda Item, Skill, Enemy, Class, Loot,
-Survival, Weather ve Map araçları bulunur. Değişiklikler doğrudan oyunun
-okuduğu Resource/JSON dosyalarına yazılır; doğrulama ve yedekleme uygulanır.
+Not: Her içe aktarılan mesh'e şu an geçici statik üçgen collision eklenir. Büyük evlerde optimize edilmiş fizik ağlarına geçeceğiz. Gerçek evin başlangıç konumu Godot'a aktarılırken değişirse scripts/house_test.gd içindeki spawn hesabını düzenleyebiliriz.
 
-## Otomatik kontroller
+## V0.1 kapsamı ve sınırlar
 
-PowerShell: .\tests\run.ps1
+- Geçici ev, iki eğimli çatı, FPS kontrolleri, el feneri, sıcak iç ışık ve gece/gündüz testi mevcut.
+- Blender house.glb henüz eklenmedi; senin dışa aktardığın dosyaya ihtiyaç var.
+- Hayalet, EMF, kapı etkileşimi, envanter, ses ve çok oyunculu henüz yok.
+- Bu ilk commit gerçek Windows Godot ortamında henüz oynanarak QA PASS almadı. docs/TEST_LISTESI.md ile test et.
 
-Varsayılan headless çalışır ve .test-output altında izole kayıtlar kullanır.
-Görsel/oyuncu kabulü, uzun oturum veya 60 FPS bu testlerle kanıtlanmış sayılmaz.
-Windows export preset kaynakta bulunur; test çıktıları Git'e eklenmez.
-
-Tam hedef: [ana şartname](docs/MASTER_REQUIREMENTS.md).
-Uygulananlar ve açık kriterler: [geliştirme durumu](DEVELOPMENT_STATUS.md).
+Geliştirme dalı: main. GitHub Desktop'ta Fetch origin / Pull origin ile güncelleyebilirsin.
