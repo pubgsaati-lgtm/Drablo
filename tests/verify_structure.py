@@ -6,7 +6,7 @@ project = (root / 'project.godot').read_text(encoding='utf-8')
 scene = (root / 'scenes/main.tscn').read_text(encoding='utf-8')
 game = (root / 'scripts/house_test.gd').read_text(encoding='utf-8')
 player = (root / 'scripts/fps_player.gd').read_text(encoding='utf-8')
-assert 'res://scenes/main.tscn' in project
+assert 'res://scenes/empty_house.tscn' in project
 assert 'res://scripts/house_test.gd' in scene
 assert 'res://scripts/fps_player.gd' in scene
 assert 'res://assets/house.glb' in game

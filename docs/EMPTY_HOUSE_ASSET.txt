@@ -1,0 +1,51 @@
+DRABLO — BOŞ EV / KULLANIM VE KAYNAK
+
+Dosyalar
+Drablo_Bos_Ev.blend: Düzenlenebilir Blender 5.2 dosyası. Mobilyalar silinmedi.
+Drablo_Bos_Ev.glb: Yalnız mimari, kapılar ve camlar; mobilya içermez.
+bos-ev-zemin-kat.png ve bos-ev-ust-kat.png: Kesit önizlemeleri; gerçek modelin duvarları/çatısı kesilmedi.
+
+Blender koleksiyonları
+01_Mimari: 369 mesh; duvarlar, döşemeler, çatı, merdivenler, pencere çerçeveleri ve kepenkler.
+02_Kapilar: 9 normal kapı + 1 garaj kapısı; 10 kök ve 28 mesh.
+03_Camlar: 18 yeni, çift taraflı şeffaf pencere yüzeyi.
+04_Mobilyalar_Arsiv: 293 mesh; mobilyalar, dolaplar, perdeler, tesisat eşyaları ve dekor. Görüntüleme ve render kapalıdır. Koleksiyonun monitör/kamera anahtarlarıyla geri açılabilir.
+05_Onizleme: Kamera; oyun GLB dosyasına dahil değildir.
+
+Kapılar
+Kapi_01_Mentese ... Kapi_09_Mentese köklerini döndürün; kanat ve kollar birlikte hareket eder.
+Kapalı: 0 derece. Açık: Blender yerel Z +90 derece; GLB/Godot yerel Y +90 derece.
+Ters yöne döndürmeyin: menteşe köşeleri ve açıklık boşluğu +90 derece için hazırlanmıştır.
+Kanat genişliklerine toplam 2 cm çalışma boşluğu bırakıldı. Menteşeler kanat köşesine taşındı.
+Eksik olan son iç kapı kolu, mevcut kapı kolundan eşleştirilerek tamamlandı.
+Garaj_Kapisi_Kok: Yukarı öteleme için ayrıldı. Blender Z / Godot Y; travel_m özel özelliğini kullanın.
+Garaj için ray/segment mekanizması veya açılma animasyonu eklenmedi.
+
+Cam
+DRABLO_Seffaf_Cam: alfa 0.16, pürüzlülük 0.08, metalik 0.
+Godot 4.7.1 GLB içe aktarımı Alpha Depth Pre-Pass moduna dönüştürür; alfa korunmuştur.
+Cam yüzeyleri sabittir; pencere açılma mekanizması eklenmedi.
+
+Godot entegrasyonu
+GLB bir model varlığıdır; E etkileşimi, oyuncu veya oyun betiği içermez.
+Çarpışmaları mimari meshlerde ve kapıların kendi alt meshlerinde üretin. Hareketli kapı çarpışmasını sabit ev köküne bağlamayın.
+Geçici doğrulama projesinde üçgen mesh çarpışmaları üretilip kapılar açılarak test edildi.
+Mevcut masaüstü Drablo projesinin sahnesi değiştirilmedi.
+
+Doğrulama — 7 Aralık 2026
+- Godot 4.7.1 son GLB içe aktarımı tamamlandı.
+- 415 mesh; 18 cam; 9 menteşeli kapı ve 1 garaj kapısı.
+- 180 fizik ışın kontrolü: kapalı kapı engeller, açık kapı boşluğu geçiş verir; 0 başarısızlık.
+- 18 camda alfa ve şeffaflık modu kontrolü geçti.
+- Dokuz normal kapıda +15, +30, +45, +60, +75, +90 derece: mimariyle üçgen kesişimi yok (54 kontrol).
+- Blender kapalı/açık geçiş kontrolü ve iki katın kesit görüntüleri incelendi.
+Bunlar model/fizik kontrolleridir; mevcut oyunda oyuncuyla yürüme, merdiven ve E tuşu testi henüz yapılmadı.
+
+KAYNAK / ATIF
+“Low poly suburban house with interior” — Azazel750 (BihexmorForgotHisPassword)
+https://sketchfab.com/3d-models/low-poly-suburban-house-with-interior-6c6f1bff32064cd2ae8f58f751b76e70
+Kaynak lisansı: Creative Commons Attribution (CC Attribution); model sayfasındaki lisans bağlantısı geçerlidir.
+Değişiklikler: mobilyalar arşivlendi, çalışma koleksiyonları oluşturuldu, kapı boşlukları ve menteşeler düzenlendi, bir kapı kolu tamamlandı, 18 şeffaf cam yüzeyi eklendi, zemin yüksekliği hizalandı ve GLB dışa aktarıldı.
+Bu atfı oyunun jeneriğinde/lisans dosyasında ve dağıtılan model paketinde koruyun.
+
+OYUN ENTEGRASYONU (7 Aralık 2026): Açılış artık scenes/empty_house.tscn. E etkileşimleri ve çarpışmalar runtime bağlandı. Garaj kapısı kaynak modeldeki yukarı öteleme önerisi yerine, oyunda üst kenarından içeri dönerek açılır. Yürüme, 10 kapının E girişi, camlar ve merdiven çıkış/inişi temiz çalışma dalında Godot 4.7.1 ile doğrulandı.

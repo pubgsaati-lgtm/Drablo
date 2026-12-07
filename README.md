@@ -1,3 +1,44 @@
+# DRABLO — Yeni boş ev
+
+Açılış sahnesi `scenes/empty_house.tscn`. İki katlı ev ve garaj, mobilyasız olarak dolaşmaya hazırdır. Eski `scenes/main.tscn` korunmuştur.
+
+## Açılış ve kontroller
+
+Godot 4.7.1 ile `project.godot` dosyasını açıp F5'e basın.
+
+- WASD: yürüme; fare: bakış; Space: zıplama.
+- E: yakından bakılan kapıyı aç/kapat (1,2 metre).
+- F: el feneri. N: gece/gündüz. L: oda ışıkları.
+- T veya F6: materyal paneli. Esc: fareyi bırak; sol tık: tekrar yakala.
+
+Ev gündüz ve oda ışıkları açık başlar. Bu sürümde mevcut yavaş yürüyüş ve nabız/nefes sistemi kullanılır. Koşu etkin değildir.
+
+## Yeni ev
+
+- 9 normal kapı: menteşe etrafında açılır, kollar ve çarpışmalar birlikte hareket eder.
+- Garaj kapısı: oyunda üst kenarından içeri/yukarı döner; çatıdan dışarı çıkmaz.
+- 18 sabit şeffaf cam yüzeyi ve pencere çarpışmaları.
+- Merdiven için görünmez ince rampa ve üst sahanlık bağlantısı; zıplamadan çıkış/iniş.
+- Mimari, kapılar ve camlar: `assets/houses/drablo_empty_house.glb`.
+- Blender düzenleme dosyası: `source_assets/Drablo_Bos_Ev.blend`. Mobilyalar `04_Mobilyalar_Arsiv` koleksiyonunda gizli tutulur; oyun GLB'sine dahil değildir. `.gdignore` Blender dosyasının Godot tarafından otomatik içe aktarılmasını önler.
+
+Kaynak: **Azazel750**, [Low poly suburban house with interior](https://sketchfab.com/3d-models/low-poly-suburban-house-with-interior-6c6f1bff32064cd2ae8f58f751b76e70), CC Attribution. Model düzenlendi: mobilyalar ayrıldı, kapılar/menteşeler ve camlar hazırlandı. Ayrıntılı atıf ve model notları: `docs/EMPTY_HOUSE_ASSET.txt`.
+
+## Kontrolleri çalıştırma
+
+```text
+python tests/verify_structure.py
+python tests/test_toolkit_structure.py
+godot --headless --path . --editor --import --quit
+godot --headless --path . --script res://tests/test_empty_house.gd
+```
+
+Godot testi tüm kapıları gerçek E giriş yoluyla açmayı, açık/kapalı çarpışmaları, erişim mesafesini, aynı anda açık komşu kapılardan oyuncu geçişini, garaj panelinin tavan altında kalmasını, camları, merdiven çıkış/inişini ve başlangıç noktasını kontrol eder.
+
+## Önceki prototip notları
+
+Aşağıdaki notlar eski `scenes/main.tscn` sürümüne aittir.
+
 # DRABLO — Paranormal House (Godot 4)
 
 Yeni 3D korku oyunumuzun ilk oynanabilir test sürümü. Eski Drablo oyununun kodu, sistemi ve assetleri bu yeni main dosya ağacında kullanılmıyor.
