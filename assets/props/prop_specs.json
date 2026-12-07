@@ -91,5 +91,29 @@
   "mutfakmasa": {
     "height_m": 0.78,
     "tris": 10000
+  },
+  "sandik": {
+    "height_m": 0.55,
+    "tris": 8000
+  },
+  "ayna": {
+    "height_m": 1.7,
+    "tris": 8000
+  },
+  "bebek": {
+    "height_m": 0.45,
+    "tris": 6000
+  },
+  "telefon": {
+    "height_m": 0.12,
+    "tris": 3000
+  },
+  "yatak": {
+    "height_m": 1.1,
+    "tris": 14000
+  },
+  "gazlambasi": {
+    "height_m": 0.4,
+    "tris": 3000
   }
 }
