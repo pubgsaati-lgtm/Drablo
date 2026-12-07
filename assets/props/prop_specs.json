@@ -63,5 +63,33 @@
   "chair": {
     "height_m": 0.95,
     "tris": 5000
+  },
+  "dolap": {
+    "height_m": 2.0,
+    "tris": 15000
+  },
+  "teklisofa": {
+    "height_m": 0.95,
+    "tris": 10000
+  },
+  "hastaneyatagi": {
+    "height_m": 0.9,
+    "tris": 12000
+  },
+  "sallanansandalye": {
+    "height_m": 1.05,
+    "tris": 10000
+  },
+  "küvet": {
+    "height_m": 0.75,
+    "tris": 12000
+  },
+  "televizyon": {
+    "height_m": 1.1,
+    "tris": 8000
+  },
+  "mutfakmasa": {
+    "height_m": 0.78,
+    "tris": 10000
   }
 }
