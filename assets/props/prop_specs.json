@@ -1,15 +1,67 @@
 {
   "_not": "height_m = gercek yukseklik (metre). tris = hedef ucgen sayisi. Dosya adi: source_assets/trellis_raw/<anahtar>.glb",
-  "wardrobe":        {"height_m": 2.0,  "tris": 15000},
-  "hospital_bed":    {"height_m": 0.9,  "tris": 12000},
-  "rocking_chair":   {"height_m": 1.05, "tris": 10000},
-  "crt_tv":          {"height_m": 1.1,  "tris": 8000},
-  "clawfoot_tub":    {"height_m": 0.75, "tris": 12000},
-  "standing_mirror": {"height_m": 1.7,  "tris": 8000},
-  "porcelain_doll":  {"height_m": 0.45, "tris": 6000},
-  "wooden_chest":    {"height_m": 0.55, "tris": 8000},
-  "oil_lamp":        {"height_m": 0.4,  "tris": 3000},
-  "kitchen_table":   {"height_m": 0.78, "tris": 10000},
-  "rotary_phone":    {"height_m": 0.12, "tris": 3000},
-  "crucifix":        {"height_m": 0.35, "tris": 2000}
+  "wardrobe": {
+    "height_m": 2.0,
+    "tris": 15000
+  },
+  "hospital_bed": {
+    "height_m": 0.9,
+    "tris": 12000
+  },
+  "rocking_chair": {
+    "height_m": 1.05,
+    "tris": 10000
+  },
+  "crt_tv": {
+    "height_m": 1.1,
+    "tris": 8000
+  },
+  "clawfoot_tub": {
+    "height_m": 0.75,
+    "tris": 12000
+  },
+  "standing_mirror": {
+    "height_m": 1.7,
+    "tris": 8000
+  },
+  "porcelain_doll": {
+    "height_m": 0.45,
+    "tris": 6000
+  },
+  "wooden_chest": {
+    "height_m": 0.55,
+    "tris": 8000
+  },
+  "oil_lamp": {
+    "height_m": 0.4,
+    "tris": 3000
+  },
+  "kitchen_table": {
+    "height_m": 0.78,
+    "tris": 10000
+  },
+  "rotary_phone": {
+    "height_m": 0.12,
+    "tris": 3000
+  },
+  "crucifix": {
+    "height_m": 0.35,
+    "tris": 2000
+  },
+  "sofa": {
+    "height_m": 0.9,
+    "tris": 14000
+  },
+  "armchair": {
+    "height_m": 0.95,
+    "tris": 10000
+  },
+  "coffee_table": {
+    "height_m": 0.45,
+    "tris": 6000
+  },
+  "chair": {
+    "height_m": 0.95,
+    "tris": 5000
+  }
 }
