@@ -3,6 +3,7 @@ extends Node3D
 const SPAWN := Vector3(-3.31, 0.94, 2.85)
 const Interactions = preload("res://scripts/drablo_studio_interactions.gd")
 const Toolkit = preload("res://scripts/asset_toolkit.gd")
+const PropsPlacer = preload("res://scripts/props_placer.gd")
 var interactions: Node3D
 var daytime := true
 var room_lights: Node3D
@@ -13,6 +14,9 @@ func _ready() -> void:
     _make_yard()
     _make_stair_ramp()
     _make_lights()
+    var props := PropsPlacer.new()
+    props.name = "Props"
+    add_child(props)
     interactions = Interactions.new()
     interactions.name = "Interactions"
     add_child(interactions)

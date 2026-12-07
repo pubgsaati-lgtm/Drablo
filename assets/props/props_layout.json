@@ -1,0 +1,4 @@
+{
+  "_not": "pos = [x, y, z] metre, rot_y = derece. Model assets/props/<prop>.glb yoksa atlanir.",
+  "items": []
+}

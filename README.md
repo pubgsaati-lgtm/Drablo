@@ -131,3 +131,10 @@ Geliştirme dalı: main. GitHub Desktop'ta Fetch origin / Pull origin ile günce
 **Sınırlar:** Bu ilk sürüm kapı menteşesini veya penceredeki yanlış geometriyi kendiliğinden onarmaz; **görsel teşhis ve malzeme düzenleme** sunar. ZIP yükleme büyük 4K/8K paketlerde ağır olabilir; 2K tercih et. Asset listesi GLB'deki tek tek mesh'leri içerir (birleştirilmiş mesh'i yeniden parçalara ayıramaz). Kaydedilen JSON yol eşleşmesi için GLB'nin nesne isim/hiyerarşisi değiştirilmemeli. Godot Windows'ta gerçek QA henüz yapılmadı.
 
 **Önemli:** `assets/house.glb` GitHub'a ayrıca commit edilmediyse bu repo tek başına gerçek evi içermez; toolkit demo evde de açılır.
+
+## Trellis prop hattı
+
+1. Trellis GLB'sini `source_assets/trellis_raw/<ad>.glb` olarak kaydet (ad `assets/props/prop_specs.json` anahtarlarından biri; yeni objeyse oraya boy + üçgen hedefi ekle).
+2. `tools/process_props.bat` çift tık → decimate, gerçek boy, taban-orta pivot, 1K texture → `assets/props/<ad>.glb`.
+3. Yerleşim: `assets/props/props_layout.json` (`prop`, `pos`, `rot_y`, `collide`). Oyun açılınca `scripts/props_placer.gd` yükler, kutu çarpışması ekler.
+4. Test: `python tests/test_props_pipeline.py`
