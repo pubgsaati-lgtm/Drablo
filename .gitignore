@@ -4,3 +4,4 @@
 *.tmp
 .DS_Store
 Thumbs.db
+source_assets/trellis_raw/*.glb
